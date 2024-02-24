@@ -19,9 +19,9 @@ int Rinegine_Start(RG_Functions &funcs,void(&prepare)()  = RG_MainPrepare,RG_Set
 
   window.init(RG_MainSettingWindow);
 
-  prepare();
-
   RG_SetAllCallback(window);
+
+  prepare();
 
   int NowPlay = 0;
 	

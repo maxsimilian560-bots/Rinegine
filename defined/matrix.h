@@ -13,16 +13,7 @@ public:
     fill(x,y,arr);
   }
   void reInit(uint x, uint y,type*mat){
-		if(x!=width||y!=height)
-    {
-      clear();
-      resize(x,y);
-    }
-    for(uint i = 0;i<x*y;i++)
-		{
-			matrix[i]=mat[i];
-		}
-    //INIT = true;
+		fill(x,y,mat);
   }
  
   RG_Matrix(){}
@@ -30,7 +21,7 @@ public:
   RG_Matrix(uint x,uint y,type*arr){init(x,y,arr);}
   ////////
   //resize
-  void resize(uint x, uint y){
+  /*void resize(uint x, uint y){
     if(x*y!=0){
       type* arr = s_calloc<type>(x*y);
       
@@ -46,6 +37,15 @@ public:
       height = y;
     }else{
       if(!matrix.empty()) clear();
+    }
+  }*/
+   void resize(uint x, uint y){
+    if(x*y!=0){
+      matrix.resize(x*y);
+      width = x;
+      height = y;
+    }else{
+      clear();
     }
   }
   //////
@@ -229,12 +229,12 @@ public:
   ///////
   //clear
   void clear(){
-    if(!matrix.empty()){
+    //if(!matrix.empty()){
       //free(array);
       matrix.clear();
       width = 0;
       height = 0;
-    }
+   // }
   }
   ~RG_Matrix(){
     clear();

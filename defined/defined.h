@@ -138,9 +138,9 @@ int SHDlocation = 0;
 #define RG_RevFOR_CYCLE(type,name,count) for(type name = count; name >=0; name++)
 
 
-#define rg_calloc(type, size) (type*)calloc(size,sizeof(type))
+//#define rg_calloc(type, size) (type*)calloc(size,sizeof(type))
 
-#define rg_malloc(type, size) (type*)malloc(size*sizeof(type))
+//#define rg_malloc(type, size) (type*)malloc(size*sizeof(type))
 
 #define rg_free(fr) free(fr);
 
@@ -153,6 +153,11 @@ int SHDlocation = 0;
 
 
 /////////////ADD
+
+void s_free(void* p){
+	free(p);
+}
+
 
 template<class type>
 type* s_realloc( type*& ar,uint size){
@@ -171,7 +176,7 @@ type* s_malloc(uint size){
 template<class type>
 void s_replace( type*& ar, uint size){
     type* PLZNOTUSEIT = (type*)realloc(ar,sizeof(type)*size);
-    free(ar);
+    s_free(ar);
     ar = PLZNOTUSEIT;
 }
 
@@ -185,7 +190,14 @@ void s_replace_raw( type*& ar, uint OldSize, uint size){
     free(ar);
     ar = temparr;
 }
-
+#undef calloc
+#undef malloc
+#undef realloc
+#undef free
+#undef calloc()
+#undef malloc()
+#undef realloc()
+#undef free()
 ////////////////
 
 #define rg_cout(a) cout<<a<<endl
@@ -194,7 +206,7 @@ void s_replace_raw( type*& ar, uint OldSize, uint size){
 
 uint rg_count_temp = 0;
 #define rg_count cout<<rg_count_temp<<endl; rg_count_temp++;
-
+#define rg_count_clear rg_count_temp = 0;
 template<typename type>
 struct POINT2D
 {
@@ -207,6 +219,10 @@ struct POINT3D
 	type x = 0, y = 0, z = 0;/*
 	type y = 0;
 	type z = 0;*/
+	bool operator==(POINT3D<type>& p){
+		if(x == p.x&& y==p.y&&z==p.z)return true;
+		return false;
+	}
 };
 
 template<typename type>
@@ -281,3 +297,23 @@ int RG_MOUSE[10] = {0,0,0,0,0,0,0,0,0,0};
 
 GLFWmonitor* RG_MainMonitor;// = glfwGetPrimaryMonitor();
 const GLFWvidmode* RG_MainVidmode;
+////////////////////////////////////
+
+
+
+
+void RG_StringToChar(string s, char*& c){
+	c = s_calloc<char>(s.size());
+
+	for(int i = 0; i<s.size()-1;i++){
+		c[i] = s[i];
+	}
+}
+
+
+
+
+
+
+
+

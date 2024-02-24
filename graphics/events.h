@@ -85,10 +85,10 @@ void RG_KeyEvent(GLFWwindow* win, int key, int scancode, int action, int mods)
 
 }
 
-
+void (*RG_MainKeyEvent)(GLFWwindow* , int , int , int , int ) = &RG_KeyEvent;
 void RG_SetAllCallback(GLFWwindow*& win){
 
-	glfwSetKeyCallback(win, RG_KeyEvent);
+	glfwSetKeyCallback(win, RG_MainKeyEvent);
   glfwSetFramebufferSizeCallback(win,RG_Event_Change_ViewPort);
 	glfwSetMouseButtonCallback(win, RG_MouseEvent);
 	glfwSetScrollCallback(win, RG_ScrollEvent);

@@ -15,6 +15,7 @@ public:
   void init(uint size, type*arr){
     fill(size,arr);
   }
+ 
   RG_Array(){}
   RG_Array(uint size){init(size);}
   RG_Array(uint size,type*arr){init(size,arr);}
@@ -31,8 +32,10 @@ public:
           if(array == nullptr)exit(-11);
       }
       else{
+        if(SIZE!= size){
           s_replace_raw<type>(array,SIZE,size); 
           if(array == nullptr)exit(-10);
+        }
       }
       INIT = true;
       SIZE = size;
@@ -44,7 +47,7 @@ public:
   //////
   //fill
   void fill(uint size, type*arr){
-    clear();
+    //clear();
     resize(size);
     for(int i = 0; i<size;i++){
       array[i] = arr[i];
@@ -81,6 +84,10 @@ public:
     }
     //return array[i];
   }
+  void operator=(RG_Array<type>ar){
+    //resize(ar.size());
+    fill(ar.size(),ar.get_arr());
+  }
   type*get_arr(){
     return array;
   }
@@ -106,8 +113,13 @@ public:
   ///////
   //clear
   void clear(){
-    if(INIT){
-      free(array);
+    /*if(SIZE!=0||INIT!=false){
+      s_free(array);
+      SIZE = 0;
+      INIT = 0;
+    }*/
+    if(SIZE>0){
+      s_free(array);
       SIZE = 0;
       INIT = 0;
     }

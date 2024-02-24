@@ -626,13 +626,13 @@ void RG_PrepareFont()
 
 
 	POINT2D<uint>pen;
-	uint8 *texture = rg_calloc(uint8,size.x*size.y);//(uint8*)calloc(size.x*size.y,sizeof(uint8));
+	uint8 *texture = s_calloc<uint8>(size.x*size.y);//(uint8*)calloc(size.x*size.y,sizeof(uint8));
 
 	
 
 
 
-	if((characters = rg_calloc(character,countChar))==nullptr) throw(RG_ERROR_OUT_OF_MEMORY);
+	if((characters = s_calloc<character>(countChar))==nullptr) throw(RG_ERROR_OUT_OF_MEMORY);
 
 
 	for(uint i = 0; i<countChar; i++)

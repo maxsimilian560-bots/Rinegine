@@ -1,8 +1,10 @@
 #pragma once
 
+#include "res.h"
+
 #include "./defined.h"
 
-#include "./shader.h"
+#include "./shader/set.h"
 
 #include "./atlas.h"
 

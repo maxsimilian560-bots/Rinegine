@@ -23,7 +23,7 @@ uint DiameterChunks = 2;
 float SpeenTemp = 1;
 float SpeedSpeen = 1.6;
 bool StageSpeen = 0;
-void RR_KeyEvent(GLFWwindow* win, int key, int scancode, int action, int mods)
+/*void RR_KeyEvent(GLFWwindow* win, int key, int scancode, int action, int mods)
 {
 	if(key == GLFW_KEY_F11&&action==GLFW_PRESS)
 	{
@@ -41,8 +41,7 @@ void RR_KeyEvent(GLFWwindow* win, int key, int scancode, int action, int mods)
 	}
 
 	RG_KEYS[key] = action;
-
-}
+}*/
 
 /*TODO END*/
 int RG_EX_Start(RG_Array<int(*)()> &funcs){

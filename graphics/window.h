@@ -41,6 +41,14 @@ struct RG_SettingWindow{
 	}
 };
 
+
+
+
+
+
+
+
+
 class RG_Window{
   GLFWwindow* window;
 	RG_SettingWindow settings;
@@ -179,7 +187,57 @@ public:
     	glfwSetInputMode(window, GLFW_STICKY_KEYS, GLFW_TRUE);
 
 
-    sh.init("data/shaders/Shader.fragrg","data/shaders/Shader.vertrg");
+    //sh.init("data/shaders/Shader.fragrg","data/shaders/Shader.vertrg");
+
+		string sfrag = FileLoad("data/shaders/Shader.fragrg");
+		string svert = FileLoad("data/shaders/Shader.vertrg");
+		char* frag ;//= FileLoadToChar("data/shaders/Shader.fragrg");
+		char* vert ;//= FileLoadToChar("data/shaders/Shader.vertrg");
+	/*	if(sfrag=="ErrorFileOpen"||svert=="ErrorFileOpen"){
+//////////////////////////////////////////////////////////
+		sfrag = "\
+#version 330 core\n\
+uniform sampler2D tex_2d;\n\
+in vec4 color;\n\
+in vec2 texCoord;\n\
+out vec4 Frag;\n\
+uniform int setTexture;\n\
+uniform int ColorSet;\n\
+void main()\n\
+{\n\
+    Frag = color;\n\
+   	if(setTexture > 0)\n\
+   	{\n\
+   		Frag *= vec4(texture(tex_2d, texCoord));\n\
+   		if(ColorSet == 1)\n\
+   		{\n\
+            Frag.rgb = color.rgb;\n\
+        }\n\
+   	}\n\
+}";
+//////////////////////////////////////////////////////////////
+		svert = "\
+#version 330 core\n\
+uniform mat4 projMat = {{1,0,0,0},{0,1,0,0},{0,0,1,0},{0,0,0,1}},viewMat = {{1,0,0,0},{0,1,0,0},{0,0,1,0},{0,0,0,1}};\n\
+layout (location = 0) in vec3 rg_Vertex;\n\
+layout (location = 1) in vec4 rg_Color;\n\
+layout (location = 2) in vec2 rg_TextureCoord;\n\
+out vec4 color;\n\
+out vec2 texCoord;\n\
+void main()\n\
+{\n\
+	color = rg_Color;\n\
+	texCoord = rg_TextureCoord;\n\
+	//vec4 vert = vec4(RG_VERTEX_ARRAY,1);\n\
+	gl_Position = vec4(rg_Vertex,1) *projMat*viewMat;\n\
+}";
+
+			
+		}
+*/
+		RG_StringToChar(sfrag,frag);
+		RG_StringToChar(svert,vert);
+    sh.init(frag,vert);
 		sh.used();
 		RG_PREPARE_SHADER();
 
@@ -199,11 +257,12 @@ public:
     	/*if(fixPosObj) rgFrustum
     				((double)-ScaledResolution.x/ScaledResolution.y,(double)ScaledResolution.x/ScaledResolution.y, 
     				(double)-ScaledResolution.y/ScaledResolution.y,(double)ScaledResolution.y/ScaledResolution.y, 1,1024);
-*/
-    	
+*/	
+
+
 
     /*/////////CALLBAKCS
-    glfwSetFramebufferSizeCallback(window,RG_Event_Change_ViewPort);
+    glfwSetFramebufferSizeCallback(window,RG_Event_Change_ViewPort);RGLogo
 		glfwSetMouseButtonCallback(window, RG_MouseEvent);
 		glfwSetScrollCallback(window, RG_ScrollEvent);
 		//////////////////////////////
@@ -244,6 +303,9 @@ public:
 
 		rgEnableClientState(RG_VERTEX_ARRAY);
 		rgEnableClientState(RG_COLOR_ARRAY);*/
+
+
+		RG_StartAnimation();
 
 	}
 
@@ -303,5 +365,105 @@ public:
 	}
 
 
+
+void RG_StartAnimation(){
+	
+
+
+	
+	POINT2D<int>tempsize = {256,128};
+	int cnt = 4;
+
+	COLOR4D<double>color = {1,1,1,1};
+	uint glTexture;
+	rgBindTexture(GL_TEXTURE0);
+
+	//rgBindTexture(atl.texture);
+
+	glGenTextures(1,&glTexture);
+	glBindTexture(GL_TEXTURE_2D, glTexture);
+
+			/*glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,GL_CLAMP);
+			glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,GL_CLAMP);*/
+
+			glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,GL_CLAMP_TO_EDGE);
+			glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,GL_CLAMP_TO_EDGE);
+			glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_R,GL_CLAMP_TO_EDGE);
+
+			glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_NEAREST);
+			glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_NEAREST);
+			glTexParameteri(GL_TEXTURE_2D, GL_GENERATE_MIPMAP, GL_TRUE);
+
+			/*glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, tempsize.x, tempsize.y,
+										0,GL_RGBA,GL_UNSIGNED_INT,RG_TempStartLogo);*/
+
+
+				glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, tempsize.x, tempsize.y,
+										0,GL_RGBA,GL_UNSIGNED_BYTE,RG_RES_LOGO_TEXTURE);
+										//0, GL_RGBA, GL_UNSIGNED_BYTE, RG_TempStartLogo);
+
+	bool play = true;
+	bool ex = false;
+	float mat2[16] = {1,0,0,0,
+									0,1,0,0,
+									0,0,1,0,
+									0,0,0,1};
+  //rgLoadMatrixf(mat2,rg_viewMat);
+  //rgLoadMatrixf(mat2,rg_projMat);
+
+	int time = 0;
+	glClearColor(.1,.1,.1,1);
+	while (play){	
+		glfwPollEvents();
+		//color.a+=0.0001;
+		time +=1;
+		//if(color.a>=1)play = false;
+		if(glfwGetKey(window,GLFW_KEY_SPACE) == GLFW_PRESS){time = 15000;play = false;}
+		if(glfwGetKey(window,GLFW_KEY_ENTER) == GLFW_PRESS){play = false;}
+		if(glfwGetKey(window,GLFW_KEY_ESCAPE) == GLFW_PRESS){play = false;}
+		if(glfwWindowShouldClose(window)){ex = true;play = false;}
+		if(time>=15000)play = false;
+		//if(RG_KEYS[GLFW_KEY_ESCAPE] == GLFW_PRESS){play = false;RG_KEYS[GLFW_KEY_ESCAPE] = GLFW_RELEASE;}
+		//if(RG_KEYS[GLFW_KEY_ENTER] == GLFW_PRESS){play = false;RG_KEYS[GLFW_KEY_ENTER] = GLFW_RELEASE;}
+		//if(RG_KEYS[GLFW_KEY_SPACE] == GLFW_PRESS){play = false;RG_KEYS[GLFW_KEY_SPACE] = GLFW_RELEASE;}
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+		if(play == true)
+			rgColor4d(1,1,1,(time*time)/(15000.*15000.));
+		else{
+			rgColor4d(1,1,1,1);
+		}
+		//rgColor4d(1,1,1,1);
+		rgBegin(GL_TRIANGLES);
+			rgTexCoord2f(0,1);
+			rgVertex2f(-1,-1);
+
+			rgTexCoord2f(1,1);
+			rgVertex2f(1,-1);
+
+			rgTexCoord2f(1,0);
+			rgVertex2f(1,1);
+
+			rgTexCoord2f(1,0);
+			rgVertex2f(1,1);
+
+			rgTexCoord2f(0,0);
+			rgVertex2f(-1,1);
+
+			rgTexCoord2f(0,1);
+			rgVertex2f(-1,-1);
+			/*rgColor4d(1,1,1,1);
+			rgVertex2f(-1,-1);
+			rgVertex2f(1,-1);
+			rgVertex2f(1,1);*/
+		rgEnd();
+		glfwSwapBuffers(window);
+
+	}
+
+	//glDeleteTextures(1,&glTexture);
+	if(ex)exit(0);
+	return;
+}
+/////////////////////////
 };
 

@@ -12,7 +12,7 @@ uint languageWindows;
 
 class RG_lang
 {
-	string path = "data/Lang";
+	string path = "data/lang";
 	string type = ".rg";
 	string BASELang[2]=
 	{
@@ -106,12 +106,14 @@ public:
 					//if(file[temp3]==L':'&&!temp1&&temp3){temp2=true;continue;temp3 = false;}
 
 					if(temp1)
-						names[i]+=file[temp3];
+						{names[i]+=file[temp3];}
 					if(temp2)
-						words[i]+=file[temp3];
+						{words[i]+=file[temp3];}
 					
 				}	
-				
+				//cout<<names[i]<<endl;
+				wcout<<words[i]<<endl;
+				wcout<<names[i]<<endl;
 
 
 				temp1=false;
