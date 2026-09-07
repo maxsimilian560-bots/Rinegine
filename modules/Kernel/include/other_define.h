@@ -20,7 +20,7 @@ namespace Rinegine {
 #ifdef RG_UTF
   Kernel::Array<std::wstring>& MainArguments = Kernel::Main::WArguments; //TODO remove vector, set RG::Array!
 #else
-  Kernel::Array<std::string>& MainArguments = Kernel::Main::AArguments; //TODO remove vector, set RG::Array!
+  Kernel::Array<Rinegine::Kernel::String>& MainArguments = Kernel::Main::AArguments; //TODO remove vector, set RG::Array!
 #endif
 }
 #endif

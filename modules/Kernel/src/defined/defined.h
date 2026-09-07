@@ -133,7 +133,7 @@ namespace Rinegine {
         }
 
         #endif
-        if(Main::AArguments.size()>0)
+        if (Main::AArguments.size() > 0)
           Main::InitFolder(Main::AArguments[0]);
         exit_code = own_main();
       }
@@ -612,6 +612,8 @@ namespace Rinegine {
 #endif
   // SetColorCMD
 
+
+
 #if defined(RG_SYS_LINUX)
   void Kernel::SetColorConsole(WORD col) {
     rg_cout << "\x1b[" + std::to_string(col) + "m";
@@ -734,7 +736,7 @@ namespace Rinegine {
 
   std::wstring Kernel::tolowwstr(std::wstring str) {
     std::transform(str.begin(), str.end(), str.begin(), [](wchar_t c) {
-      return std::towlower(static_cast<wint_t>(c));
+      return towlower(static_cast<wint_t>(c));
       });
     return str;
   }
@@ -746,7 +748,7 @@ namespace Rinegine {
       //char* tempChar = (char*)calloc(conf.path.size(),sizeof(char));
       //LPCSTR tempChar = RG::s_new<char>(conf.path.size());
       LPCSTR tempConstChar = conf.path.c_str();
-      LPSTR tempChar = Rinegine::Kernel::s_new<char>(conf.path.size());
+      LPSTR tempChar = (char*)Rinegine::Kernel::Allocator::GetDefault().allocate(sizeof(char) * conf.path.size());
       //RG_LOG_LOCK_DEBUG("Path '"+conf.path+"' size = "+to_string(conf.path.size()));
       for (int i = 0; i < conf.path.size() && conf.path[i] != '\0'; i++) {
         tempChar[i] = conf.path[i];
@@ -758,7 +760,7 @@ namespace Rinegine {
       int out = CreateProcessA(tempConstChar, NULL, NULL, NULL, false, (conf.otherCMD ? CREATE_NEW_CONSOLE : INHERIT_PARENT_AFFINITY), NULL, NULL, &sti, &pi);//TODO
       if (!out)RG_LOG_LOCK_ERROR("Error create new process");
 
-      Rinegine::Kernel::s_delete(tempChar);
+      Rinegine::Kernel::Allocator::GetDefault().deallocate(tempChar);
       return out;
       /*if(conf.InItFol){
         return CreateProcess(NULL,tempChar,NULL,NULL,false,(conf.otherCMD?CREATE_NEW_CONSOLE:INHERIT_PARENT_AFFINITY),NULL,NULL,&sti,&pi);

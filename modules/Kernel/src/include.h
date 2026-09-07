@@ -32,10 +32,10 @@
 #include <sys/stat.h>
 #include <sys/mman.h>
 #include <unistd.h>
+#include <cxxabi.h>
 #endif
 
 #include <cstdlib>
-#include <cxxabi.h>
 #include <typeinfo>
 
 // TODO

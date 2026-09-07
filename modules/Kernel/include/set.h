@@ -5,6 +5,9 @@
 #ifndef RG_DEBUG
 #define RG_DEBUG
 #endif
+// #ifndef RinegineLib
+// #include "earlyinit.hpp"
+// #endif
 #include "setup.hpp"
 #include "include.h"
 #include "typedef.h"
@@ -22,6 +25,9 @@
 #include "pointer/set.h"    //[todo]
 #include "array/set.h"      //[done]
 #include "matrix/set.hpp"   //[todo]
+#include "string/set.hpp"   //[todo]
+#include "stream/set.hpp"   //[todo]
+#include "console/set.hpp"   //[todo]
 #include "map/set.h"        //[todo]
 #include "files/set.h"      //[done]
 #include "defined.hpp"      //[done]

@@ -1,6 +1,6 @@
 #pragma once
 
-#pragma once
+#define RG_FORCEINLINE inline __attribute__((always_inline)) 
 namespace Rinegine::Kernel {
 
   //  === Базовые типы === //
@@ -22,27 +22,27 @@ namespace Rinegine::Kernel {
     class Iterator {
       NODE<T>* current;
     public:
-      inline explicit Iterator(NODE<T>* node) noexcept : current(node) {}
+      RG_FORCEINLINE explicit Iterator(NODE<T>* node) noexcept : current(node) {}
 
-      inline Iterator& operator++() noexcept {
+      RG_FORCEINLINE Iterator& operator++() noexcept {
         current = current->next;
         return *this;
       }
 
-      inline T& operator*() const noexcept {
+      RG_FORCEINLINE T& operator*() const noexcept {
         return current->data;
       }
 
-      inline bool operator!=(const Iterator& other) const noexcept {
+      RG_FORCEINLINE bool operator!=(const Iterator& other) const noexcept {
         return current != other.current;
       }
     };
 
-    inline Iterator begin() noexcept {
+    RG_FORCEINLINE Iterator begin() noexcept {
       return Iterator(head);
     }
 
-    inline Iterator end() noexcept {
+    RG_FORCEINLINE Iterator end() noexcept {
       return Iterator(nullptr);
     }
     //[INIT]
@@ -87,61 +87,60 @@ namespace Rinegine::Kernel {
       return 0;
     }
     //[PUSH]
-    NODE<T>* push() {
+    RG_FORCEINLINE NODE<T>* push() {
       NODE<T>* node = reinterpret_cast<NODE<T>*>(Rinegine::Kernel::Allocator::GetDefault().allocate(sizeof(NODE<T>)));
-      if (!node) return nullptr;
 
       node->next = nullptr;
       node->prev = _end;
       if (_end) _end->next = node;
       else head = node; // первый элемент
+      // _end->next = node;
       _end = node;
       ++count;
       return node;
     }
 
-    NODE<T>* push(const T& in) {
+    RG_FORCEINLINE NODE<T>* push(T in) requires (sizeof(T) <= 8 && Rinegine::Kernel::Util::is_trivially_constructible_v<T>) {
       NODE<T>* node = push();
-      if (node) {
-        ::new (static_cast<void*>(std::addressof(node->data))) T(in); // placement new copy
-      }
+      ::new (static_cast<void*>(Rinegine::Kernel::Util::addressof(node->data))) T(in);
       return node;
     }
 
-    NODE<T>* push(T&& in) {
+    RG_FORCEINLINE NODE<T>* push(const T& in) requires (sizeof(T) > 8 || !Rinegine::Kernel::Util::is_trivially_constructible_v<T>) {
       NODE<T>* node = push();
-      if (node) {
-        ::new (static_cast<void*>(std::addressof(node->data))) T(std::move(in)); // placement new move
-      }
+      ::new (static_cast<void*>(Rinegine::Kernel::Util::addressof(node->data))) T(in); // placement new copy
+
       return node;
     }
 
-    NODE<T>* push_front() {
+    RG_FORCEINLINE NODE<T>* push(T&& in) requires (sizeof(T) > 8 || !Rinegine::Kernel::Util::is_trivially_constructible_v<T>) {
+      NODE<T>* node = push();
+      ::new (static_cast<void*>(Rinegine::Kernel::Util::addressof(node->data))) T(std::move(in)); // placement new move
+      return node;
+    }
+
+    RG_FORCEINLINE NODE<T>* push_front() {
       NODE<T>* node = reinterpret_cast<NODE<T>*>(Rinegine::Kernel::Allocator::GetDefault().allocate(sizeof(NODE<T>)));
-      if (!node) return nullptr;
 
       node->next = head;
       node->prev = nullptr;
-      if (head) head->prev = node;
+      if (head) [[likely]] head->prev = node;
       else _end = node;
+      // _end->next = node;
       head = node;
       ++count;
       return node;
     }
 
-    NODE<T>* push_front(const T& in) {
+    RG_FORCEINLINE NODE<T>* push_front(const T& in) {
       NODE<T>* node = push_front();
-      if (node) {
-        ::new (static_cast<void*>(std::addressof(node->data))) T(in);
-      }
+      ::new (static_cast<void*>(Rinegine::Kernel::Util::addressof(node->data))) T(in);
       return node;
     }
 
-    NODE<T>* push_front(T&& in) {
+    RG_FORCEINLINE NODE<T>* push_front(T&& in) {
       NODE<T>* node = push_front();
-      if (node) {
-        ::new (static_cast<void*>(std::addressof(node->data))) T(std::move(in));
-      }
+      ::new (static_cast<void*>(Rinegine::Kernel::Util::addressof(node->data))) T(std::move(in));
       return node;
     }
 
@@ -149,11 +148,10 @@ namespace Rinegine::Kernel {
     //  Insert / Erase
     // ═══════════════════════════════════════════
 
-    NODE<T>* insert_before(NODE<T>* pos, const T& in) {
+    RG_FORCEINLINE NODE<T>* insert_before(NODE<T>* pos, const T& in) {
       if (!pos) return push(in);  // nullptr = push_back
       NODE<T>* node = static_cast<NODE<T>*>(Rinegine::Kernel::Allocator::GetDefault().allocate(sizeof(NODE<T>)));
-      if (!node) return nullptr;
-      ::new (static_cast<void*>(std::addressof(node->data))) T(in);
+      ::new (static_cast<void*>(Rinegine::Kernel::Util::addressof(node->data))) T(in);
 
       node->prev = pos->prev;
       node->next = pos;
@@ -164,11 +162,10 @@ namespace Rinegine::Kernel {
       return node;
     }
 
-    NODE<T>* insert_before(NODE<T>* pos, T&& in) {
+    RG_FORCEINLINE NODE<T>* insert_before(NODE<T>* pos, T&& in) {
       if (!pos) return push(std::move(in));
       NODE<T>* node = reinterpret_cast<NODE<T>*>(Rinegine::Kernel::Allocator::GetDefault().allocate(sizeof(NODE<T>)));
-      if (!node) return nullptr;
-      ::new (static_cast<void*>(std::addressof(node->data))) T(std::move(in));
+      ::new (static_cast<void*>(Rinegine::Kernel::Util::addressof(node->data))) T(std::move(in));
 
       node->prev = pos->prev;
       node->next = pos;
@@ -179,7 +176,7 @@ namespace Rinegine::Kernel {
       return node;
     }
 
-    NODE<T>* erase(NODE<T>* pos) {
+    RG_FORCEINLINE NODE<T>* erase(NODE<T>* pos) {
       if (!pos) return nullptr;
       NODE<T>* next = pos->next;
       NODE<T>* prev = pos->prev;
@@ -198,42 +195,41 @@ namespace Rinegine::Kernel {
       return next;
     }
 
-    template <typename U>
-      requires Util::is_trivially_constructible_v<U, const U&>
-    NODE<T>* push_trivial(const U& in) {
-      NODE<T>* node = push();
-      if (node) {
-        node->data = in;
-      }
-      return node;
-    }
+    // template <typename U>
+    //   requires Util::is_trivially_constructible_v<U, const U&>
+    // NODE<T>* push_trivial(const U& in) {
+    //   NODE<T>* node = push();
+    //   if (node) {
+    //     node->data = in;
+    //   }
+    //   return node;
+    // }
 
     // Вариант push для POD типов с перемещением
-    template <typename U>
-      requires Util::is_trivially_constructible_v<U, U&&>
-    NODE<T>* push_trivial(U&& in) {
-      NODE<T>* node = push();
-      if (node) {
-        node->data = std::move(in);
-      }
-      return node;
-    }
+    // template <typename U>
+    //   requires Util::is_trivially_constructible_v<U, U&&>
+    // NODE<T>* push_trivial(U&& in) {
+    //   NODE<T>* node = push();
+    //   if (node) {
+    //     node->data = std::move(in);
+    //   }
+    //   return node;
+    // }
 
     // Возвращает указатель на последний элемент, либо nullptr если список пуст
-    T* back() {
+    RG_FORCEINLINE T* back() {
       return _end ? Util::addressof(_end->data) : nullptr;
     }
 
     // Возвращает указатель на первый элемент, либо nullptr если список пуст
-    T* front() {
+    RG_FORCEINLINE T* front() {
       return head ? Util::addressof(head->data) : nullptr;
     }
 
     // Для POD: просто копируем байты
     template<typename... Args>
-    int emplace(Args&&... args) requires Util::is_trivially_constructible_v<T, Args...> {
+    RG_FORCEINLINE  int emplace(Args&&... args) requires Util::is_trivially_constructible_v<T, Args...> {
       NODE<T>* new_node = static_cast<NODE<T>*>(Rinegine::Kernel::Allocator::GetDefault().allocate(sizeof(NODE<T>)));
-      if (!new_node) throw - 1;
 
       // Обнуляем указатели
       new_node->next = nullptr;
@@ -251,9 +247,8 @@ namespace Rinegine::Kernel {
 
     // Для сложных типов: placement new
     template<typename... Args>
-    int emplace(Args&&... args) requires (!Util::is_trivially_constructible_v<T, Args...>) {
+    RG_FORCEINLINE  int emplace(Args&&... args) requires (!Util::is_trivially_constructible_v<T, Args...>) {
       NODE<T>* new_node = static_cast<NODE<T>*>(Rinegine::Kernel::Allocator::GetDefault().allocate(sizeof(NODE<T>)));
-      if (!new_node) throw - 1;
 
       // Ручная инициализация полей NODE
       new_node->next = nullptr;

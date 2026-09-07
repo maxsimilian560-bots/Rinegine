@@ -23,7 +23,6 @@
 
 
 #include <cstdlib>
-#include <cxxabi.h>
 #include <typeinfo>
 
 // TODO
@@ -46,6 +45,7 @@
 #include <sys/stat.h>     //POSIX
 #include <dirent.h>       //POSIX
 #include <dlfcn.h>        //POSIX
+#include <cxxabi.h>
 #elif defined(RG_SYS_WINDOWS)
 #include <windows.h>
 #include <psapi.h>

@@ -45,7 +45,7 @@ namespace Rinegine::Kernel {
     next = Rinegine::Kernel::low_level::align_ptr_to_cache_line(current_pool + sizeof(ChainNode));
   }
   BYTE* Allocator::allocate(size_t in) {
-    if (!current_pool) [[unlikely]]init();
+    // if (!current_pool) [[unlikely]] init();
     // in = Rinegine::Kernel::low_level::align_to_cache_line(in);
 
     if (next + in >= current_end) [[unlikely]] {
@@ -84,7 +84,7 @@ namespace Rinegine::Kernel {
           ((ChainNode*)(((ChainNode*)head)->prev))->next = ((ChainNode*)head)->next;
         if (((ChainNode*)head)->next)
           ((ChainNode*)(((ChainNode*)head)->next))->prev = ((ChainNode*)head)->prev;
-        Rinegine::Kernel::SYS_DEL_RAW_MEM(head);
+        Rinegine::Kernel::SYS_DEL_RAW_MEM(current_pool, size_t(((ChainNode*)current_pool)->end - current_pool));
       }
       else {
         next = Rinegine::Kernel::low_level::align_ptr_to_cache_line(current_pool + sizeof(ChainNode));
@@ -98,7 +98,7 @@ namespace Rinegine::Kernel {
     if (allocator_count == 0) [[unlikely]] {
       while (current_pool != nullptr) {
         BYTE* head = ((ChainNode*)current_pool)->prev;
-        Rinegine::Kernel::SYS_DEL_RAW_MEM(current_pool);
+        Rinegine::Kernel::SYS_DEL_RAW_MEM(current_pool, size_t(((ChainNode*)current_pool)->end - current_pool));
         current_pool = head;
       }
     }

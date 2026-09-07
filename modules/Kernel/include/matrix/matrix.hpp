@@ -85,23 +85,23 @@ namespace Rinegine::Kernel {
     }
 
     void randomBoolFill(double porog, double max = 1) {
-      for (int y = 0; y < height;y++) {
-        for (int x = 0; x < width;x++) {
+      for (size_t y = 0; y < height;y++) {
+        for (size_t x = 0; x < width;x++) {
           matrix[y * width + x] = ((rand() / (RAND_MAX / max) > porog) ? 1 : 0);
         }
       }
     }
     void randomBoolAddFill(double porog, double max = 1) {
-      for (int y = 0; y < height;y++) {
-        for (int x = 0; x < width;x++) {
+      for (size_t y = 0; y < height;y++) {
+        for (size_t x = 0; x < width;x++) {
           if (matrix[y * width + x] != 1)matrix[y * width + x] = ((rand() / (RAND_MAX / max) > porog) ? 1 : 0);
         }
       }
     }
 
     void randomAddFill(double porog, double max = 1) {
-      for (int y = 0; y < height; y++) {
-        for (int x = 0; x < width; x++) {
+      for (size_t y = 0; y < height; y++) {
+        for (size_t x = 0; x < width; x++) {
           if (matrix[y * width + x] != 1) {
             double val = (double)rand() / (RAND_MAX / max);
             if (val > porog) {
@@ -114,8 +114,8 @@ namespace Rinegine::Kernel {
 
 
     void randomFill(double max = 1) {
-      for (int y = 0; y < height;y++) {
-        for (int x = 0; x < width;x++) {
+      for (size_t y = 0; y < height;y++) {
+        for (size_t x = 0; x < width;x++) {
           matrix[y * width + x] = rand() / (RAND_MAX / max);
         }
       }
@@ -125,8 +125,8 @@ namespace Rinegine::Kernel {
     void scale(size_t a) {
       Matrix<type>mat2;
       mat2.init(width * a, height * a);
-      for (int y = 0;y < height * a;y++) {
-        for (int x = 0; x < width * a;x++) {
+      for (size_t y = 0;y < height * a;y++) {
+        for (size_t x = 0; x < width * a;x++) {
           mat2.get(x, y) = matrix[(y / a) * width + (x / a)];
         }
       }
@@ -267,8 +267,8 @@ namespace Rinegine::Kernel {
       return matrix[pos.y * width + pos.x];
     }
     void print() {
-      for (int i = 0; i < height;i++) {
-        for (int j = 0; j < width;j++) {
+      for (size_t i = 0; i < height;i++) {
+        for (size_t j = 0; j < width;j++) {
           rg_cout << get(j, i) << " ";
         }
         rg_cout << std::endl;
@@ -675,9 +675,9 @@ namespace Rinegine::Kernel {
     void fill(size_t x, size_t y, size_t z, type* mat) {
       clear();
       resize(x, y, z);
-      for (int yy = 0; yy < y;yy++) {
-        for (int xx = 0; xx < x;xx++) {
-          for (int zz = 0; zz < z; zz++) {
+      for (size_t yy = 0; yy < y;yy++) {
+        for (size_t xx = 0; xx < x;xx++) {
+          for (size_t zz = 0; zz < z; zz++) {
             matrix[zz * y + yy * x + xx] = mat[zz * y + yy * x + xx];
 
           }
@@ -687,9 +687,9 @@ namespace Rinegine::Kernel {
     void fill(Kernel::vec3<size_t>size, type* mat) {
       clear();
       resize(size.x, size.y, size.z);
-      for (int yy = 0; yy < size.y;yy++) {
-        for (int xx = 0; xx < size.x;xx++) {
-          for (int zz = 0; zz < size.z; zz++) {
+      for (size_t yy = 0; yy < size.y;yy++) {
+        for (size_t xx = 0; xx < size.x;xx++) {
+          for (size_t zz = 0; zz < size.z; zz++) {
             matrix[zz * size.y + yy * size.x + xx] = mat[zz * size.y + yy * size.x + xx];
 
           }
@@ -700,9 +700,9 @@ namespace Rinegine::Kernel {
     void fill(size_t x, size_t y, size_t z, type a) {
       clear();
       resize(x, y, z);
-      for (int yy = 0; yy < y;yy++) {
-        for (int xx = 0; xx < x;xx++) {
-          for (int zz = 0; zz < z; zz++) {
+      for (size_t yy = 0; yy < y;yy++) {
+        for (size_t xx = 0; xx < x;xx++) {
+          for (size_t zz = 0; zz < z; zz++) {
             matrix[zz * y + yy * x + xx] = a;
 
           }
@@ -712,9 +712,9 @@ namespace Rinegine::Kernel {
     void fill(Kernel::vec3<size_t>size, type a) {
       clear();
       resize(size.x, size.y, size.z);
-      for (int yy = 0; yy < size.y;yy++) {
-        for (int xx = 0; xx < size.x;xx++) {
-          for (int zz = 0; zz < size.z; zz++) {
+      for (size_t yy = 0; yy < size.y;yy++) {
+        for (size_t xx = 0; xx < size.x;xx++) {
+          for (size_t zz = 0; zz < size.z; zz++) {
             matrix[zz * size.y + yy * size.x + xx] = a;
 
           }
@@ -902,7 +902,7 @@ namespace Rinegine::Kernel {
   template<class type, class type2>
   type SpecialMatMulti(Matrix<type>& mat1, Matrix<type2>& mat2, int pos1, int pos2) {
     type out = 0;
-    for (int i = 0; i < mat1.size(0);i++) {
+    for (size_t i = 0; i < mat1.size(0);i++) {
       out += mat1.get(i, pos1) * mat2.get(pos2, i);
     }
     return out;
@@ -912,7 +912,7 @@ namespace Rinegine::Kernel {
   template<class type, class type2>
   bool CountMatMinus(Matrix<type>& mat1, Matrix<type2>& mat2, int pos1, int pos2) {
     bool out = false;
-    for (int i = 0; i < mat1.size(0);i++) {
+    for (size_t i = 0; i < mat1.size(0);i++) {
       if (mat1.get(i, pos1) < 0)out = !out;
       if (mat2.get(pos2, i) < 0)out = !out;
     }

@@ -53,7 +53,7 @@ namespace Rinegine {
 
     // POINTs
     // 2D
-    
+
     // Keys
 
     int KeyIs(int in, bool sticky);
@@ -134,6 +134,7 @@ namespace Rinegine {
       bool otherCMD = false;
     };
     int RunProgram(ConfigRunProgram conf);
+
     
   }
 

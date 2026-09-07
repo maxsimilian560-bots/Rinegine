@@ -11,15 +11,19 @@ constexpr const rg_char* const RG_TYPE_DEBUG_STRING[]{ RG_L "Critical Error", RG
                                        RG_L "Debug",          RG_L "Memory" };
 
 namespace Rinegine::Kernel {
-// #ifdef RG_SYS_WINDOWS
-//   std::wstring Main::WFolder = L""; // TODO
-//   std::string Main::AFolder = "";   // TODO
-//   rg_string Main::Folder = RG_L ""; // TODO
-// #elif defined(RG_SYS_LINUX)
-  // std::wstring Main::WFolder = L""; // TODO
-  // std::string Main::AFolder = "";   // TODO
-  // rg_string Main::Folder = RG_L ""; // TODO
-// #endif
+#ifdef RG_SYS_WINDOWS
+  inline void SetColorTCMD(WORD col) { // [done,exp]
+    static HANDLE HandleMainConsole = GetStdHandle(STD_OUTPUT_HANDLE);
+    SetConsoleTextAttribute(HandleMainConsole, col);
+  }
+  //   std::wstring Main::WFolder = L""; // TODO
+  //   std::string Main::AFolder = "";   // TODO
+  //   rg_string Main::Folder = RG_L ""; // TODO
+  // #elif defined(RG_SYS_LINUX)
+    // std::wstring Main::WFolder = L""; // TODO
+    // std::string Main::AFolder = "";   // TODO
+    // rg_string Main::Folder = RG_L ""; // TODO
+#endif
   uint8_t Debug::Log_Level = 4;
   struct Debug::DebugVars {
     std::ofstream debug;
@@ -183,7 +187,7 @@ namespace Rinegine::Kernel {
 #else
       SetColorConsole(0);
 #endif
-    }
+  }
 #endif
     // text += rg_char(10);
     // rg_cout<<"1[[[\n"<<DebugVars_safe_get().textErr<<"\n]]]1"<<std::endl;//TODO
@@ -198,7 +202,7 @@ namespace Rinegine::Kernel {
       Debug::stop();
       __builtin_unreachable();
     }
-  }
+}
   // other
   /// overloaded to add to error buffer
   // template <class string1, class string2>

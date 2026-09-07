@@ -88,7 +88,7 @@ namespace Rinegine {
 
     //[sys mem id for id all of mem head]
     public:
-      inline static thread_local uint32_t sys_mem_id = 0;
+      // inline static thread_local uint32_t sys_mem_id = 0;
       //[const by sys page size]
       inline static constexpr size_t max_alloc_page_size = 1024 * 1024 * 1024;
       // static const std::size_t cache_line_size;
@@ -121,8 +121,8 @@ namespace Rinegine {
       bool operator==(const Allocator&) const noexcept = default;
       Allocator();
       void init();
-      BYTE* allocate(size_t in);
-      void deallocate(void* ptr, size_t n = 0);
+       BYTE* allocate(size_t in);
+       void deallocate(void* ptr, size_t n = 0);
       ~Allocator();
     };
 
@@ -181,8 +181,8 @@ namespace Rinegine {
       uint32_t magic;
       uint32_t flags;
       size_t size;
-      size_t pool_id;
-      size_t id;
+      // size_t pool_id;
+      // size_t id;
     };
 
     // extern size_t ALLOC_PAGE_COUNT;
@@ -203,12 +203,12 @@ namespace Rinegine {
       }
       else {
         RG_LOG_LOCK_DEBUG(std::format("ptr of pool: {:#x}", (long long)ptr));
-        RG_LOG_LOCK_MEM(std::string("ID ") + std::to_string(Allocator::sys_mem_id) + "; " + std::to_string(align) + " bytes of memory allocated (" + std::to_string(bytes) + " bytes were requested)");
-        RG_LOG_LOCK_MEM(std::format("ID {:d}| {:d} bytes of memory allocated ({:d} bytes were requested)", Allocator::sys_mem_id, align, bytes));
+        RG_LOG_LOCK_MEM(std::to_string(align) + " bytes of memory allocated (" + std::to_string(bytes) + " bytes were requested)");
+        RG_LOG_LOCK_MEM(std::format("{:d} bytes of memory allocated ({:d} bytes were requested)", align, bytes));
         ptr->size = align;
         ptr->magic = RG_MAG_NUM;
-        ptr->id = Allocator::sys_mem_id++;
-        ptr->pool_id = 0;
+        // ptr->id = Allocator::sys_mem_id++;
+        // ptr->pool_id = 0;
         ptr->flags = static_cast<uint32_t>(MEM_FLAG::IS_USED | MEM_FLAG::IS_POOL);//[todo | i think it should changing in time some time on time or on always (sor)]
       }
       return ptr;
@@ -224,10 +224,14 @@ namespace Rinegine {
 #else
       BYTE* ptr = nullptr;
 #endif
-      if (ptr == nullptr || ptr == MAP_FAILED) {
+      if (ptr == nullptr
+#if defined(RG_SYS_LINUX)
+        || ptr == MAP_FAILED
+#endif
+        ) {
         RG_LOG_LOCK_CRITICAL(std::format("Allocator: fault alloc new page. An attempt was made to allocate {:d} ({:d} bytes were requested", align, bytes));
       }
-      RG_LOG_LOCK_MEM(std::format("ID {:d}| {:d} bytes of memory allocated ({:d} bytes were requested)", Allocator::sys_mem_id++, align, bytes));
+      RG_LOG_LOCK_MEM(std::format("{:d} bytes of memory allocated ({:d} bytes were requested)", align, bytes));
       return ptr;
     }
 
@@ -235,11 +239,11 @@ namespace Rinegine {
     inline void SYS_DEL_MEM(MEM_HEAD*& in) {//[done]
       if (in != nullptr) {
         if (in->magic == RG_MAG_NUM) [[likely]] {
-          RG_LOG_LOCK_MEM(std::string("ID: ") + std::to_string(in->id) + "; try deallocate");
-          RG_LOG_LOCK_MEM(std::format("ID: {:d}| try deallocate", in->id));
+          // RG_LOG_LOCK_MEM(std::string("ID: ") + std::to_string(in->id) + "; try deallocate");
+          RG_LOG_LOCK_MEM(std::format("ptr: {:#x}| try deallocate", (long long)in));
           if (Rinegine::Kernel::Flags::has(in->flags, MEM_FLAG::IS_USED)) [[likely]] {
             if (!Rinegine::Kernel::Flags::has(in->flags, MEM_FLAG::LOCKED)) [[likely]] {
-              RG_LOG_LOCK_MEM(std::format("ID: {:d}| {:d} bytes of memory deallocated", in->id, in->size));
+              RG_LOG_LOCK_MEM(std::format("{:d} bytes of memory deallocated", in->size));
               RG_LOG_LOCK_DEBUG(std::format("ptr of pool: {:#x}", (long long)in));
               in->flags = 0;
               in->magic = 0;
@@ -275,7 +279,7 @@ namespace Rinegine {
     }
 
     inline void SYS_DEL_RAW_MEM(BYTE*& in, size_t size
-#ifndef RG_SYS_WINDOWS
+#ifdef RG_SYS_WINDOWS
       = 0
 #endif
     ) noexcept {//[done]
@@ -309,7 +313,7 @@ namespace Rinegine {
 
         if (head->magic == RG_MAG_NUM) {
           return 0;
-          RG_LOG_LOCK_ERROR(std::format("Memory id {:d} from pool id {:d} is corrupted!", head->id, head->pool_id));
+          // RG_LOG_LOCK_ERROR(std::format("Memory {:#x} from pool id {:d} is corrupted!", (long long)head, head->pool_id));
         }
         RG_LOG_LOCK_ERROR("MEM_RAW_CELL_TEST Error: ptr is not rg type");
       }

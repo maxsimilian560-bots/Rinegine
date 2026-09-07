@@ -108,16 +108,16 @@
 #endif
 
 
-namespace Rinegine{
+namespace Rinegine {
   void GetVersion(int& major, int& minor, int& patch, int& wip);
   void GetVersion(int& major, int& minor, int& patch);
   constexpr const char* VERSION = "0.3.0";
   constexpr const char* EDITION = "Beginning";
 
-  inline void nop(...){
+  inline void nop(...) {
     __asm__ __volatile__("nop");
   }
-  inline void nop(){
+  inline void nop() {
     __asm__ __volatile__("nop");
   }
 }

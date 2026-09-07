@@ -44,49 +44,47 @@ namespace Rinegine::Kernel {
 			return this->cFileName;
 		}
 	};
-	// class Kernel::FileFinder {
-	// 	HANDLE hFindFile;
-	// 	WIN32_FIND_DATA findFileData; // Используем объект, а не указатель
-	// 	bool _init = false;
-	// 	bool _eof = false;
-
-	// public:
 	class FileFinder {
-		bool eof();
-		WIN32_FIND_DATA* init(const rg_string& path);
+		HANDLE hFindFile;
+		FileFindType findFileData; // Используем объект, а не указатель
+		bool _init = false;
+		bool _eof = false;
 
-		WIN32_FIND_DATA* next();
+	public:
+		bool eof();
+		FileFindType* init(const rg_string& path);
+
+		FileFindType* next();
 		void close();
 
 		~FileFinder();
 	};
 	class FileFinderA {
-		// HANDLE hFindFile;
-	// 	FileFindType findFileData; // Используем объект, а не указатель
-	// 	bool _init = false;
-	// 	bool _eof = false;
+		HANDLE hFindFile;
+		FileFindTypeA findFileData; // Используем объект, а не указатель
+		bool _init = false;
+		bool _eof = false;
 
-	// public:
+	public:
 		bool eof();
 
-		FileFindType* init(const std::string& path);
-		FileFindType* next();
+		FileFindTypeA* init(const std::string& path);
+		FileFindTypeA* next();
 
 		void close();
 
 		~FileFinderA();
 	};
 
-	// class Kernel::FileFinderW {
-		// HANDLE hFindFile;
-		// WIN32_FIND_DATAW findFileData; // Используем объект, а не указатель
-		// bool _init = false;
-		// bool _eof = false;
 	class FileFinderW {
-		// public:
+		HANDLE hFindFile;
+		FileFindTypeW findFileData; // Используем объект, а не указатель
+		bool _init = false;
+		bool _eof = false;
+		public:
 		bool eof();
-		WIN32_FIND_DATAW* init(const std::wstring& path);
-		WIN32_FIND_DATAW* next();
+		FileFindTypeW* init(const std::wstring& path);
+		FileFindTypeW* next();
 		void close();
 		~FileFinderW();
 	};
@@ -142,6 +140,6 @@ namespace Rinegine::Kernel {
 		FileFindType* next();
 		void close();
 		~FileFinderW();
-	};
+};
 #endif
 }
