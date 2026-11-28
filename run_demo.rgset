@@ -1,0 +1,18 @@
+// Демо альтернативного входа main() + Run() (examples/run_demo.cpp).
+// Сначала собрать библиотеку: echo linux-wkernel.rgset | ./bin/rgcmd
+// Затем из корня фреймворка:  echo run_demo.rgset | ./bin/rgcmd
+set{
+  var{
+    name = run_demo,
+    bit = 64,
+    source = "examples/run_demo.cpp",
+    include = "-I./",
+    link = "-lrg-wip-kernel",
+    libs = "-L./",
+    flags = "-DRG_DEBUG -g -std=c++23",
+  },
+  mode{
+    debug,
+    console
+  }
+}

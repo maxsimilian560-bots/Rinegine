@@ -2,7 +2,7 @@ set{
   var{
     name = wexample, //Имя выходного файла. На windows автоматически добавляется .exe 
     bit = 64, //Разрядность выходной программы, 32,64,all
-    source = "main.cpp",//Файл с исходным кодом
+    source = "examples/demo.cpp",//Файл с исходным кодом
     include = "-I./ -Iinclude/ -Ivendor/include/ -Ivendor/x86_64/linux/include/freetype2/ -Ivendor/include/glad/4_6/",//Путь до заголовков
     link = "-lrg-wip-kernel ", //Аргументы линковки
     libs = "-L./ -Lvendor/x86_64/linux/lib/glad4_6 ",//Путь до библиотек

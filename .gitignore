@@ -47,3 +47,7 @@ modules-wip/.git
 
 #wip
 docs/
+
+# example binaries built by rgcmd
+/kernel_tools
+/run_demo

@@ -1,0 +1,18 @@
+// Быстрый старт по инструментам WIP-ядра (examples/kernel_tools.cpp).
+// Сначала собрать библиотеку: echo linux-wkernel.rgset | ./bin/rgcmd
+// Затем из корня фреймворка:  echo kernel_tools.rgset | ./bin/rgcmd
+set{
+  var{
+    name = kernel_tools,
+    bit = 64,
+    source = "examples/kernel_tools.cpp",
+    include = "-I./",
+    link = "-lrg-wip-kernel",
+    libs = "-L./",
+    flags = "-DRG_DEBUG -g -std=c++23",
+  },
+  mode{
+    debug,
+    console
+  }
+}
