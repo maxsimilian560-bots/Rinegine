@@ -118,6 +118,8 @@ namespace Rinegine {
         static Allocator instance;
         return instance;
       }
+      // Canonical snake_case alias (GetDefault stays supported).
+      static Allocator& get_default() { return GetDefault(); }
 
       using value_type = BYTE;
 

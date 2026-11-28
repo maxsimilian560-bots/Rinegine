@@ -56,5 +56,10 @@ namespace Rinegine::Kernel {
     static int Write(const char*);
     static int WriteLine(const char*);
 
+    // Canonical snake_case aliases (PascalCase names stay supported).
+    static int write(Rinegine::Kernel::String s) { return Write(s); }
+    static int write_line(Rinegine::Kernel::String s) { return WriteLine(s); }
   };
+
+  inline bool is_color_supported() { return IsColorSupported(); }
 }

@@ -211,6 +211,15 @@ template <typename T>
     /**
      * @def rg_cout
      * @brief Regular output stream (`std::cout`) in non-Unicode mode.
+     *
+     * The kernel offers three output paths; pick one per use case:
+     * - `rg_cout` (std::cout): buffered C++ stream, best for general
+     *   formatted output and `operator<<` chaining. Flush before mixing
+     *   with the raw paths below.
+     * - `Console::Write` / `Console::WriteLine`: unbuffered writes through
+     *   IOstream, best for console UI and color control.
+     * - `IOstream::stdout_stream()`: raw Stream interface, best when you
+     *   need Stream semantics (flags, seek/tell on files, custom backends).
      * @ingroup config
      */
 #define rg_cout std::cout

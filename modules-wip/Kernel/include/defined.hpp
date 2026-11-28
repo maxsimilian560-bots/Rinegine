@@ -41,6 +41,16 @@ namespace Rinegine {
       static Rinegine::Kernel::String Minute();       // [done]
       static Rinegine::Kernel::String Second();       // [done]
       static Rinegine::Kernel::String Milliseconds(); // [done]
+
+      // Canonical snake_case aliases (PascalCase names stay supported).
+      static Rinegine::Kernel::String year() { return Year(); }
+      static Rinegine::Kernel::String month() { return Month(); }
+      static Rinegine::Kernel::String day_of_week() { return DayOfWeek(); }
+      static Rinegine::Kernel::String day() { return Day(); }
+      static Rinegine::Kernel::String hour() { return Hour(); }
+      static Rinegine::Kernel::String minute() { return Minute(); }
+      static Rinegine::Kernel::String second() { return Second(); }
+      static Rinegine::Kernel::String milliseconds() { return Milliseconds(); }
     };
     
     void SetColorConsole(WORD col);

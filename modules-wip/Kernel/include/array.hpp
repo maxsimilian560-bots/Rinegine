@@ -73,6 +73,12 @@ namespace Rinegine {
       ~RawArray();
     };
 
+    // Tag for the reserve-only constructor: Array<T>(array_reserve, n)
+    // allocates capacity for n elements but keeps size() == 0 (unlike
+    // Array<T>(n), which value-initializes n elements).
+    struct array_reserve_t { explicit array_reserve_t() = default; };
+    inline constexpr array_reserve_t array_reserve{};
+
     template <class type> class Array : protected RawArray {
       public:
       //[CONSTRUCT]
@@ -116,6 +122,7 @@ namespace Rinegine {
         }
       }
       explicit Array(size_t capacity) { resize(capacity); }
+      Array(array_reserve_t, size_t n) { reserve(n); }
       //[operators]
       Array& operator=(const Array& other) {
         if (this == &other) [[unlikely]]
@@ -200,6 +207,27 @@ namespace Rinegine {
       const type& back() const noexcept {
         return data()[size() - 1];
       }
+
+      void insert(size_t pos, const type& value) {
+        if (pos > size()) pos = size();
+        resize(size() + 1);
+        for (size_t i = size() - 1; i > pos; --i)
+          data()[i] = std::move(data()[i - 1]);
+        data()[pos] = value;
+      }
+      void erase(size_t pos) {
+        if (pos >= size()) return;
+        for (size_t i = pos; i + 1 < size(); ++i)
+          data()[i] = std::move(data()[i + 1]);
+        resize(size() - 1);
+      }
+      bool operator==(const Array& other) const {
+        if (size() != other.size()) return false;
+        for (size_t i = 0; i < size(); ++i)
+          if (!(data()[i] == other.data()[i])) return false;
+        return true;
+      }
+      bool operator!=(const Array& other) const { return !(*this == other); }
 
       //[resize]
       void reserve(size_t n_elements) {

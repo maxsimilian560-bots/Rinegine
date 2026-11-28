@@ -4,6 +4,7 @@
 #endif
 #define RINEGINE_WSHORT
 namespace RG = Rinegine;
+namespace rg = Rinegine; // lowercase convenience alias
 namespace Rinegine {
 
 #ifdef RINEGINE_WKERNEL

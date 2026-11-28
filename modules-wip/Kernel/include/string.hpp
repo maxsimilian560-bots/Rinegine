@@ -208,6 +208,48 @@ namespace Rinegine {
       bool operator<(const Base_String& other) const {
         return std::strcmp(c_str(), other.c_str()) < 0;
       }
+      bool operator!=(const Base_String& other) const { return !(*this == other); }
+      bool operator!=(const type* str) const { return !(*this == str); }
+
+      static constexpr size_t npos = static_cast<size_t>(-1);
+
+      size_t find(const Base_String& needle, size_t pos = 0) const {
+        return find(needle.c_str(), pos);
+      }
+      size_t find(const type* needle, size_t pos = 0) const {
+        if (needle == nullptr) return npos;
+        size_t nlen = std::strlen(needle);
+        if (nlen == 0) return pos <= size() ? pos : npos;
+        if (pos + nlen > size()) return npos;
+        for (size_t i = pos; i + nlen <= size(); ++i) {
+          if (std::memcmp(c_str() + i, needle, nlen * sizeof(type)) == 0)
+            return i;
+        }
+        return npos;
+      }
+      size_t find(type ch, size_t pos = 0) const {
+        for (size_t i = pos; i < size(); ++i)
+          if (m_buffer[i] == ch) return i;
+        return npos;
+      }
+      Base_String substr(size_t pos = 0, size_t count = npos) const {
+        if (pos >= size()) return Base_String();
+        size_t avail = size() - pos;
+        size_t len = (count < avail) ? count : avail;
+        return Base_String(c_str() + pos, c_str() + pos + len);
+      }
+      bool starts_with(const Base_String& prefix) const {
+        return prefix.size() <= size() &&
+          std::memcmp(c_str(), prefix.c_str(), prefix.size() * sizeof(type)) == 0;
+      }
+      bool starts_with(const type* prefix) const {
+        if (prefix == nullptr) return false;
+        size_t nlen = std::strlen(prefix);
+        return nlen <= size() &&
+          std::memcmp(c_str(), prefix, nlen * sizeof(type)) == 0;
+      }
+      bool contains(const Base_String& needle) const { return find(needle) != npos; }
+      bool contains(const type* needle) const { return find(needle) != npos; }
       Base_String& operator=(Base_String in) {
         m_buffer.reserve(in.size() + 1);
         m_buffer.resize(in.size());
@@ -220,7 +262,7 @@ namespace Rinegine {
       operator Base_String() const {
         return Base_String(m_buffer.data(), m_buffer.size());
       }
-      bool empty() { return m_buffer.empty(); }
+      bool empty() const { return m_buffer.empty(); }
       void reserve(size_t new_capacity) {
         if (new_capacity <= m_buffer.capacity()) {
           return;
@@ -237,6 +279,23 @@ namespace Rinegine {
         m_buffer.clear();
       }
     };
+
+    // Symmetric free operators: "abc" == String and "abc" + String now work
+    // the same way as String == "abc" and String + "abc".
+    template <class type>
+    inline bool operator==(const type* lhs, const Base_String<type>& rhs) {
+      return rhs == lhs;
+    }
+    template <class type>
+    inline bool operator!=(const type* lhs, const Base_String<type>& rhs) {
+      return !(rhs == lhs);
+    }
+    template <class type>
+    inline Base_String<type> operator+(const type* lhs, const Base_String<type>& rhs) {
+      Base_String<type> result(lhs);
+      result += rhs;
+      return result;
+    }
 
 
 
@@ -281,6 +340,7 @@ namespace Rinegine {
       return os;
     }
     template <class type = char, typename IntegerType>
+      requires Util::is_integral_v<IntegerType>
     inline Base_String<type> to_string(IntegerType value) {
       if (value == 0) {
         return Base_String<type>("0");
@@ -320,6 +380,13 @@ namespace Rinegine {
       }
 
       return result;
+    }
+
+    // Floating-point overloads (shortest round-trip representation).
+    template <typename FloatType>
+      requires std::is_floating_point_v<FloatType>
+    inline Base_String<char> to_string(FloatType value) {
+      return Base_String<char>(std::format("{}", value).c_str());
     }
 
     // typedef Base_String<char> String;

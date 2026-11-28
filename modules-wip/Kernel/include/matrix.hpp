@@ -934,4 +934,7 @@ namespace Rinegine::Kernel {
     }
     return out;
   }*/
+
+  // Canonical PascalCase alias; RG_3DMatrix stays supported for compatibility.
+  template <class type> using Matrix3D = RG_3DMatrix<type>;
 }

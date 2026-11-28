@@ -58,7 +58,7 @@ namespace Rinegine {
         Kernel::Debug::update();
         Kernel::RG_CMD(Kernel::Debug::log_path().c_str());
       }
-      RG_LOG_LOCK_DEBUG("Exit code: " + Kernel::to_string(error));
+      RG_LOG_LOCK_DEBUG("Exit code: " + Kernel::to_string(static_cast<int>(error)));
       return error;
       exit(error);
     }

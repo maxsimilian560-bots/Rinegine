@@ -229,9 +229,15 @@ namespace Rinegine::Kernel {
     RG_FORCEINLINE T* back() {
       return _end ? Util::addressof(_end->data) : nullptr;
     }
+    RG_FORCEINLINE const T* back() const {
+      return _end ? Util::addressof(_end->data) : nullptr;
+    }
 
-    
+
     RG_FORCEINLINE T* front() {
+      return head ? Util::addressof(head->data) : nullptr;
+    }
+    RG_FORCEINLINE const T* front() const {
       return head ? Util::addressof(head->data) : nullptr;
     }
 
@@ -281,5 +287,8 @@ namespace Rinegine::Kernel {
     //[POP]
 
   };
+
+  // Canonical PascalCase alias; LIST stays supported for compatibility.
+  template <class T> using List = LIST<T>;
 
 }
