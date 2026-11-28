@@ -60,6 +60,7 @@ namespace Rinegine::Kernel::Tests {
 #include "test_systime.hpp"
 #include "test_util.hpp"
 #include "test_kernel.hpp"
+#include "test_frontend.hpp"
 
 // Strong override of the weak EarlyInit() from src/earlyinit.hpp; the
 // library's constructor(101) must call it before main() starts.

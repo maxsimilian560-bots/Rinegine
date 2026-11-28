@@ -225,3 +225,53 @@ RGT_CASE(array, array_nontrivial_type) {
   a.clear();
   RGT_CHECK(a.empty());
 }
+
+RGT_CASE(array, reserve_ctor) {
+  Array<int> a(array_reserve, 100);
+  RGT_CHECK(a.size() == 0); // reserve-only: no elements created
+  RGT_CHECK(a.empty());
+  RGT_CHECK(a.capacity() >= 100);
+  a.push_back(1);
+  RGT_CHECK(a.size() == 1);
+}
+
+RGT_CASE(array, insert_erase) {
+  Array<int> a{ 1, 2, 3 };
+  a.insert(1, 9);
+  RGT_REQUIRE(a.size() == 4);
+  RGT_CHECK(a[0] == 1);
+  RGT_CHECK(a[1] == 9);
+  RGT_CHECK(a[2] == 2);
+  RGT_CHECK(a[3] == 3);
+  a.insert(0, 0);
+  RGT_CHECK(a[0] == 0);
+  a.insert(99, 7); // clamped to end
+  RGT_CHECK(a.back() == 7);
+
+  a.erase(0);
+  RGT_CHECK(a[0] == 1);
+  a.erase(1);
+  RGT_REQUIRE(a.size() == 4);
+  RGT_CHECK(a[1] == 2);
+  a.erase(99); // out of range: no-op
+  RGT_CHECK(a.size() == 4);
+
+  Array<String> s{ String("a"), String("c") };
+  s.insert(1, String("b"));
+  RGT_CHECK(s[1] == "b");
+  s.erase(0);
+  RGT_CHECK(s[0] == "b");
+  RGT_CHECK(s[1] == "c");
+}
+
+RGT_CASE(array, equality) {
+  Array<int> a{ 1, 2, 3 }, b{ 1, 2, 3 }, c{ 1, 2, 4 }, d{ 1, 2 };
+  RGT_CHECK(a == b);
+  RGT_CHECK(!(a == c));
+  RGT_CHECK(!(a == d));
+  RGT_CHECK(a != c);
+  RGT_CHECK(!(a != b));
+  Array<String> sa{ String("x") }, sb{ String("x") }, sc{ String("y") };
+  RGT_CHECK(sa == sb);
+  RGT_CHECK(sa != sc);
+}

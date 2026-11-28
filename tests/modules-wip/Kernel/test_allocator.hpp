@@ -8,6 +8,7 @@
 RGT_CASE(allocator, default_allocate_deallocate) {
   Allocator& a = Allocator::GetDefault();
   RGT_CHECK(&a == &Allocator::GetDefault()); // singleton
+  RGT_CHECK(&a == &Allocator::get_default()); // snake_case alias
 
   BYTE* p = a.allocate(128);
   RGT_REQUIRE(p != nullptr);

@@ -142,3 +142,21 @@ RGT_CASE(list, large_trivial) {
   RGT_CHECK(list.front()->a == 1);
   RGT_CHECK(list.back()->b == 4);
 }
+
+RGT_CASE(list, const_front_back) {
+  LIST<int> list;
+  const LIST<int>& empty = list;
+  RGT_CHECK(empty.front() == nullptr);
+  RGT_CHECK(empty.back() == nullptr);
+  list.push(1);
+  list.push(2);
+  RGT_CHECK(*empty.front() == 1);
+  RGT_CHECK(*empty.back() == 2);
+}
+
+RGT_CASE(list, list_alias) {
+  List<int> list; // canonical PascalCase alias of LIST
+  list.push(5);
+  RGT_REQUIRE(list.count == 1);
+  RGT_CHECK(*list.front() == 5);
+}

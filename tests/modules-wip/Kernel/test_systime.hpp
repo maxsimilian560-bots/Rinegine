@@ -60,3 +60,15 @@ RGT_CASE(systime, day_of_week) {
   RGT_CHECK(RGT_SysTime::AllDigits(dw));
   RGT_CHECK(RGT_SysTime::Num(dw) >= 0 && RGT_SysTime::Num(dw) <= 6);
 }
+
+RGT_CASE(systime, snake_aliases) {
+  SysTime::update();
+  RGT_CHECK(SysTime::year() == SysTime::Year());
+  RGT_CHECK(SysTime::month() == SysTime::Month());
+  RGT_CHECK(SysTime::day() == SysTime::Day());
+  RGT_CHECK(SysTime::day_of_week() == SysTime::DayOfWeek());
+  RGT_CHECK(SysTime::hour() == SysTime::Hour());
+  RGT_CHECK(SysTime::minute() == SysTime::Minute());
+  RGT_CHECK(SysTime::second() == SysTime::Second());
+  RGT_CHECK(SysTime::milliseconds() == SysTime::Milliseconds());
+}

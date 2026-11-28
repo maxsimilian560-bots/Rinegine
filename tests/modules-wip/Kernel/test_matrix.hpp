@@ -176,3 +176,10 @@ RGT_CASE(matrix, matrix3d_clear) {
   m.resize(0, 0, 0);
   RGT_CHECK(m.empty());
 }
+
+RGT_CASE(matrix, matrix3d_alias) {
+  Matrix3D<int> m(2, 2, 2); // canonical alias of RG_3DMatrix
+  m.get(1, 1, 1) = 42;
+  RGT_CHECK(m.get(1, 1, 1) == 42);
+  RGT_CHECK(m.size(3) == 8);
+}

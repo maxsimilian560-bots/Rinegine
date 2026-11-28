@@ -1,6 +1,6 @@
 # Тесты инструментов ядра (modules-wip/Kernel)
 
-Набор из **165 тест-кейсов в 19 сюитах**, покрывающий все реализованные
+Набор из **183 тест-кейсов в 20 сюитах**, покрывающий все реализованные
 инструменты WIP-ядра. Один драйвер `main.cpp` подключает тесты из
 `test_*.hpp` в этой же папке; без аргументов выполняются все тесты,
 с аргументами — только выбранные.
@@ -52,10 +52,10 @@ echo tests/modules-wip/Kernel/kernel_tests.rgset | ./bin/rgcmd  # kernel_tests
 
 - `compat/gcc.hpp` — force-includes замена clang-builtin `__is_integral`
   на `std::is_integral`;
-- `compat/sanitize_asm.py` — переписывает в сгенерированном `.s` символ
-  `ERROR_likely_you_forgot_to_link_lrg_kernel`, которому `interPoint.hpp`
-  через `__asm__` присваивает имя с ANSI-escape-последовательностями
-  (интегрированный ассемблер clang это принимает, GNU as — нет).
+- `compat/sanitize_asm.py` — исторически переписывал ANSI-escape имя
+  символа линк-проверки в `.s` (GNU as его не принимает). С тех пор
+  `interPoint.hpp` сам выдаёт GCC обычный символ, так что скрипт стал
+  no-op и оставлен только для совместимости со старыми checkout'ами.
 
 ## Карта покрытия
 
@@ -80,6 +80,15 @@ echo tests/modules-wip/Kernel/kernel_tests.rgset | ./bin/rgcmd  # kernel_tests
 | `systime` | `SysTime` (форматы и паддинг всех полей) | `src/defined.hpp` |
 | `util` | `Util` traits/`Hash` (FNV-1a векторы), `Flags`, `rg_min/max`, loop-макросы | `include/util.hpp`, `include/general.hpp` |
 | `kernel` | `EarlyInit`, `EntryPoint`/`Main`, `tolowstr`, `isSubstringAt`, `TryCatch`, `RG_CMD`, `GetVersion`, `KeyIs*`, `s_fill*`, `s_move`, `Error`, `nop` | `src/earlyinit.hpp`, `src/defined.hpp`, `src/main.hpp`, `src/version.hpp` |
+| `frontend` | `.hpp`-алиасы входов, алиасы `rg`/`RG`/`K`, `RG_MAIN`, новый API (`find/substr/starts_with`, симметричные операторы, `to_string` дробных, `array_reserve`, `insert/erase`, `List`) | `Rinegine/*.hpp`, `Rinegine/WIP/Shorts`, `include/interPoint.hpp`, `include/string.hpp`, `include/array.hpp` |
+
+Новые возможности фронтенда также покрыты кейсами внутри профильных сюитов:
+`string.empty_const/find/substr/starts_with_contains/symmetric_operators/not_equal/to_string_float`,
+`array.reserve_ctor/insert_erase/equality`, `list.const_front_back/list_alias`,
+`matrix.matrix3d_alias`, `systime.snake_aliases`, `console.snake_aliases`,
+`allocator.default_allocate_deallocate` (алиас `get_default`).
+Вход `Run()` проверяется примером `examples/run_demo.cpp` (свой `main`),
+`RG_MAIN()` — примером `examples/kernel_tools.cpp` и compile-time проверкой в `frontend`.
 
 Временные файлы тестов создаются в `.rgk_tmp/` (игнорируется git) и удаляются
 после прогона. Вывод фреймворка, который проверяется тестами (логгер, Console,

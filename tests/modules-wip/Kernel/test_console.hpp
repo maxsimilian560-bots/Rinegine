@@ -47,3 +47,13 @@ RGT_CASE(console, set_true_color_console) {
   RGT_CHECK(Tests::Contains(out, String("38;2;10;20;30")));
   RGT_CHECK(Tests::Contains(out, String("48;2;40;50;60")));
 }
+
+RGT_CASE(console, snake_aliases) {
+  Tests::StdoutCapture cap(String(".rgk_tmp/console_snake.txt"));
+  RGT_CHECK(Console::write(String("w")) == 0);
+  RGT_CHECK(Console::write_line(String("l")) == 0);
+  bool supported = is_color_supported();
+  String out = cap.finish();
+  RGT_CHECK(out == "wl\n"); // write() adds no newline, write_line() does
+  RGT_CHECK(supported == false); // stdout is a file during capture
+}

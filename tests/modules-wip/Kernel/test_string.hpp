@@ -173,3 +173,73 @@ RGT_CASE(string, to_string_extremes) {
   RGT_CHECK(to_string(std::numeric_limits<long long>::max()) == "9223372036854775807");
   RGT_CHECK(to_string(std::numeric_limits<unsigned long long>::max()) == "18446744073709551615");
 }
+
+RGT_CASE(string, empty_const) {
+  const String empty;
+  RGT_CHECK(empty.empty()); // empty() must be callable on const String
+  const String full("x");
+  RGT_CHECK(!full.empty());
+}
+
+RGT_CASE(string, find) {
+  String s("hello world hello");
+  RGT_CHECK(s.find("world") == 6);
+  RGT_CHECK(s.find(String("hello")) == 0);
+  RGT_CHECK(s.find("hello", 1) == 12);
+  RGT_CHECK(s.find('w') == 6);
+  RGT_CHECK(s.find('z') == String::npos);
+  RGT_CHECK(s.find("missing") == String::npos);
+  RGT_CHECK(s.find("") == 0);
+  RGT_CHECK(s.find("hello", 99) == String::npos);
+  RGT_CHECK(s.find(static_cast<const char*>(nullptr)) == String::npos);
+}
+
+RGT_CASE(string, substr) {
+  String s("abcdef");
+  RGT_CHECK(s.substr(2) == "cdef");
+  RGT_CHECK(s.substr(2, 2) == "cd");
+  RGT_CHECK(s.substr(4, 100) == "ef"); // clamped
+  RGT_CHECK(s.substr(99).empty());     // past end
+  RGT_CHECK(s.substr() == "abcdef");
+}
+
+RGT_CASE(string, starts_with_contains) {
+  String s("hello world");
+  RGT_CHECK(s.starts_with("hello"));
+  RGT_CHECK(s.starts_with(String("hello world")));
+  RGT_CHECK(s.starts_with(""));
+  RGT_CHECK(!s.starts_with("world"));
+  RGT_CHECK(!s.starts_with("hello world!"));
+  RGT_CHECK(!s.starts_with(static_cast<const char*>(nullptr)));
+  RGT_CHECK(s.contains("lo w"));
+  RGT_CHECK(s.contains(String("world")));
+  RGT_CHECK(!s.contains("xyz"));
+}
+
+RGT_CASE(string, symmetric_operators) {
+  String s("abc");
+  RGT_CHECK("abc" == s);
+  RGT_CHECK(!("xyz" == s));
+  RGT_CHECK("xyz" != s);
+  RGT_CHECK(!("abc" != s));
+  String sum = "pre-" + s;
+  RGT_CHECK(sum == "pre-abc");
+  String sum2 = "a" + String("b") + "c";
+  RGT_CHECK(sum2 == "abc");
+}
+
+RGT_CASE(string, not_equal) {
+  String a("abc"), b("abd");
+  RGT_CHECK(a != b);
+  RGT_CHECK(!(a != String("abc")));
+  RGT_CHECK(a != "abd");
+  RGT_CHECK(!(a != "abc"));
+}
+
+RGT_CASE(string, to_string_float) {
+  RGT_CHECK(to_string(2.5) == "2.5");
+  RGT_CHECK(to_string(-0.5) == "-0.5");
+  RGT_CHECK(to_string(0.0) == "0");
+  RGT_CHECK(to_string(2.5f) == "2.5");
+  RGT_CHECK(to_string(100.0) == "100");
+}
