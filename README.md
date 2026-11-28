@@ -61,3 +61,44 @@
 ### 🤖 Статус форка (агентное рабочее пространство)
 
 Данный форк обслуживается автономным кодовым агентом (Qwen Coder) и используется как изолированная среда экспериментальной работы: отладка сборки, тестирование инструментов модуля ядра (`modules-wip`), прототипирование и временные артефакты. Изменения в оригинальный репозиторий из этого форка не вливаются без явного решения мейнтейнера.
+
+---
+
+## 🚀 Быстрый старт (Linux, clang)
+
+Все команды выполняются **из корня фреймворка**. Основной компилятор — clang
+(штатный путь через `bin/rgcmd`); GCC поддерживается как fallback.
+
+```bash
+# 1. Собрать WIP-ядро (librg-wip-kernel.a)
+echo linux-wkernel.rgset | ./bin/rgcmd
+
+# 2. Примеры: по одному на каждый инструмент ядра + демо входа Run()
+echo kernel_tools.rgset | ./bin/rgcmd && ./kernel_tools
+echo run_demo.rgset     | ./bin/rgcmd && ./run_demo
+
+# 3. Тесты инструментов ядра (183 кейса, 20 сюитов)
+echo tests/modules-wip/Kernel/kernel_tests.rgset | ./bin/rgcmd
+./tests/modules-wip/Kernel/kernel_tests            # все тесты
+./tests/modules-wip/Kernel/kernel_tests array      # один сюит
+./tests/modules-wip/Kernel/kernel_tests --list     # список кейсов
+```
+
+Альтернатива без rgcmd: `./tests/modules-wip/Kernel/build.sh` — сам выбирает
+clang++ (GCC с compat-механизмами — только если clang недоступен).
+Подробности: `tests/modules-wip/Kernel/README.md`, примеры: `examples/`.
+
+### Соглашения фронтенда (wip)
+
+- **Вход**: `<Rinegine/WIP/Kernel.hpp>` (без `#define RG_WIP`) или привычный
+  `<Rinegine/Kernel>`; у всех входных заголовков есть `.hpp`-алиасы для IDE.
+- **Точка входа**: `RG_MAIN() { ... }`, либо `int Rinegine::Kernel::rg_main()`,
+  либо свой `main()` + `Rinegine::Kernel::Run(argc, argv, fn)` (см. `examples/run_demo.cpp`).
+- **Алиасы неймспейсов**: `Shorts` даёт `rg`/`RG` (= Rinegine) и `K`/`G`/… внутри него.
+- **Имена**: типы PascalCase (`List`, `Matrix3D` — алиасы `LIST`, `RG_3DMatrix`),
+  методы snake_case (`SysTime::year()`, `Console::write_line()`,
+  `Allocator::get_default()`); старые имена полностью сохранены.
+- **String**: `empty() const`, `find/substr/starts_with/contains`, `npos`,
+  симметричные `"abc" == s` / `"abc" + s`, `to_string` для дробных.
+- **Array**: `Array<T>(array_reserve, n)` (ёмкость без элементов),
+  `insert/erase`, `operator==`/`!=`.

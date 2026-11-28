@@ -1,3 +1,27 @@
+# [0.3.0/frontend]
+
+## ADD
+
+> Улучшения фронтенда WIP-ядра (обратно совместимо, старые имена сохранены)
+
+- Входные заголовки получили `.hpp`-алиасы (`<Rinegine/Kernel.hpp>`, `<Rinegine/WIP/Kernel.hpp>` и т.д.) для IDE/clangd; прямой WIP-вход не требует `#define RG_WIP`.
+- `RG_MAIN() { ... }` — сахар для `rg_main`; `Rinegine::Kernel::Run(argc, argv, fn)` — вход через свой `main()` (пример: `examples/run_demo.cpp`).
+- `Shorts`: lowercase-алиас `namespace rg = Rinegine` (вдобавок к `RG`).
+- Канонические алиасы типов: `List<T>` (= `LIST<T>`), `Matrix3D<T>` (= `RG_3DMatrix<T>`).
+- snake_case-алиасы методов: `SysTime::year/month/day/hour/minute/second/milliseconds/day_of_week`, `Console::write/write_line`, `is_color_supported()`, `Allocator::get_default()`.
+- `String`: `empty() const`, `find/substr/starts_with/contains`, `npos`, `operator!=`, симметричные свободные `operator==`/`!=`/`+` для `const char*` слева; `to_string` для float/double.
+- `Array<T>`: reserve-конструктор `Array<T>(array_reserve, n)` (ёмкость без создания элементов), `insert/erase`, `operator==`/`!=`.
+- `LIST<T>`: const-перегрузки `front()/back()`.
+- Документация `rg_cout`: когда использовать rg_cout / Console / IOstream.
+- Примеры: `examples/kernel_tools.cpp` (по одному на инструмент, новый синтаксис), `examples/run_demo.cpp`; корневой `main.cpp` перенесён в `examples/demo.cpp` (rgset обновлены).
+- README: кроссплатформенный быстрый старт (Linux/clang/rgcmd), соглашения фронтенда.
+- Тесты: сюит `frontend` и новые кейсы в существующих сюитах — всего 183 кейса, 20 сюитов.
+
+## FIX
+
+- `to_string` целых ограничен `is_integral_v` (раньше шаблон принимал любой тип, включая структуры с operator int); вызовы с `Error` приведены к `int`.
+- Линк-проверка `interPoint.hpp`: декоративное `__asm__`-имя символа теперь только для clang; GCC/MinGW получают обычный символ (GNU as не принимает ANSI-escape в именах) — GCC-сборка работает без санитизации.
+
 # [0.3.0/latest]
 
 ## FIX
