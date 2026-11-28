@@ -13,7 +13,24 @@
 
 ## Сборка и запуск
 
-### GCC (проверено на g++ 16, Linux x86-64)
+Все команды выполняются из корня фреймворка.
+
+### clang / rgcmd (штатный путь фреймворка — основной)
+
+Проверено на clang 23.1.5 / Linux x86-64: 165/165.
+
+```bash
+echo linux-wkernel.rgset | ./bin/rgcmd                          # librg-wip-kernel.a
+echo tests/modules-wip/Kernel/kernel_tests.rgset | ./bin/rgcmd  # kernel_tests
+./tests/modules-wip/Kernel/kernel_tests                         # прогон
+```
+
+Бинарник появляется в `tests/modules-wip/Kernel/kernel_tests` (rgcmd
+резолвит `source` и `name` относительно папки rgset). Обратите внимание: сборка
+`linux-wkernel.rgset` перезаписывает корневой `librg-wip-kernel.a`
+флагами `-march=native -ffast-math` — не коммитьте его без необходимости.
+
+### build.sh (clang по умолчанию, GCC — fallback)
 
 ```bash
 ./tests/modules-wip/Kernel/build.sh
@@ -27,9 +44,11 @@
 
 Коды возврата: `0` — все прошли, `1` — есть падения, `2` — неизвестный фильтр.
 
-Фреймворк целится в clang (`linux-wkernel.rgset`), поэтому сборка GCC
-использует два совместимостных механизма **без изменения исходников
-фреймворка** (папка `compat/`):
+`build.sh` автоматически выбирает `clang++` (родной компилятор фреймворка,
+никаких костылей не нужно). GCC используется только если clang недоступен
+или задан явно (`CXX=g++`); проверено на g++ 16. Для GCC **без изменения
+исходников фреймворка** применяются два совместимостных механизма
+(папка `compat/`):
 
 - `compat/gcc.hpp` — force-includes замена clang-builtin `__is_integral`
   на `std::is_integral`;
@@ -37,20 +56,6 @@
   `ERROR_likely_you_forgot_to_link_lrg_kernel`, которому `interPoint.hpp`
   через `__asm__` присваивает имя с ANSI-escape-последовательностями
   (интегрированный ассемблер clang это принимает, GNU as — нет).
-
-### clang / rgcmd (штатный путь фреймворка)
-
-Проверено на clang 23.1.5 / Linux x86-64: 165/165, результат идентичен GCC.
-
-```bash
-echo linux-wkernel.rgset | ./bin/rgcmd                          # librg-wip-kernel.a
-echo tests/modules-wip/Kernel/kernel_tests.rgset | ./bin/rgcmd  # kernel_tests
-```
-
-Бинарник появляется в `tests/modules-wip/Kernel/kernel_tests` (rgcmd
-резолвит `source` и `name` относительно папки rgset). Обратите внимание: сборка
-`linux-wkernel.rgset` перезаписывает корневой `librg-wip-kernel.a`
-флагами `-march=native -ffast-math` — не коммитьте его без необходимости.
 
 ## Карта покрытия
 
