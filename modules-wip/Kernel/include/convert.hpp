@@ -24,7 +24,23 @@ static const uint8_t utf8d[] = {
     7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,
     8,8,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,
     0xa,0x3,0x3,0x3,0x3,0x3,0x3,0x3,0x3,0x3,0x3,0x3,0x3,0x4,0x3,0x3,
-    0xb,0x6,0x6,0x6,0x5,0x8,0x8,0x8,0x8,0x8,0x8,0x8,0x8,0x8,0x8,0x8
+    0xb,0x6,0x6,0x6,0x5,0x8,0x8,0x8,0x8,0x8,0x8,0x8,0x8,0x8,0x8,0x8,
+    // DFA state transitions, indexed [256 + state*16 + type].
+    // States: 0 accept, 1 reject, 2 need 1 continuation (any),
+    // 3 need 2 (first any), 4 need 2 (first A0..BF), 5 need 2 (first 80..9F),
+    // 6 need 3 (first 90..BF), 7 need 3 (first any), 8 need 3 (first 80..8F).
+    // Types: 0 ASCII, 1 cont 80..8F, 2 lead C2..DF, 3 lead E1..EC/EE/EF,
+    // 4 lead ED, 5 lead F4, 6 lead F1..F3, 7 cont A0..BF, 8 invalid,
+    // 9 cont 90..9F, 10 lead E0, 11 lead F0.
+    0,1,2,3,5,8,7,1,1,1,4,6,1,1,1,1, // state 0: accept
+    1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1, // state 1: reject
+    1,0,1,1,1,1,1,0,1,0,1,1,1,1,1,1, // state 2: need 1 any
+    1,2,1,1,1,1,1,2,1,2,1,1,1,1,1,1, // state 3: need 2, first any
+    1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1, // state 4: need 2, first A0..BF
+    1,2,1,1,1,1,1,1,1,2,1,1,1,1,1,1, // state 5: need 2, first 80..9F
+    1,1,1,1,1,1,1,3,1,3,1,1,1,1,1,1, // state 6: need 3, first 90..BF
+    1,3,1,1,1,1,1,3,1,3,1,1,1,1,1,1, // state 7: need 3, first any
+    1,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1  // state 8: need 3, first 80..8F
 };
 
 namespace Rinegine {

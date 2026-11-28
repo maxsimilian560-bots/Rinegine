@@ -238,7 +238,7 @@ namespace Rinegine::Kernel {
     
     template<typename... Args>
     RG_FORCEINLINE  int emplace(Args&&... args) requires Util::is_trivially_constructible_v<T, Args...> {
-      NODE<T>* new_node = static_cast<NODE<T>*>(Rinegine::Kernel::Allocator::GetDefault().allocate(sizeof(NODE<T>)));
+      NODE<T>* new_node = reinterpret_cast<NODE<T>*>(Rinegine::Kernel::Allocator::GetDefault().allocate(sizeof(NODE<T>)));
 
       
       new_node->next = nullptr;
@@ -257,7 +257,7 @@ namespace Rinegine::Kernel {
     
     template<typename... Args>
     RG_FORCEINLINE  int emplace(Args&&... args) requires (!Util::is_trivially_constructible_v<T, Args...>) {
-      NODE<T>* new_node = static_cast<NODE<T>*>(Rinegine::Kernel::Allocator::GetDefault().allocate(sizeof(NODE<T>)));
+      NODE<T>* new_node = reinterpret_cast<NODE<T>*>(Rinegine::Kernel::Allocator::GetDefault().allocate(sizeof(NODE<T>)));
 
       
       new_node->next = nullptr;

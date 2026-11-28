@@ -123,7 +123,10 @@ namespace Rinegine {
 #endif
       Rinegine::Kernel::Allocator::GetDefault().init();
       int exit_code = 0;
-      RG_CATCH_ERROR{
+      // TryCatch returns 0 on success, so the user main's exit code must
+      // be propagated explicitly (the RG_CATCH_ERROR macro would return
+      // TryCatch's result and swallow it).
+      int catch_code = Rinegine::TryCatch([&]() {
         (void)argc;
         (void)argv;
 
@@ -145,9 +148,8 @@ namespace Rinegine {
         if (Main::Arguments.size() > 0)
           Main::InitFolder(Main::Arguments[0]);
         exit_code = own_main();
-      }
-      RG_ERROR_LOG;
-      return exit_code;
+      });
+      return catch_code != 0 ? catch_code : exit_code;
     };
 
 

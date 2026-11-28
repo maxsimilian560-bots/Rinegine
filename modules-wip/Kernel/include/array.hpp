@@ -190,15 +190,15 @@ namespace Rinegine {
       }
 
       type* end() noexcept {
-        return reinterpret_cast<type*>(RawArray::data) + RawArray::size;
+        return data() + size();
       }
       const type* end() const noexcept {
-        return reinterpret_cast<const type*>(RawArray::data) + RawArray::size;
+        return data() + size();
       }
 
-      type& back() noexcept { return *(type*)(RawArray::data + RawArray::size - 1); }
+      type& back() noexcept { return data()[size() - 1]; }
       const type& back() const noexcept {
-        return *(RawArray::data + RawArray::size - 1);
+        return data()[size() - 1];
       }
 
       //[resize]

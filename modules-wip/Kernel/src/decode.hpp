@@ -145,7 +145,7 @@ namespace Rinegine {
     for (size_t i = 0; i < buf.size() / 2; i++) {
       wchar_t temp = buf[i];
       buf[i] = buf[buf.size() - 1 - i];
-      buf[buf.size() - 1] = temp;
+      buf[buf.size() - 1 - i] = temp;
     }
     return buf;
   }
