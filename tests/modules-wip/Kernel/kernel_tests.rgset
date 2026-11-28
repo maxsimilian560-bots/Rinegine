@@ -1,0 +1,23 @@
+// Build the WIP Kernel tool tests with the framework compiler driver.
+// Requires librg-wip-kernel.a in the project root (build it first with
+// scripts/build-wkernel.sh, i.e. echo linux-wkernel.rgset | ./bin/rgcmd).
+//
+// Run from the project root:
+//   echo tests/modules-wip/Kernel/kernel_tests.rgset | ./bin/rgcmd
+//
+// On machines without clang use tests/modules-wip/Kernel/build.sh (GCC).
+set{
+  var{
+    name = kernel_tests,
+    bit = 64,
+    source = "tests/modules-wip/Kernel/main.cpp",
+    include = "-I./",
+    link = "-lrg-wip-kernel",
+    libs = "-L./",
+    flags = "-DRG_WIP -DRG_DEBUG -g -std=c++23",
+  },
+  mode{
+    debug,
+    console
+  }
+}
