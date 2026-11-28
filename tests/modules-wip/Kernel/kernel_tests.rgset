@@ -10,7 +10,7 @@ set{
   var{
     name = kernel_tests,
     bit = 64,
-    source = "tests/modules-wip/Kernel/main.cpp",
+    source = "main.cpp", // rgcmd resolves this relative to the rgset's folder
     include = "-I./",
     link = "-lrg-wip-kernel",
     libs = "-L./",

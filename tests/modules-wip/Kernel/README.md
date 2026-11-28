@@ -40,10 +40,17 @@
 
 ### clang / rgcmd (штатный путь фреймворка)
 
+Проверено на clang 23.1.5 / Linux x86-64: 165/165, результат идентичен GCC.
+
 ```bash
 echo linux-wkernel.rgset | ./bin/rgcmd                          # librg-wip-kernel.a
 echo tests/modules-wip/Kernel/kernel_tests.rgset | ./bin/rgcmd  # kernel_tests
 ```
+
+Бинарник появляется в `tests/modules-wip/Kernel/kernel_tests` (rgcmd
+резолвит `source` и `name` относительно папки rgset). Обратите внимание: сборка
+`linux-wkernel.rgset` перезаписывает корневой `librg-wip-kernel.a`
+флагами `-march=native -ffast-math` — не коммитьте его без необходимости.
 
 ## Карта покрытия
 
