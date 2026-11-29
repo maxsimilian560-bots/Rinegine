@@ -130,3 +130,17 @@ RGT_CASE(vec, bool_vectors) {
   bvec4 c{ true, false, true, false };
   RGT_CHECK(c.w == false);
 }
+
+RGT_CASE(vec, constexpr_vectors) {
+  static_assert(vec2<int>(1, 2) + vec2<int>(3, 4) == vec2<int>(4, 6));
+  static_assert(vec3<int>(1, 2, 3) * 2 == vec3<int>(2, 4, 6));
+  static_assert(vec4<int>(1, 2, 3, 4).w == 4);
+  constexpr vec3<float> a(1.f, 2.f, 3.f);
+  constexpr vec3<float> b = a + vec3<float>(1.f, 1.f, 1.f);
+  static_assert(b.y == 3.f);
+  constexpr vec2<float> c(vec3<float>(7.f, 8.f, 9.f));
+  static_assert(c.x == 7.f && c.y == 8.f);
+  constexpr vec4<float> d(vec3<float>(1.f, 2.f, 3.f));
+  static_assert(d.z == 3.f && d.w == 0.f);
+  RGT_CHECK(true);
+}

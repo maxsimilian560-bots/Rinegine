@@ -35,46 +35,46 @@ template <class type> struct vec2 {
   inline type &operator[](size_t i) { return data[i]; }
   inline const type &operator[](size_t i) const { return data[i]; }
 
-  inline vec2 operator+(const vec2 &v) const { return {x + v.x, y + v.y}; }
-  inline vec2 operator-(const vec2 &v) const { return {x - v.x, y - v.y}; }
-  inline vec2 operator*(const vec2 &v) const { return {x * v.x, y * v.y}; }
-  inline vec2 operator/(const vec2 &v) const { return {x / v.x, y / v.y}; }
+  constexpr vec2 operator+(const vec2 &v) const { return {x + v.x, y + v.y}; }
+  constexpr vec2 operator-(const vec2 &v) const { return {x - v.x, y - v.y}; }
+  constexpr vec2 operator*(const vec2 &v) const { return {x * v.x, y * v.y}; }
+  constexpr vec2 operator/(const vec2 &v) const { return {x / v.x, y / v.y}; }
 
-  inline vec2 operator+(type scalar) const { return {x + scalar, y + scalar}; }
-  inline vec2 operator-(type scalar) const { return {x - scalar, y - scalar}; }
-  inline vec2 operator*(type scalar) const { return {x * scalar, y * scalar}; }
-  inline vec2 operator/(type scalar) const { return {x / scalar, y / scalar}; }
+  constexpr vec2 operator+(type scalar) const { return {x + scalar, y + scalar}; }
+  constexpr vec2 operator-(type scalar) const { return {x - scalar, y - scalar}; }
+  constexpr vec2 operator*(type scalar) const { return {x * scalar, y * scalar}; }
+  constexpr vec2 operator/(type scalar) const { return {x / scalar, y / scalar}; }
 
-  inline vec2 &operator+=(const vec2 &v) {
+  constexpr vec2 &operator+=(const vec2 &v) {
     x += v.x;
     y += v.y;
     return *this;
   }
-  inline vec2 &operator-=(const vec2 &v) {
+  constexpr vec2 &operator-=(const vec2 &v) {
     x -= v.x;
     y -= v.y;
     return *this;
   }
-  inline vec2 &operator*=(const vec2 &v) {
+  constexpr vec2 &operator*=(const vec2 &v) {
     x *= v.x;
     y *= v.y;
     return *this;
   }
-  inline vec2 &operator/=(const vec2 &v) {
+  constexpr vec2 &operator/=(const vec2 &v) {
     x /= v.x;
     y /= v.y;
     return *this;
   }
 
-  inline bool operator==(const vec2 &v) const { return (x == v.x && y == v.y); }
-  inline bool operator!=(const vec2 &v) const { return !(*this == v); }
-  vec2() : x(), y() {}
-  vec2(type _x, type _y) : x(_x), y(_y) {}
-  vec2(type scalar) : x(scalar), y(scalar) {}
+  constexpr bool operator==(const vec2 &v) const { return (x == v.x && y == v.y); }
+  constexpr bool operator!=(const vec2 &v) const { return !(*this == v); }
+  constexpr vec2() : x(), y() {}
+  constexpr vec2(type _x, type _y) : x(_x), y(_y) {}
+  constexpr vec2(type scalar) : x(scalar), y(scalar) {}
 
-  vec2(const vec3<type> &v);
-  vec2(const vec4<type> &v);
-  ~vec2() {
+  constexpr vec2(const vec3<type> &v);
+  constexpr vec2(const vec4<type> &v);
+  constexpr ~vec2() {
     x.~type();
     y.~type();
   }
@@ -96,69 +96,69 @@ template <class type> struct vec3 {
   inline type &operator[](size_t i) { return data[i]; }
   inline const type &operator[](size_t i) const { return data[i]; }
 
-  inline vec3 operator+(const vec3 &v) const {
+  constexpr vec3 operator+(const vec3 &v) const {
     return {x + v.x, y + v.y, z + v.z};
   }
-  inline vec3 operator-(const vec3 &v) const {
+  constexpr vec3 operator-(const vec3 &v) const {
     return {x - v.x, y - v.y, z - v.z};
   }
-  inline vec3 operator*(const vec3 &v) const {
+  constexpr vec3 operator*(const vec3 &v) const {
     return {x * v.x, y * v.y, z * v.z};
   }
-  inline vec3 operator/(const vec3 &v) const {
+  constexpr vec3 operator/(const vec3 &v) const {
     return {x / v.x, y / v.y, z / v.z};
   }
 
-  inline vec3 operator+(type scalar) const {
+  constexpr vec3 operator+(type scalar) const {
     return {x + scalar, y + scalar, z + scalar};
   }
-  inline vec3 operator-(type scalar) const {
+  constexpr vec3 operator-(type scalar) const {
     return {x - scalar, y - scalar, z - scalar};
   }
-  inline vec3 operator*(type scalar) const {
+  constexpr vec3 operator*(type scalar) const {
     return {x * scalar, y * scalar, z * scalar};
   }
-  inline vec3 operator/(type scalar) const {
+  constexpr vec3 operator/(type scalar) const {
     return {x / scalar, y / scalar, z / scalar};
   }
 
-  inline vec3 &operator+=(const vec3 &v) {
+  constexpr vec3 &operator+=(const vec3 &v) {
     x += v.x;
     y += v.y;
     z += v.z;
     return *this;
   }
-  inline vec3 &operator-=(const vec3 &v) {
+  constexpr vec3 &operator-=(const vec3 &v) {
     x -= v.x;
     y -= v.y;
     z -= v.z;
     return *this;
   }
-  inline vec3 &operator*=(const vec3 &v) {
+  constexpr vec3 &operator*=(const vec3 &v) {
     x *= v.x;
     y *= v.y;
     z *= v.z;
     return *this;
   }
-  inline vec3 &operator/=(const vec3 &v) {
+  constexpr vec3 &operator/=(const vec3 &v) {
     x /= v.x;
     y /= v.y;
     z /= v.z;
     return *this;
   }
 
-  inline bool operator==(const vec3 &v) const {
+  constexpr bool operator==(const vec3 &v) const {
     return (x == v.x && y == v.y && z == v.z);
   }
-  inline bool operator!=(const vec3 &v) const { return !(*this == v); }
-  vec3() : x(), y(), z() {}
-  vec3(type _x, type _y, type _z) : x(_x), y(_y), z(_z) {}
-  vec3(type scalar) : x(scalar), y(scalar), z(scalar) {}
+  constexpr bool operator!=(const vec3 &v) const { return !(*this == v); }
+  constexpr vec3() : x(), y(), z() {}
+  constexpr vec3(type _x, type _y, type _z) : x(_x), y(_y), z(_z) {}
+  constexpr vec3(type scalar) : x(scalar), y(scalar), z(scalar) {}
 
-  vec3(const vec2<type> &v);
-  vec3(const vec4<type> &v);
+  constexpr vec3(const vec2<type> &v);
+  constexpr vec3(const vec4<type> &v);
 
-  ~vec3() {
+  constexpr ~vec3() {
     x.~type();
     y.~type();
     z.~type();
@@ -181,54 +181,54 @@ template <class type> struct vec4 {
   inline type &operator[](size_t i) { return data[i]; }
   inline const type &operator[](size_t i) const { return data[i]; }
 
-  inline vec4 operator+(const vec4 &v) const {
+  constexpr vec4 operator+(const vec4 &v) const {
     return {x + v.x, y + v.y, z + v.z, w + v.w};
   }
-  inline vec4 operator-(const vec4 &v) const {
+  constexpr vec4 operator-(const vec4 &v) const {
     return {x - v.x, y - v.y, z - v.z, w - v.w};
   }
-  inline vec4 operator*(const vec4 &v) const {
+  constexpr vec4 operator*(const vec4 &v) const {
     return {x * v.x, y * v.y, z * v.z, w * v.w};
   }
-  inline vec4 operator/(const vec4 &v) const {
+  constexpr vec4 operator/(const vec4 &v) const {
     return {x / v.x, y / v.y, z / v.z, w / v.w};
   }
 
-  inline vec4 operator+(type scalar) const {
+  constexpr vec4 operator+(type scalar) const {
     return {x + scalar, y + scalar, z + scalar, w + scalar};
   }
-  inline vec4 operator-(type scalar) const {
+  constexpr vec4 operator-(type scalar) const {
     return {x - scalar, y - scalar, z - scalar, w - scalar};
   }
-  inline vec4 operator*(type scalar) const {
+  constexpr vec4 operator*(type scalar) const {
     return {x * scalar, y * scalar, z * scalar, w * scalar};
   }
-  inline vec4 operator/(type scalar) const {
+  constexpr vec4 operator/(type scalar) const {
     return {x / scalar, y / scalar, z / scalar, w / scalar};
   }
 
-  inline vec4 &operator+=(const vec4 &v) {
+  constexpr vec4 &operator+=(const vec4 &v) {
     x += v.x;
     y += v.y;
     z += v.z;
     w += v.w;
     return *this;
   }
-  inline vec4 &operator-=(const vec4 &v) {
+  constexpr vec4 &operator-=(const vec4 &v) {
     x -= v.x;
     y -= v.y;
     z -= v.z;
     w -= v.w;
     return *this;
   }
-  inline vec4 &operator*=(const vec4 &v) {
+  constexpr vec4 &operator*=(const vec4 &v) {
     x *= v.x;
     y *= v.y;
     z *= v.z;
     w *= v.w;
     return *this;
   }
-  inline vec4 &operator/=(const vec4 &v) {
+  constexpr vec4 &operator/=(const vec4 &v) {
     x /= v.x;
     y /= v.y;
     z /= v.z;
@@ -236,17 +236,17 @@ template <class type> struct vec4 {
     return *this;
   }
 
-  inline bool operator==(const vec4 &v) const {
+  constexpr bool operator==(const vec4 &v) const {
     return (x == v.x && y == v.y && z == v.z && w == v.w);
   }
-  inline bool operator!=(const vec4 &v) const { return !(*this == v); }
-  vec4() : x(), y(), z(), w() {}
-  vec4(type _x, type _y, type _z, type _w) : x(_x), y(_y), z(_z), w(_w) {}
-  vec4(type scalar) : x(scalar), y(scalar), z(scalar), w(scalar) {}
+  constexpr bool operator!=(const vec4 &v) const { return !(*this == v); }
+  constexpr vec4() : x(), y(), z(), w() {}
+  constexpr vec4(type _x, type _y, type _z, type _w) : x(_x), y(_y), z(_z), w(_w) {}
+  constexpr vec4(type scalar) : x(scalar), y(scalar), z(scalar), w(scalar) {}
 
-  vec4(const vec2<type> &v);
-  vec4(const vec3<type> &v);
-  ~vec4() {
+  constexpr vec4(const vec2<type> &v);
+  constexpr vec4(const vec3<type> &v);
+  constexpr ~vec4() {
     x.~type();
     y.~type();
     z.~type();
@@ -254,19 +254,19 @@ template <class type> struct vec4 {
   }
 };
 template <class type>
-inline vec2<type>::vec2(const vec3<type> &v) : x(v.x), y(v.y) {}
+constexpr vec2<type>::vec2(const vec3<type> &v) : x(v.x), y(v.y) {}
 template <class type>
-inline vec2<type>::vec2(const vec4<type> &v) : x(v.x), y(v.y) {}
+constexpr vec2<type>::vec2(const vec4<type> &v) : x(v.x), y(v.y) {}
 
 template <class type>
-inline vec3<type>::vec3(const vec2<type> &v) : x(v.x), y(v.y), z(0) {}
+constexpr vec3<type>::vec3(const vec2<type> &v) : x(v.x), y(v.y), z(0) {}
 template <class type>
-inline vec3<type>::vec3(const vec4<type> &v) : x(v.x), y(v.y), z(v.z) {}
+constexpr vec3<type>::vec3(const vec4<type> &v) : x(v.x), y(v.y), z(v.z) {}
 
 template <class type>
-inline vec4<type>::vec4(const vec2<type> &v) : x(v.x), y(v.y), z(0), w(0) {}
+constexpr vec4<type>::vec4(const vec2<type> &v) : x(v.x), y(v.y), z(0), w(0) {}
 template <class type>
-inline vec4<type>::vec4(const vec3<type> &v) : x(v.x), y(v.y), z(v.z), w(0) {}
+constexpr vec4<type>::vec4(const vec3<type> &v) : x(v.x), y(v.y), z(v.z), w(0) {}
 
 } // namespace Kernel
 using vec2 = Kernel::vec2<float>;

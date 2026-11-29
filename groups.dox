@@ -47,3 +47,28 @@
  * @defgroup platform Платформа
  * @brief Платформенные определения и системные обёртки.
  */
+
+/**
+ * @defgroup Graphics Графика
+ * @brief WIP-модуль Graphics: математика, бэкенды рендера (OpenGL/Vulkan/DirectX),
+ * платформенный слой (X11/Wayland/Win32).
+ */
+
+/**
+ * @defgroup GraphicsMath Математика Graphics
+ * @brief Статическая mat4, векторные операции и матрицы преобразований.
+ * @ingroup Graphics
+ */
+
+/**
+ * @defgroup GraphicsBackend Бэкенды рендера
+ * @brief Универсальный API бэкендов: одинаковые имена в пространствах
+ * Rinegine::Graphics::OpenGL / Vulkan / DirectX.
+ * @ingroup Graphics
+ */
+
+/**
+ * @defgroup GraphicsPlatform Платформенный слой Graphics
+ * @brief Окна и поверхности: X11, Wayland, Win32 (и Android в перспективе).
+ * @ingroup Graphics
+ */
