@@ -1,3 +1,21 @@
+# [0.3.0/logpost]
+
+## ADD
+
+> Система LogPost (backend, адаптирован референс мейнтейнера)
+
+- `include/char_traits.hpp`: фундаментальные алиасы типов ядра без std, `MbState`, `CharTraits<CharT>` (аналог `std::char_traits`) со специализациями `char`/`wchar_t`/`char16_t`/`char32_t` (constexpr + builtin-пути), `SourceLocation` на `__builtin_FILE/FUNCTION/LINE/COLUMN`.
+- `include/logpost.hpp`: `Rinegine::Kernel::LogPost` — пер-классовый лог-пост с сырым NUL-терминированным буфером (`data()/c_str()/size()/capacity()/empty()/clear()`), формат `[TAG / label] text`, авто-лейбл `file:line:col [function]` из `SourceLocation`, фильтрация по `Debug::Log_Level`, печать через `rg_cout` (опционально). Буфер — системные страницы (`SYS_GET_RAW_MEM`), освобождаются в деструкторе/`clear()` независимо от порядка разрушения аллокатора (посты статические). CRITICAL не завершает процесс (в отличие от `Debug::add`).
+- Макросы: `RG_LOGPOST_CREATE_STATIC()` / `RG_LOGPOST_CREATE()`, `RG_LOGPOST_<LEVEL>` (+`2` с лейблом, +`_SILENT`, +`_SILENT2`) для MEM/DEBUG/INFO/WARN/WARNING/ERROR/CRITICAL/FATAL; справочное написание `CRITIACL` сохранено как алиас.
+- Пример: `examples/kernel_tools.cpp` — статический пост класса и локальный пост.
+- Тесты: сюиты `char_traits` (7 кейсов, включая constexpr static_assert) и `logpost` (13 кейсов) — всего 203 кейса, 22 сюита.
+
+## FIX
+
+- Убран недоделанный стаб `LogPost` из `include/debug.hpp` (заменён реальной системой в `logpost.hpp`).
+- В адаптированных макросах исправлены ошибки референса: пропущенные запятые в `_SILENT`-вариантах, порядок аргументов `label`/`print` в `2`/`_SILENT2`-вариантах, нумерация уровней приведена к реальному `Rinegine::Log::Types`.
+- Существующие `RG_LOG_*` (Debug-based) не тронуты; ветка `{}` при отсутствии `RG_DEBUG` сохранена.
+
 # [0.3.0/frontend]
 
 ## ADD

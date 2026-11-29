@@ -1,6 +1,6 @@
 # Тесты инструментов ядра (modules-wip/Kernel)
 
-Набор из **183 тест-кейсов в 20 сюитах**, покрывающий все реализованные
+Набор из **203 тест-кейсов в 22 сюитах**, покрывающий все реализованные
 инструменты WIP-ядра. Один драйвер `main.cpp` подключает тесты из
 `test_*.hpp` в этой же папке; без аргументов выполняются все тесты,
 с аргументами — только выбранные.
@@ -81,6 +81,8 @@ echo tests/modules-wip/Kernel/kernel_tests.rgset | ./bin/rgcmd  # kernel_tests
 | `util` | `Util` traits/`Hash` (FNV-1a векторы), `Flags`, `rg_min/max`, loop-макросы | `include/util.hpp`, `include/general.hpp` |
 | `kernel` | `EarlyInit`, `EntryPoint`/`Main`, `tolowstr`, `isSubstringAt`, `TryCatch`, `RG_CMD`, `GetVersion`, `KeyIs*`, `s_fill*`, `s_move`, `Error`, `nop` | `src/earlyinit.hpp`, `src/defined.hpp`, `src/main.hpp`, `src/version.hpp` |
 | `frontend` | `.hpp`-алиасы входов, алиасы `rg`/`RG`/`K`, `RG_MAIN`, новый API (`find/substr/starts_with`, симметричные операторы, `to_string` дробных, `array_reserve`, `insert/erase`, `List`) | `Rinegine/*.hpp`, `Rinegine/WIP/Shorts`, `include/interPoint.hpp`, `include/string.hpp`, `include/array.hpp` |
+| `char_traits` | `CharTraits<char/wchar_t/char16_t/char32_t>` (constexpr static_assert + runtime), алиасы типов, `MbState`, `SourceLocation` | `include/char_traits.hpp` |
+| `logpost` | `LogPost`: буфер/рост/очистка, формат и лейблы (авто из `SourceLocation`), фильтрация уровней, печать, статический пост в классе, макросы `RG_LOGPOST_*`, некопируемость | `include/logpost.hpp` |
 
 Новые возможности фронтенда также покрыты кейсами внутри профильных сюитов:
 `string.empty_const/find/substr/starts_with_contains/symmetric_operators/not_equal/to_string_float`,
