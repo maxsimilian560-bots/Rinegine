@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CharTraits / SourceLocation — Kernel — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    CharTraits / SourceLocation
+  </div><br>
+  <p>std-free аналоги <code>std::char_traits</code> и место вызова на builtin'ах.
+  Заголовок: <code>include/char_traits.hpp</code>.</p>
+
+  <h2>Фундаментальные алиасы (без std)</h2>
+  <span class="sig">Rinegine::Kernel::size_t      = decltype(sizeof(0));
+Rinegine::Kernel::streamoff   = long long;
+Rinegine::Kernel::streampos   = unsigned long long;
+Rinegine::Kernel::uint8_t/16/32/64 = __UINT*_TYPE__;
+struct MbState { unsigned int state; };  using mbstate = MbState;</span>
+
+  <h2>CharTraits&lt;CharT&gt;</h2>
+  <span class="sig">using char_type / int_type / off_type / pos_type / state_type;
+static constexpr void assign(char_type& r, const char_type& a);
+static constexpr char_type* assign(char_type* p, size_t n, char_type a);
+static constexpr bool eq(a, b); static constexpr bool lt(a, b);
+static constexpr char_type* move(dst, src, n);   // перекрытие допустимо
+static constexpr char_type* copy(dst, src, n);
+static constexpr int compare(s1, s2, n);         // &lt;0 / 0 / &gt;0
+static constexpr size_t length(s);               // до NUL
+static constexpr const char_type* find(p, n, ch);
+static constexpr char_type to_char_type(int_type);
+static constexpr int_type to_int_type(char_type);
+static constexpr bool eq_int_type(c1, c2);
+static constexpr int_type eof(); static constexpr int_type not_eof(e);</span>
+  <table class="params">
+    <tr><th>Специализация</th><th>Особенности</th></tr>
+    <tr><td><code>char</code></td><td>builtin-пути (<code>__builtin_memcpy/memmove/memcmp/strlen/memchr</code>) вне constant-evaluation; сравнение как unsigned char; <code>eof() = -1</code>.</td></tr>
+    <tr><td><code>wchar_t</code></td><td><code>__builtin_wcslen</code> где доступен; <code>eof() = -1</code>.</td></tr>
+    <tr><td><code>char16_t</code></td><td><code>int_type = uint16_t</code>, <code>eof() = 0xFFFF</code>.</td></tr>
+    <tr><td><code>char32_t</code></td><td><code>int_type = uint32_t</code>, <code>eof() = 0xFFFFFFFF</code>.</td></tr>
+    <tr><td>общий шаблон</td><td>циклические реализации для любых char-подобных типов.</td></tr>
+  </table>
+  <p>Все операции <code>constexpr</code> — пригодны для <code>static_assert</code> и
+  константных вычислений.</p>
+
+  <h2>SourceLocation</h2>
+  <span class="sig">struct SourceLocation {
+  const char* file; const char* function; uint32_t line; uint32_t column;
+  static constexpr SourceLocation current(
+    file = __builtin_FILE(), function = __builtin_FUNCTION(),
+    line = __builtin_LINE(), column = __builtin_column() /*где есть*/);
+};</span>
+
+  <h2>Пример</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">using CT = CharTraits&lt;char&gt;;
+static_assert(CT::length("hello") == 5);
+char buf[8] = {};
+CT::copy(buf, "abcd", 5);
+SourceLocation loc = SourceLocation::current();
+rg_cout &lt;&lt; loc.file &lt;&lt; ":" &lt;&lt; loc.line;<span class="click-tooltip">Нажмите для копирования</span></code>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

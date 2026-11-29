@@ -1,3 +1,7 @@
+/**
+ * @file
+ * @brief Вход стабильного модуля Graphics (`modules/Graphics`). Несовместим с одновременным подключением WIP-версии.
+ */
 #pragma once
 #ifdef RINEGINE_WGRAPHICS
 #error The stable version was already connected.

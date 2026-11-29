@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Что нужно знать — Rinegine</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Что нужно знать разработчику
+  </div><br>
+
+  <h2>1. Стабильное и WIP</h2>
+  <p><code>modules/</code> — стабильная линия (v0.2.x), <code>modules-wip/</code> —
+  экспериментальная (v0.3.x). Ветка <code>main</code> форка держит стабильную систему,
+  <code>wip</code> — рабочую. Новые инструменты появляются в WIP; имена и сигнатуры там
+  могут меняться, но обратная совместимость сохраняется алиасами.</p>
+
+  <h2>2. Имена</h2>
+  <table class="params">
+    <tr><th>Соглашение</th><th>Примеры</th></tr>
+    <tr><td>Типы — PascalCase</td><td><code>String</code>, <code>Array&lt;T&gt;</code>, <code>List&lt;T&gt;</code> (алиас <code>LIST</code>), <code>Matrix3D&lt;T&gt;</code> (алиас <code>RG_3DMatrix</code>), <code>LogPost</code></td></tr>
+    <tr><td>Методы — snake_case (канон) + PascalCase (legacy)</td><td><code>push_back</code>, <code>c_str</code>; <code>SysTime::year()</code> = <code>Year()</code>, <code>Console::write_line()</code> = <code>WriteLine()</code></td></tr>
+    <tr><td>Макросы — RG_*</td><td><code>RG_LOG_INFO</code>, <code>RG_LOGPOST_ERROR</code>, <code>RG_MAIN</code></td></tr>
+  </table>
+
+  <h2>3. Логирование: две системы</h2>
+  <p><b>Debug + RG_LOG_*</b> — глобальный логгер с уровнями
+  (<code>CRITICAL=0, ERR=1, WARNING=2, INFO=3, DEBUG=4, MEM=5</code>), фильтрацией по
+  <code>Debug::Log_Level</code> (по умолчанию 4 — MEM не проходит) и консольным выводом.
+  <code>CRITICAL</code> по умолчанию завершает процесс; <code>Debug::no_close()</code> отключает это.</p>
+  <p><b>LogPost + RG_LOGPOST_*</b> — пер-классовый пост со своим буфером последней записи
+  (<code>RG_LOGPOST_CREATE_STATIC()</code>), авто-лейблом из места вызова и очисткой памяти
+  в деструкторе. CRITICAL здесь процесс не завершает. Подробности —
+  <a href="../modules/kernel/debug.html">Debug</a> и <a href="../modules/kernel/logpost.html">LogPost</a>.</p>
+  <div class="warn">Без <code>-DRG_DEBUG</code> макросы <code>RG_LOG_*</code> превращаются в <code>{}</code> —
+  логов не будет вообще.</div>
+
+  <h2>4. Три пути вывода</h2>
+  <table class="params">
+    <tr><th>Путь</th><th>Когда использовать</th></tr>
+    <tr><td><code>rg_cout</code> (= <code>std::cout</code>)</td><td>обычный форматированный вывод, цепочки <code>&lt;&lt;</code>. Буферизован — делайте <code>flush()</code> перед смешиванием с сырыми путями.</td></tr>
+    <tr><td><code>Console::Write / WriteLine</code></td><td>консольный UI, цвета; небуферизованная запись через IOstream.</td></tr>
+    <tr><td><code>IOstream::stdout_stream()</code></td><td>нужна Stream-семантика (флаги, бэкенды).</td></tr>
+  </table>
+
+  <h2>5. Память</h2>
+  <p>Контейнеры ядра выделяют память через <code>Allocator</code> (пул-аллокатор,
+  <code>Allocator::GetDefault()</code>/<code>get_default()</code>). Системные страницы —
+  <code>SYS_GET_RAW_MEM</code>/<code>SYS_DEL_RAW_MEM</code>. Статические объекты, живущие
+  дольше аллокатора (например, посты LogPost), должны использовать системные страницы —
+  иначе деструктор отработает по уже разрушенному аллокатору.</p>
+
+  <h2>6. Границы контейнеров — жёсткие</h2>
+  <div class="warn">Выход за границы в <code>Array::operator[]</code> завершает процесс
+  (<code>exit</code>), в <code>RawArray</code> — <code>__builtin_trap()</code>. Проверяйте
+  <code>size()</code> сами; настраиваемой политики пока нет.</div>
+
+  <h2>7. Мелочи, которые сэкономят время</h2>
+  <ul>
+    <li><code>String::size()</code> — байты, <code>String::length()</code> — код-поинты UTF-8.</li>
+    <li><code>Array&lt;T&gt;(n)</code> создаёт <b>n элементов</b> (value-init); ёмкость без элементов — <code>Array&lt;T&gt;(array_reserve, n)</code>.</li>
+    <li><code>to_string</code> работает и с целыми, и с дробными.</li>
+    <li><code>GetTypePath("dir.d/file")</code> вернёт <code>"d/file"</code> — поиск точки не останавливается на разделителях пути.</li>
+    <li><code>CreateFolder</code> создаёт один уровень; отсутствующий родитель — ошибка.</li>
+    <li><code>FileLoad</code> отсутствующего файла возвращает строку <code>"E6filenofound"</code>.</li>
+    <li>Не реализованы (объявлены, но без определений): <code>Map</code>, <code>Raw_Pointer</code>, <code>RG_CRand</code>/<code>Rand</code>-семейство, <code>RG_List</code>, <code>RG_ENCODE</code>, <code>Matrix::operator*</code> (нужен отсутствующий <code>s_calloc</code>).</li>
+  </ul>
+</div>
+</main>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

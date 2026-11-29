@@ -1,0 +1,123 @@
+/* Rinegine manual docs — простая тема. Навигацию можно заменить своей. */
+:root {
+  --bg: #f7f8fa;
+  --panel: #ffffff;
+  --ink: #1c2430;
+  --muted: #5b6675;
+  --accent: #2f6feb;
+  --code-bg: #10161f;
+  --code-ink: #dce6f2;
+  --border: #d9dee6;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  display: flex;
+  min-height: 100vh;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* --- sidebar (временная навигация) --- */
+#rg-nav {
+  width: 270px;
+  flex: 0 0 270px;
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  padding: 1em 0.9em 2em;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  font-size: 0.92em;
+}
+#rg-nav .nav-title { font-weight: 700; font-size: 1.15em; margin-bottom: 0.6em; }
+#rg-nav .nav-section { margin-top: 0.9em; font-weight: 600; color: var(--muted); text-transform: uppercase; font-size: 0.8em; letter-spacing: 0.05em; }
+#rg-nav ul { list-style: none; margin: 0.2em 0; padding-left: 0.6em; }
+#rg-nav li { margin: 0.15em 0; }
+#rg-nav li.active > a { font-weight: 700; color: var(--ink); }
+#rg-nav details { margin: 0.2em 0; }
+#rg-nav summary { cursor: pointer; font-weight: 600; }
+
+main { flex: 1 1 auto; min-width: 0; padding: 0 1.2em 3em; }
+#rg-crumbs { font-size: 0.85em; color: var(--muted); padding: 0.8em 0 0; max-width: 980px; margin: 0 auto; }
+
+/* --- контент в стиле сниппета мейнтейнера --- */
+.center-content.document {
+  max-width: 980px;
+  margin: 0 auto;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.4em 1.6em 1.8em;
+  line-height: 1.55;
+}
+.center-content.document h2 { border-bottom: 1px solid var(--border); padding-bottom: 0.2em; margin-top: 1.4em; }
+.center-content.document h3 { margin-top: 1.2em; }
+
+code, .sig {
+  font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+}
+p code, li code, td code {
+  background: #eef1f5;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0 0.3em;
+  font-size: 0.9em;
+}
+.clickable-code {
+  display: block;
+  position: relative;
+  background: var(--code-bg);
+  color: var(--code-ink);
+  border-radius: 8px;
+  padding: 0.8em 1em;
+  margin: 0.7em 0;
+  white-space: pre;
+  overflow-x: auto;
+  cursor: pointer;
+  font-size: 0.9em;
+  line-height: 1.5;
+}
+.clickable-code:hover { outline: 2px solid var(--accent); }
+.click-tooltip {
+  position: absolute;
+  top: 0.35em;
+  right: 0.6em;
+  font-size: 0.72em;
+  color: #8fa2b8;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  user-select: none;
+}
+.clickable-code.copied .click-tooltip { color: #67d18a; }
+
+.sig {
+  display: block;
+  background: #eef4ff;
+  border: 1px solid #c6d8f7;
+  border-left: 4px solid var(--accent);
+  border-radius: 6px;
+  padding: 0.55em 0.9em;
+  margin: 0.6em 0;
+  white-space: pre-wrap;
+  font-size: 0.92em;
+}
+table.params { border-collapse: collapse; width: 100%; margin: 0.6em 0; font-size: 0.95em; }
+table.params th, table.params td { border: 1px solid var(--border); padding: 0.4em 0.6em; text-align: left; vertical-align: top; }
+table.params th { background: #eef1f5; }
+.note { background: #fff7e0; border: 1px solid #ecd9a0; border-radius: 6px; padding: 0.6em 0.9em; margin: 0.8em 0; }
+.warn { background: #fdecec; border: 1px solid #eec2c2; border-radius: 6px; padding: 0.6em 0.9em; margin: 0.8em 0; }
+.tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0.6em; margin: 0.8em 0; }
+.tool-card { border: 1px solid var(--border); border-radius: 8px; padding: 0.6em 0.8em; background: #fbfcfe; }
+.tool-card b { display: block; margin-bottom: 0.2em; }
+.badge { display: inline-block; font-size: 0.72em; border-radius: 10px; padding: 0.1em 0.6em; background: #e4ecff; color: #24457e; vertical-align: middle; }
+.badge.wip { background: #ffe9d6; color: #8a4b12; }
+.badge.stub { background: #eceff3; color: #5b6675; }
+
+@media (max-width: 860px) {
+  body { flex-direction: column; }
+  #rg-nav { position: static; width: 100%; height: auto; flex: none; border-right: none; border-bottom: 1px solid var(--border); }
+}

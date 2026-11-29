@@ -1,3 +1,7 @@
+/**
+ * @file
+ * @brief Потоки WIP-модуля (вариант stream.hpp).
+ */
 #include <cstddef>
 #include <cstdint>
 

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rinegine — документация</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Rinegine
+  </div><br>
+  <p style="text-align:center; color:#5b6675;">
+    Модульный кроссплатформенный движок на C++23. Документация ветки
+    <span class="badge wip">wip</span> (v0.3.0, «Beginning»).
+  </p>
+
+  <h2>Разделы</h2>
+  <div class="tool-grid">
+    <div class="tool-card"><b><a href="basics/setup.html">Основное → Подключение</a></b>
+      Скачать, инициализировать проект, собрать.</div>
+    <div class="tool-card"><b><a href="basics/essentials.html">Основное → Что нужно знать</a></b>
+      Соглашения, логирование, память, ловушки.</div>
+    <div class="tool-card"><b><a href="basics/entry.html">Основное → Точка входа</a></b>
+      rg_main / RG_MAIN / Run, линк-проверка.</div>
+    <div class="tool-card"><b><a href="modules/index.html">Модули</a></b>
+      Kernel, Graphics, Audio, Net, Neural, Tokenize, WebCore.</div>
+  </div>
+
+  <h2>Быстрый пример</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">#define RG_DEBUG
+#include &lt;Rinegine/WIP/Kernel.hpp&gt;
+#include &lt;Rinegine/WIP/Shorts.hpp&gt;
+
+RG_MAIN() {
+  rg::Kernel::String s = "Hello, Rinegine";
+  rg_cout &lt;&lt; s.c_str() &lt;&lt; "\n";
+  return 0;
+}<span class="click-tooltip">Нажмите для копирования</span></code>
+
+  <p>Сборка из корня фреймворка:</p>
+  <code class="clickable-code" onclick="copyClickableText(this)">echo linux-wkernel.rgset | ./bin/rgcmd   # librg-wip-kernel.a
+clang++ -std=c++23 -DRG_DEBUG main.cpp -L./ -lrg-wip-kernel -o app<span class="click-tooltip">Нажмите для копирования</span></code>
+
+  <div class="note">
+    Это ручная HTML-документация (папки <code>basics/</code> и <code>modules/</code>).
+    API-справочник по всем файлам генерируется Doxygen'ом: <code>doxygen Doxyfile</code>
+    → каталог <code>docs/</code>. Навигация слева — временная, для просмотра.
+  </div>
+</div>
+</main>
+<script src="assets/nav.js"></script>
+</body>
+</html>

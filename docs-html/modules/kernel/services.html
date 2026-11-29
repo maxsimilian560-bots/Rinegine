@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сервисы ядра — Kernel — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Сервисы ядра
+  </div><br>
+  <p>Служебные функции и типы: вход, исключения, команды, версия, состояние клавиш.
+  Заголовки: <code>include/kernel.hpp</code>, <code>include/defined.hpp</code>,
+  <code>src/defined.hpp</code>, <code>src/main.hpp</code>, <code>src/version.hpp</code>.</p>
+
+  <h2>Вход и аргументы</h2>
+  <span class="sig">int EntryPoint(int argc, char** argv, int (*own_main)());
+int Run(int argc, char** argv, int (*user_main)());   // обёртка
+Array&lt;String&gt; Main::Arguments;   // все argv, [0] — путь программы
+String Main::Folder;             // = argv[0]
+void EarlyInit();                // слабый символ, вызывается до main</span>
+
+  <h2>Исключения и команды</h2>
+  <span class="sig">int TryCatch(Lambda f);   // 0 успех; 1 std::exception/String/char*; код Error
+int RG_CMD(String cmd, bool print = true);   // system(); код возврата команды
+void RunProgram(String path);   // fork+execl (Linux) — асинхронно
+void Open(String path);         // xdg-open и т.п.</span>
+  <div class="warn"><code>TryCatch</code> при ошибке логирует и пробует открыть лог
+  через <code>RG_CMD</code>; <code>Error::RG_OWN_ERROR</code> завершает процесс.</div>
+
+  <h2>Строки и ключи</h2>
+  <span class="sig">String tolowstr(String s);
+bool isSubstringAt(String a, String b);   // Linux: префикс-совпадение
+bool isSubstringAt(char c, String b);
+int KeyIs(int key, bool sticky);          // состояние RG_KEYS[350]
+int KeyIsPress(int key, bool sticky);
+int TestKeyIs(int key, bool sticky);</span>
+
+  <h2>Заполнение и перемещение</h2>
+  <span class="sig">template&lt;class T, class G&gt; void s_fill(T* arr, int n, G value);
+template&lt;class It, class G&gt; void s_fill(It first, It last, G value);
+template&lt;class T, class F&gt; void s_fill_func(T* arr, int n, F f);
+template&lt;class T&gt; T&& s_move(T& obj);</span>
+
+  <h2>Версия и ошибки</h2>
+  <span class="sig">void GetVersion(int& major, int& minor, int& patch[, int& wip]);
+constexpr const char* VERSION = "0.3.0";  EDITION = "Beginning";
+struct Error { int code; operator int() const; static const char* Code[]; };
+void nop(...);</span>
+
+  <h2>Пример</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">int rc = TryCatch([]{ /* работа */ });
+if (RG_CMD(String("true"), false) == 0) { /* команда успешна */ }
+int major, minor, patch, wip;
+GetVersion(major, minor, patch, wip);   // 0, 3, 0, 1
+rg_cout &lt;&lt; tolowstr(String("HeLLo")).c_str();  // hello<span class="click-tooltip">Нажмите для копирования</span></code>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

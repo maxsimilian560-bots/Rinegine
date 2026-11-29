@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Console — Kernel — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Console и цвета
+  </div><br>
+  <p>Консольный вывод и управление цветом. Заголовки: <code>include/console.hpp</code>,
+  <code>src/console.hpp</code>, <code>src/defined.hpp</code>.</p>
+
+  <h2>Console</h2>
+  <span class="sig">static int Console::Init();
+static int Console::Write(String s);       // без newline
+static int Console::WriteLine(String s);   // с newline
+static int Console::write(String s);       // snake_case-алиасы
+static int Console::write_line(String s);
+bool IsColorSupported();                   // isatty(stdout)
+bool is_color_supported();                 // алиас</span>
+  <div class="note">Перегрузки <code>Write(const char*, size_t)</code> объявлены, но не
+  определены — используйте <code>String</code>-версии. Вывод небуферизованный
+  (через IOstream), в отличие от <code>rg_cout</code>.</div>
+
+  <h2>Цвета</h2>
+  <span class="sig">void SetColorConsole(int color);        // ANSI 0…107, 0 = сброс
+void SetTrueColorConsole(vec3&lt;uint8_t&gt; rgb, CONSOLE_COLOR target);
+// target: C_TEXT (38;2;r;g;b) или C_BACKGROUND (48;2;r;g;b)</span>
+
+  <h2>Пример</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">Console::Init();
+Console::write_line(String("привет"));
+SetTrueColorConsole(vec3&lt;uint8_t&gt;{255, 80, 0}, C_TEXT);
+rg_cout &lt;&lt; "оранжевый\n";
+SetColorConsole(0);<span class="click-tooltip">Нажмите для копирования</span></code>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

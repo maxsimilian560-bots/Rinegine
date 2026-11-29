@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vec — Kernel — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    vec2 / vec3 / vec4
+  </div><br>
+  <p>Шаблонные векторы фиксированной размерности в <code>Rinegine::Kernel</code>.
+  Заголовок: <code>include/vec.hpp</code>. Готовые алиасы в <code>Rinegine</code>:
+  <code>vec2/vec3/vec4</code> (float), <code>dvec*</code> (double), <code>ivec*</code> (int),
+  <code>uvec*</code> (unsigned), <code>bvec*</code> (bool).</p>
+
+  <h2>Конструкторы и поля</h2>
+  <span class="sig">vec2();                 // нули
+vec2(T scalar);         // все компоненты = scalar
+vec2(T x, T y);
+vec2(const vec3&lt;T&gt;&);   // усечение
+vec2(const vec4&lt;T&gt;&);
+// vec3: (), (scalar), (x,y,z), (vec2) → z=0, (vec4) → усечение
+// vec4: (), (scalar), (x,y,z,w), (vec2)/(vec3) → недостающие = 0
+T x, y[, z[, w]];       // компоненты
+T data[N];              // доступ по индексу: v[i], v.data[i]</span>
+
+  <h2>Swizzle-алиасы</h2>
+  <table class="params">
+    <tr><th>Набор</th><th>Компоненты</th></tr>
+    <tr><td>rgba</td><td><code>r/g/b/a</code> = x/y/z/w</td></tr>
+    <tr><td>stpq</td><td><code>s/t/p/q</code> = x/y/z/w</td></tr>
+  </table>
+
+  <h2>Операторы</h2>
+  <span class="sig">vecN operator+(vecN, vecN);  vecN operator-(vecN, vecN);
+vecN operator*(vecN, vecN);  vecN operator/(vecN, vecN);   // покомпонентно
+vecN operator+(vecN, T);   vecN operator-(vecN, T);
+vecN operator*(vecN, T);   vecN operator/(vecN, T);        // со скаляром
+vecN& operator+=(...); -=, *=, /= (вектор и скаляр)
+bool operator==(vecN, vecN); bool operator!=(vecN, vecN);
+T& operator[](size_t i);</span>
+  <div class="note">Для <code>bvec*</code> арифметика не имеет смысла — используйте
+  сравнение и индексацию.</div>
+
+  <h2>Пример</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">vec3&lt;float&gt; v{1, 2, 3};
+vec3&lt;float&gt; u(v);          // копия
+vec2&lt;float&gt; p(v);          // (1, 2)
+vec3&lt;float&gt; w = v * 2.f + 1.f;   // (3, 5, 7)
+rg_cout &lt;&lt; w.r &lt;&lt; " " &lt;&lt; w[1] &lt;&lt; " " &lt;&lt; w.p;  // 3 5 7<span class="click-tooltip">Нажмите для копирования</span></code>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

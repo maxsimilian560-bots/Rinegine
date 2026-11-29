@@ -1,7 +1,6 @@
 #pragma once
 /**
- * @defgroup Kernel Kernel module
- * @brief The framework's core toolkit, without which the other modules will not (and cannot) function.
+ * @addtogroup Kernel
  * @{
  */
 

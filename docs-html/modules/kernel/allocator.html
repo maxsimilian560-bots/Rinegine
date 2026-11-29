@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Allocator — Kernel — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Allocator и системная память
+  </div><br>
+  <p>Пул-аллокатор ядра: страницы памяти, bump-выделение внутри пула, цепочка пулов.
+  Заголовки: <code>include/allocator.hpp</code>, <code>src/allocator.hpp</code>.</p>
+
+  <h2>Allocator</h2>
+  <span class="sig">static Allocator& GetDefault();      // синглтон
+static Allocator& get_default();     // snake_case-алиас
+BYTE* allocate(size_t size);         // никогда не nullptr (кроме OOM системы)
+void deallocate(BYTE* ptr, size_t size = 0);
+void init();                         // идемпотентна; вызывает EntryPoint
+static size_t page_size();           // размер страницы ОС</span>
+  <div class="note">Статические объекты, разрушаемые после аллокатора (например,
+  LogPost-посты), должны использовать системные страницы напрямую — см. ниже.</div>
+
+  <h2>Системная память</h2>
+  <span class="sig">BYTE* SYS_GET_RAW_MEM(size_t size);          // mmap/VirtualAlloc, страницами
+void SYS_DEL_RAW_MEM(BYTE*& ptr, size_t size);   // освобождает, ptr = nullptr
+MEM_HEAD* SYS_GET_MEM(size_t size);            // страница + заголовок RG
+void SYS_DEL_MEM(MEM_HEAD*& head);</span>
+
+  <h2>Заголовок и проверка памяти</h2>
+  <span class="sig">struct MEM_HEAD { uint64_t magic; size_t size; uint32_t flags; ... };
+constexpr uint64_t RG_MAG_NUM;         // магия RG-памяти
+int MEM_RAW_CELL_TEST(MEM_HEAD* head); // 0 = OK (семантика как у strcmp!)
+int MEM_CELL_TEST(void* cell);         // cell = head + 1
+size_t MEM_CELL_SIZE(void* cell);</span>
+
+  <h2>Флаги памяти (MEM_FLAG)</h2>
+  <span class="sig">enum class MEM_FLAG : uint32_t { INIT, IS_USED, IS_POOL, LOCKED, READ_ONLY, ... };
+MEM_FLAG operator|(MEM_FLAG, MEM_FLAG); operator&; operator~;
+MEM_FLAG& operator|=(MEM_FLAG&, MEM_FLAG); operator&=;
+// Flags::set/has/clear работают с сырым uint32_t, но не с MEM_FLAG напрямую</span>
+
+  <h2>low_level — выравнивание</h2>
+  <span class="sig">size_t get_page_size();
+size_t align_to_page(size_t n, size_t page);
+size_t align_to_cache_line(size_t n);      // CACHE_LINE_SIZE = 64
+bool is_cache_aligned(size_t addr);
+size_t align_to(size_t n, size_t alignment);
+template&lt;class T&gt; size_t align_to(size_t n);   // по alignof(T)
+BYTE* align_ptr_to(BYTE* p, size_t alignment);
+BYTE* align_ptr_to_cache_line(BYTE* p);</span>
+
+  <h2>Пример</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">Allocator& a = Allocator::get_default();
+BYTE* p = a.allocate(128);
+p[0] = 42;
+a.deallocate(p, 128);
+
+BYTE* raw = SYS_GET_RAW_MEM(10);   // целая страница
+SYS_DEL_RAW_MEM(raw, Allocator::page_size());<span class="click-tooltip">Нажмите для копирования</span></code>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

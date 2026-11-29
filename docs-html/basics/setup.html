@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Подключение — Rinegine</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Подключение
+  </div><br>
+
+  <p>Подключение фреймворка к вашему проекту крайне простое. Для начала
+  необходимо скачать запакованный архив фреймворка или воспользоваться
+  <code>rgctl</code>. В случае успеха вы можете инициализировать новый проект,
+  используя консоль:</p>
+  <code class="clickable-code" onclick="copyClickableText(this)">rgctl --init --target x86-64<span class="click-tooltip">Нажмите для копирования</span></code>
+  <p>после чего запустите сборку.</p>
+
+  <h2>Что подключить в коде</h2>
+  <table class="params">
+    <tr><th>Заголовок</th><th>Назначение</th></tr>
+    <tr><td><code>&lt;Rinegine/Kernel&gt;</code> / <code>.hpp</code></td>
+        <td>Единый вход ядра: стабильное (<code>modules/</code>) или WIP (<code>modules-wip/</code>) при <code>#define RG_WIP</code> до инклюда.</td></tr>
+    <tr><td><code>&lt;Rinegine/WIP/Kernel.hpp&gt;</code></td>
+        <td>Прямой вход WIP-ядра, макрос не нужен. Рекомендуемый путь для новой разработки.</td></tr>
+    <tr><td><code>&lt;Rinegine/Shorts&gt;</code> / <code>.hpp</code></td>
+        <td>Короткие алиасы: <code>RG</code>/<code>rg</code> = <code>Rinegine</code>, <code>K</code> = <code>Kernel</code>, <code>G</code> = <code>Graphics</code>…</td></tr>
+    <tr><td><code>&lt;Rinegine/Graphics&gt;</code>, <code>&lt;Rinegine/WIP/…&gt;</code></td>
+        <td>Входы остальных модулей (Graphics, Audio, Net, Neural, Tokenize, WebCore).</td></tr>
+  </table>
+  <div class="note">У входных заголовков есть <code>.hpp</code>-алиасы — IDE и clangd
+  видят их как обычные C++-заголовки. Старые пути без расширения продолжают работать.</div>
+
+  <h2>Сборка библиотеки (Linux, clang)</h2>
+  <p>Все команды выполняются из корня фреймворка:</p>
+  <code class="clickable-code" onclick="copyClickableText(this)">echo linux-wkernel.rgset | ./bin/rgcmd   # WIP-ядро → librg-wip-kernel.a
+echo linux-kernel.rgset  | ./bin/rgcmd   # стабильное ядро → librg-kernel.a<span class="click-tooltip">Нажмите для копирования</span></code>
+
+  <h2>Сборка вашего приложения</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">clang++ -std=c++23 -DRG_DEBUG -I./ main.cpp -L./ -lrg-wip-kernel -o app<span class="click-tooltip">Нажмите для копирования</span></code>
+  <table class="params">
+    <tr><th>Флаг</th><th>Зачем</th></tr>
+    <tr><td><code>-std=c++23</code></td><td>обязательно: ядро требует C++23 (<code>__cplusplus &gt;= 202302L</code>).</td></tr>
+    <tr><td><code>-DRG_DEBUG</code></td><td>включает логирование <code>RG_LOG_*</code>; без него макросы — пустые заглушки.</td></tr>
+    <tr><td><code>-lrg-wip-kernel</code></td><td>WIP-ядро. Для стабильного — <code>-lrg-kernel</code>. Забыли линковать — получите фирменную ошибку линкера.</td></tr>
+    <tr><td><code>-I./</code></td><td>корень фреймворка в include-путях (заголовки лежат в <code>Rinegine/</code>).</td></tr>
+  </table>
+
+  <h2>Windows (MinGW)</h2>
+  <p>Штатный путь — <code>win-kernel.rgset</code> / <code>kernel-win32.rgset</code>
+  через <code>bin/rgcmd.exe</code>; тулчейн исторически лежал в <code>compiler/</code>,
+  сейчас зависимости идут через вендор-систему (<code>vendor/</code>, сабмодули
+  stb/glfw/freetype). Подробности — в README фреймворка.</p>
+
+  <h2>Тесты и примеры как ориентир</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">./tests/modules-wip/Kernel/build.sh        # clang по умолчанию, GCC fallback
+./tests/modules-wip/Kernel/build/kernel_tests          # 203 кейса
+echo kernel_tools.rgset | ./bin/rgcmd &amp;&amp; ./kernel_tools   # по примеру на инструмент<span class="click-tooltip">Нажмите для копирования</span></code>
+</div>
+</main>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

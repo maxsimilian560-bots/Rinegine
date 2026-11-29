@@ -1,3 +1,7 @@
+/**
+ * @file
+ * @brief Короткие алиасы неймспейсов (`RG`/`rg` = Rinegine, `K` = Kernel и т.д.). Диспетчер стабильной/WIP-версии по `RG_WIP`.
+ */
 #pragma once
 #ifdef RG_WIP
 #include "WIP/Shorts"

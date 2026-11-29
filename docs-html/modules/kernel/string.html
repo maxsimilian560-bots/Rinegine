@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>String — Kernel — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    String (Base_String&lt;char&gt;)
+  </div><br>
+  <p>Строка на <code>Array&lt;char&gt;</code> с NUL-терминатором. <code>size()</code> — байты,
+  <code>length()</code> — код-поинты UTF-8. Заголовок: <code>include/string.hpp</code>;
+  алиас <code>String</code> определяется в <code>include/folder.hpp</code>.</p>
+
+  <h2>Конструкторы</h2>
+  <span class="sig">Base_String();                            // пустая
+Base_String(const char* s);               // от C-строки (nullptr → пустая)
+Base_String(size_t count, char ch);       // count копий ch
+Base_String(const char* first, const char* last);  // диапазон [first, last)
+Base_String(const std::string& s);
+Base_String(const Base_String&);          // глубокое копирование</span>
+
+  <h2>Методы</h2>
+  <span class="sig">const char* c_str() const; const char* data() const; char* data();
+size_t size() const; size_t length() const; bool empty() const;
+char& operator[](size_t i); const char& operator[](size_t i) const;
+void reserve(size_t n); void resize(size_t n); void clear();
+Base_String& erase(size_t pos, size_t count);   // in-place, возвращает *this
+int compare(size_t pos, size_t count, const Base_String& other) const;
+size_t find(const Base_String& needle, size_t pos = 0) const;
+size_t find(const char* needle, size_t pos = 0) const;
+size_t find(char ch, size_t pos = 0) const;
+Base_String substr(size_t pos = 0, size_t count = npos) const;
+bool starts_with(const Base_String& prefix) const;
+bool starts_with(const char* prefix) const;
+bool contains(const Base_String& needle) const;
+bool contains(const char* needle) const;
+static constexpr size_t npos = size_t(-1);</span>
+  <table class="params">
+    <tr><th>Метод</th><th>Поведение</th></tr>
+    <tr><td><code>find</code></td><td>первое вхождение с <code>pos</code>; не найдено → <code>npos</code>; пустой needle → <code>pos</code> (если ≤ size).</td></tr>
+    <tr><td><code>substr(pos, count)</code></td><td>count ограничивается остатком; <code>pos ≥ size</code> → пустая строка.</td></tr>
+    <tr><td><code>compare(pos, count, other)</code></td><td>сравнивает подстроку <code>[pos, pos+count)</code> с целым <code>other</code>: &lt;0 / 0 / &gt;0.</td></tr>
+    <tr><td><code>erase(pos, count)</code></td><td>count за пределами — обрезается; <code>pos ≥ size</code> — no-op.</td></tr>
+  </table>
+
+  <h2>Операторы</h2>
+  <span class="sig">Base_String& operator+=(const Base_String&); Base_String& operator+=(const char*);
+Base_String& operator+=(char);
+Base_String& operator=(const char*); Base_String& operator=(const Base_String&);
+bool operator==(const Base_String&) const; bool operator==(const char*) const;
+bool operator!=(const Base_String&) const; bool operator!=(const char*) const;
+bool operator&lt;(const Base_String&) const;
+// свободные симметричные:
+bool operator==(const char* lhs, const Base_String& rhs);   // "abc" == s
+bool operator!=(const char* lhs, const Base_String& rhs);
+Base_String operator+(const char* lhs, const Base_String& rhs);  // "a" + s
+// шаблонные operator+(lhs, rhs) для String/String и String/C-строки</span>
+
+  <h2>to_string</h2>
+  <span class="sig">template&lt;Integral T&gt; String to_string(T value);   // целые, включая INT64_MIN
+template&lt;Floating T&gt; String to_string(T value);   // float/double, кратчайшее представление</span>
+
+  <h2>Пример</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">String s = "Hello, World";
+s.find("World");          // 7
+s.substr(7);              // "World"
+s.starts_with("Hello");   // true
+"Hello, World" == s;      // true (симметричный оператор)
+String t = "x=" + to_string(2.5);   // "x=2.5"
+s.length();               // код-поинты UTF-8; s.size() — байты<span class="click-tooltip">Нажмите для копирования</span></code>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

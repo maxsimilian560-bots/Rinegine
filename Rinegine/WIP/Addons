@@ -1,3 +1,7 @@
+/**
+ * @file
+ * @brief Прямой вход WIP-модуля Addons (дополнения).
+ */
 #pragma once
 #ifdef RINEGINE_ADDONS
 #error The stable version was already connected.

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decode — Kernel — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Decode: itos / itoa / itows
+  </div><br>
+  <p>Целочисленные преобразования в строки без std. Объявлены в
+  <code>include/kernel.hpp</code>, реализованы в <code>src/decode.hpp</code>.</p>
+
+  <h2>API</h2>
+  <span class="sig">String itos(long long value, long long base = 10);
+char* itoa(long long value, long long base, char* result);
+std::wstring itows(long long value, long long base = 10);
+std::wstring itows(size_t value, size_t base = 10);</span>
+  <table class="params">
+    <tr><th>Параметр</th><th>Поведение</th></tr>
+    <tr><td><code>base</code></td><td>2…36; вне диапазона → пустая строка (или <code>result[0]='\0'</code> у itoa).</td></tr>
+    <tr><td><code>value</code></td><td>отрицательные → знак «−»; регистр цифр нижний (<code>ff</code>, не <code>FF</code>).</td></tr>
+    <tr><td><code>result</code> (itoa)</td><td>буфер пользователя; возвращает его же. <code>nullptr</code> не передавать.</td></tr>
+  </table>
+
+  <h2>Пример</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">itos(255, 16);    // "ff"
+itos(10, 2);      // "1010"
+itos(35, 36);     // "z"
+char buf[32];
+itoa(-45, 10, buf);   // "-45"
+itows(255, 16);       // L"ff"<span class="click-tooltip">Нажмите для копирования</span></code>
+  <div class="note">Для <code>String</code>-результатов удобнее
+  <a href="string.html">to_string</a> (целые и дробные).</div>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SysTime — Kernel — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    SysTime
+  </div><br>
+  <p>Текущие дата и время компонентами-строками. Объявлен в
+  <code>include/defined.hpp</code>, реализация — <code>src/defined.hpp</code>.</p>
+
+  <h2>API</h2>
+  <span class="sig">static void SysTime::update();        // снимок времени
+static String Year();        // "2026"          | year()
+static String Month();       // "01"…"12"       | month()
+static String Day();         // "01"…"31"       | day()
+static String DayOfWeek();   // "0"…"6" (вс=0)  | day_of_week()
+static String Hour();        // "00"…"23"       | hour()
+static String Minute();      // "00"…"59"       | minute()
+static String Second();      // "00"…"60"       | second()
+static String Milliseconds();// "000"…"999"     | milliseconds()</span>
+  <p>Все компоненты дополнены нулями до фиксированной ширины; snake_case-алиасы
+  эквивалентны PascalCase-методам.</p>
+
+  <h2>Пример</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">SysTime::update();
+String stamp = SysTime::year() + "-" + SysTime::month() + "-" + SysTime::day()
+             + " " + SysTime::hour() + ":" + SysTime::minute();
+rg_cout &lt;&lt; stamp.c_str() &lt;&lt; "\n";   // 2026-11-29 14:05<span class="click-tooltip">Нажмите для копирования</span></code>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

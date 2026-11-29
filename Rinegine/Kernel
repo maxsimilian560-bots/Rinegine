@@ -1,3 +1,7 @@
+/**
+ * @file
+ * @brief Единый вход ядра: при `#define RG_WIP` подключает WIP-ядро (`modules-wip/Kernel`), иначе стабильное (`modules/Kernel`). Прямой WIP-вход без макроса: `<Rinegine/WIP/Kernel>`.
+ */
 #pragma once
 #ifdef RINEGINE_WKERNEL
 #error The stable version was already connected.

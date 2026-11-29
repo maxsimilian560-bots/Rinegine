@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stream — Kernel — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Stream / StreamBuffer
+  </div><br>
+  <p>Бэкенд-агностичные потоки: сам <code>Stream</code> не знает, файл это, сокет или
+  память — за ввод-вывод отвечает таблица <code>StreamOps</code>. Заголовок:
+  <code>include/stream.hpp</code>.</p>
+
+  <h2>StreamOps — таблица операций</h2>
+  <span class="sig">struct StreamOps {
+  StreamResult (*read_raw)(void* handle, void* dst, size_t len);
+  StreamResult (*write_raw)(void* handle, const void* src, size_t len);
+  int (*close)(void* handle);
+  int (*seek)(void* handle, int64_t offset, int origin);  // 0/1/2 = SET/CUR/END
+  int64_t (*tell)(void* handle);
+  int64_t (*size)(void* handle);
+};</span>
+
+  <h2>Stream</h2>
+  <span class="sig">void init(void* handle, const StreamOps* ops, uint32_t flags);
+void set_buffer(StreamBuffer* buf);      // опциональная буферизация
+StreamResult write(const void* src, size_t len);
+StreamResult read(void* dst, size_t len);
+StreamResult flush();                    // сбросить буфер записи
+StreamResult close_stream();             // flush + ops->close
+StreamResult seek(int64_t offset, int origin);
+int64_t tell(); int64_t size();
+uint32_t flags; void* handle;</span>
+  <table class="params">
+    <tr><th>Флаг</th><th>Смысл</th></tr>
+    <tr><td><code>STREAM_READABLE / STREAM_WRITABLE</code></td><td>разрешённые операции; нарушение → ошибка.</td></tr>
+    <tr><td><code>STREAM_EOF / STREAM_ERROR</code></td><td>состояния; ERROR «липкий» — последующие операции тоже падают.</td></tr>
+  </table>
+  <span class="sig">struct StreamResult { size_t bytes; int error; bool ok() const; };</span>
+
+  <h2>StreamBuffer (constexpr)</h2>
+  <span class="sig">void init(BYTE* storage, size_t capacity);
+size_t write(const void* src, size_t len);   // clamp по space()
+size_t read(void* dst, size_t len);          // clamp по available()
+size_t space() const; size_t available() const;
+bool empty() const; bool full() const;
+void reset_read(); void clear();</span>
+
+  <h2>Pair</h2>
+  <span class="sig">template&lt;class A, class B&gt; struct Pair { A first; B second; };</span>
+
+  <h2>Пример: поток поверх памяти</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">struct MemIO { Array&lt;BYTE&gt; data; size_t pos = 0; };
+// read_raw/write_raw/seek/tell/size/close — свои функции (см. test_stream.hpp)
+MemIO m;
+Stream s;
+s.init(&m, &my_ops, STREAM_READABLE | STREAM_WRITABLE);
+s.write("hello", 5);
+s.seek(0, 0);
+char out[8] = {};
+s.read(out, 5);<span class="click-tooltip">Нажмите для копирования</span></code>
+  <p>Полный рабочий backend — в <code>tests/modules-wip/Kernel/test_stream.hpp</code>.</p>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

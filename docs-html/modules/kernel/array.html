@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Array / RawArray — Kernel — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Array&lt;T&gt; / RawArray
+  </div><br>
+  <p><code>RawArray</code> — сырой байтовый буфер с ручным управлением размером;
+  <code>Array&lt;T&gt;</code> — типизированный динамический массив поверх него
+  (тривиальные типы копируются memcpy, нетривиальные — конструкторами/деструкторами).
+  Заголовок: <code>include/array.hpp</code> + <code>src/array.hpp</code>.</p>
+
+  <h2>RawArray</h2>
+  <span class="sig">BYTE* data; size_t size; size_t real_size;   // публичные поля</span>
+  <span class="sig">RawArray(); RawArray(const RawArray&); RawArray(RawArray&&);
+RawArray& operator=(const RawArray&); RawArray& operator=(RawArray&&);
+RawArray& operator=(std::initializer_list&lt;BYTE&gt;);
+void resize(size_t n); void reserve(size_t n);
+BYTE& operator[](size_t i); BYTE* begin(); BYTE* end();
+BYTE& back(); void push_back(BYTE v); BYTE pop_back(); bool empty() const;</span>
+  <table class="params">
+    <tr><th>Метод</th><th>Поведение</th></tr>
+    <tr><td><code>resize(n)</code></td><td>меняет логический размер; при росте выделяет выровненную память, данные сохраняет.</td></tr>
+    <tr><td><code>reserve(n)</code></td><td>только ёмкость (<code>real_size</code>), размер не меняет; выравнивание по кэш-линии.</td></tr>
+    <tr><td><code>operator[]</code></td><td>без проверки границ: выход за пределы — <code>__builtin_trap()</code>.</td></tr>
+  </table>
+
+  <h2>Array&lt;T&gt; — конструкторы</h2>
+  <span class="sig">Array();                          // пустой
+explicit Array(size_t n);         // n элементов, value-init
+Array(size_t n, const T& value);  // n копий value
+Array(array_reserve_t, size_t n); // ёмкость n, размер 0  (тег: array_reserve)
+Array(std::initializer_list&lt;T&gt;);
+Array(const Array&); Array(Array&&);</span>
+  <div class="note"><code>Array&lt;int&gt; a(5)</code> — это <b>размер</b> 5 (нули), а не ёмкость.
+  Для ёмкости без элементов: <code>Array&lt;int&gt; a(array_reserve, 5)</code>.</div>
+
+  <h2>Array&lt;T&gt; — методы</h2>
+  <span class="sig">size_t size() const; size_t capacity() const; bool empty() const;
+T* data(); const T* data() const;
+T& operator[](size_t i); const T& operator[](size_t i) const;
+T* begin(); T* end(); const T* begin() const; const T* end() const;
+T& back(); const T& back() const;
+void push_back(const T& v); void push_back(T&& v);
+template&lt;class... Args&gt; void emplace_back(Args&&... args);
+T pop_back();
+void resize(size_t n); void resize(size_t n, const T& value);
+void reserve(size_t n); void clear();
+void insert(size_t pos, const T& value);  // pos &gt; size → в конец
+void erase(size_t pos);                   // pos &gt;= size → no-op
+bool operator==(const Array&) const; bool operator!=(const Array&) const;
+Array& operator=(const Array&); Array& operator=(Array&&);
+Array& operator=(std::initializer_list&lt;T&gt;);</span>
+  <table class="params">
+    <tr><th>Метод</th><th>Параметры / возврат</th></tr>
+    <tr><td><code>insert(pos, value)</code></td><td>вставляет перед <code>pos</code>, сдвигая хвост; возвращает void.</td></tr>
+    <tr><td><code>erase(pos)</code></td><td>удаляет элемент <code>pos</code>, сдвигая хвост; размер −1.</td></tr>
+    <tr><td><code>pop_back()</code></td><td>возвращает удалённый последний элемент (копия).</td></tr>
+    <tr><td><code>resize(n[, value])</code></td><td>новые элементы: value-init или <code>value</code>; уменьшение разрушает лишние.</td></tr>
+    <tr><td><code>operator==</code></td><td>поэлементное сравнение через <code>T::operator==</code>.</td></tr>
+  </table>
+  <div class="warn"><code>operator[]</code> вне диапазона завершает процесс (<code>exit(-1)</code>).
+  <code>end()</code>/<code>back()</code> работают в элементах (не байтах) — range-for корректен.</div>
+
+  <h2>Пример</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">Array&lt;int&gt; a{1, 2, 3};
+a.insert(1, 9);            // 1 9 2 3
+a.erase(0);                // 9 2 3
+Array&lt;int&gt; b(array_reserve, 64);
+b.push_back(42);           // размер 1, ёмкость ≥ 64
+rg_cout &lt;&lt; (a == Array&lt;int&gt;{9, 2, 3}) &lt;&lt; "\n";  // 1<span class="click-tooltip">Нажмите для копирования</span></code>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

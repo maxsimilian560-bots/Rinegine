@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matrix — Kernel — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Matrix&lt;T&gt; / Matrix3D&lt;T&gt;
+  </div><br>
+  <p>Плоские матрицы произвольного размера на <code>Array&lt;T&gt;</code>.
+  <code>Matrix3D</code> — канонический алиас <code>RG_3DMatrix</code>.
+  Заголовок: <code>include/matrix.hpp</code>.</p>
+
+  <h2>Matrix&lt;T&gt;</h2>
+  <span class="sig">Matrix(); Matrix(size_t width, size_t height);
+Matrix(size_t width, size_t height, T* arr);   // копирование из массива
+void init(size_t w, size_t h); void init(size_t w, size_t h, T* arr);
+void resize(size_t w, size_t h); void resize(vec2&lt;size_t&gt; dims);
+void reInit(size_t w, size_t h, T* arr);
+void clear(); bool empty() const;
+size_t size(int dim) const;   // 0=width, 1=height, 2=width*height
+T& get(size_t x, size_t y);   // элемент (x — столбец, y — строка)
+T* operator[](size_t row);    // строка целиком
+T& operator()(size_t x, size_t y);
+T& get(vec2&lt;size_t&gt; pos); T& operator()(vec2&lt;size_t&gt; pos);
+T* get_mat();                 // сырой массив
+void scale(size_t factor);    // nearest-neighbor увеличение
+void place(vec2&lt;int&gt; pos, Matrix&lt;T&gt; sub);  // вставка подматрицы</span>
+
+  <h2>Свободные функции</h2>
+  <span class="sig">T SpecialMatMulti(Matrix&lt;T&gt;& m1, Matrix&lt;T&gt;& m2, size_t pos1, size_t pos2);
+// строка pos1 матрицы m1 · столбец pos2 матрицы m2
+bool CountMatMinus(Matrix&lt;T&gt;& m1, Matrix&lt;T&gt;& m2, size_t pos1, size_t pos2);
+// чётность числа отрицательных в строке pos1 (m1) + столбце pos2 (m2)</span>
+
+  <h2>Matrix3D&lt;T&gt; (RG_3DMatrix)</h2>
+  <span class="sig">Matrix3D(); Matrix3D(size_t x, size_t y, size_t z);
+Matrix3D(size_t x, size_t y, size_t z, T* arr);
+void init(...); void resize(...); void fill(size_t x, size_t y, size_t z, T value);
+T& get(size_t x, size_t y, size_t z);   // индекс: z*h*w + y*w + x
+T& get(vec3&lt;size_t&gt; pos);
+size_t size(int dim) const;   // 0=x, 1=y, 2=z, 3=объём
+void clear(); bool empty() const; T* get_mat();</span>
+
+  <div class="warn">
+    <b>Известные ограничения:</b>
+    <ul>
+      <li><code>operator*</code>/<code>operator*=</code> не реализованы (зависят от отсутствующего <code>s_calloc</code>) — не инстанцируются.</li>
+      <li>Скалярный <code>fill(x,y,z,value)</code> при <code>z &gt; 1</code> использует индексацию, несовместимую с <code>get</code>; согласованный случай — <code>z == 1</code>. Для объёмов заполняйте через <code>get</code>.</li>
+      <li><code>get(x,y)</code> вне границ завершает процесс.</li>
+    </ul>
+  </div>
+
+  <h2>Пример</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">Matrix&lt;int&gt; m(3, 2);          // 3 столбца, 2 строки
+m.get(2, 1) = 7;
+int* row = m[1];               // строка 1
+m.scale(2);                    // 6×4, nearest-neighbor
+Matrix3D&lt;int&gt; v(2, 2, 2);
+v.get(1, 1, 1) = 42;<span class="click-tooltip">Нажмите для копирования</span></code>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

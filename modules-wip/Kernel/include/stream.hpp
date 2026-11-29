@@ -1,3 +1,7 @@
+/**
+ * @file
+ * @brief Потоки: StreamBuffer, Stream, StreamOps, StreamResult, Pair. Бэкенд-агностичный интерфейс ввода-вывода.
+ */
 #include <cstddef>
 #include <cstdint>
 

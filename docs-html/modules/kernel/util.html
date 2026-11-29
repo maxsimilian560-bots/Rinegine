@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Util / Flags — Kernel — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Util / Flags / макросы
+  </div><br>
+  <p>Трейты типов, хеширование, флаги и служебные макросы. Заголовки:
+  <code>include/util.hpp</code>, <code>include/general.hpp</code>.</p>
+
+  <h2>Util — трейты</h2>
+  <span class="sig">Util::is_same_v&lt;A, B&gt;            Util::is_trivial_v&lt;T&gt;
+Util::has_trivial_destructor_v&lt;T&gt;  Util::is_trivially_copyable_v&lt;T&gt;
+Util::is_trivially_constructible_v&lt;T, Args...&gt;
+Util::is_enum_v&lt;T&gt;               Util::is_integral_v&lt;T&gt;
+Util::is_convertible_v&lt;From, To&gt; Util::is_lvalue_reference_v&lt;T&gt;
+Util::conditional_t&lt;B, A, C&gt;     Util::enable_if_t&lt;B, T&gt;
+Util::remove_reference_t&lt;T&gt;
+T* Util::addressof(T& obj);        // обходит operator&
+T&& Util::forward&lt;T&gt;(arg);</span>
+
+  <h2>Util::Hash</h2>
+  <span class="sig">Util::Hash&lt;T&gt;{}(value);   // целые/указатели → тождество
+Util::Hash&lt;std::string_view&gt;{}(sv);    // FNV-1a 64
+Util::Hash&lt;std::u32string_view&gt;{}(sv); // FNV-1a по код-поинтам
+// типы с методом size_t hash() const → вызывают его</span>
+
+  <h2>Flags</h2>
+  <span class="sig">Flags::set(T& value, FlagT flag);
+Flags::has(T value, FlagT flag) -> bool;
+Flags::clear(T& value, FlagT flag);
+// работает с целочисленными value и enum-флагами (STREAM_*, MEM_FLAG через uint32_t)</span>
+
+  <h2>Макросы general.hpp</h2>
+  <span class="sig">rg_min(a, b) / rg_max(a, b)
+RG_FOR_CYCLEi(n)            // for (size_t i = 0; i &lt; n; ++i)
+RG_FOR_CYCLE(name, n)
+RG_RevFOR_CYCLEi(n)         // обратный
+RG_FOR_CYCLEty(type, name, n)
+RG_CATCH_ERROR { ... }      // return TryCatch([&](){ ...
+RG_ERROR_LOG                // });</span>
+
+  <h2>Пример</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">static_assert(Util::is_integral_v&lt;int&gt;);
+size_t h = Util::Hash&lt;std::string_view&gt;{}("foobar"); // FNV-1a
+uint32_t f = 0;
+Flags::set(f, STREAM_READABLE);
+if (Flags::has(f, STREAM_READABLE)) { /* ... */ }
+int sum = 0;
+RG_FOR_CYCLEi(5) sum += (int)i;   // 10<span class="click-tooltip">Нажмите для копирования</span></code>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

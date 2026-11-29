@@ -1,3 +1,7 @@
+/**
+ * @file
+ * @brief Агрегатор заголовков WIP-модуля Graphics.
+ */
 #pragma once
 
 #include "include.hpp"

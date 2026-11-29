@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Точка входа и сборка — Rinegine</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Точка входа и сборка
+  </div><br>
+
+  <h2>Как фреймворк получает main()</h2>
+  <p>Заголовок <code>include/interPoint.hpp</code> (внутри цепочки Kernel) сам определяет
+  <code>main()</code>, если в вашей единице трансляции не задан <code>RinegineLib</code>.
+  Этот <code>main</code> вызывает <code>EntryPoint(argc, argv, rg_main)</code>, который
+  инициализирует аллокатор, сохраняет аргументы в <code>Main::Arguments</code> и запускает
+  вашу функцию.</p>
+
+  <h2>Три способа написать вход</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">// 1. Классика: определение внутри неймспейса ядра
+int Rinegine::Kernel::rg_main() { return 0; }
+
+// 2. Сахар-макрос (то же самое)
+RG_MAIN() { return 0; }
+
+// 3. Свой main + явный запуск (нужен #define RinegineLib до инклюда,
+//    чтобы отключить авто-main фреймворка)
+#define RinegineLib
+#include &lt;Rinegine/WIP/Kernel.hpp&gt;
+static int user_main() { return 0; }
+int main(int argc, char** argv) {
+  return Rinegine::Kernel::Run(argc, argv, user_main);
+}<span class="click-tooltip">Нажмите для копирования</span></code>
+  <p>Примеры: <code>examples/kernel_tools.cpp</code> (RG_MAIN) и
+  <code>examples/run_demo.cpp</code> (свой main + Run).</p>
+
+  <h2>EarlyInit</h2>
+  <p>Слабый символ <code>Rinegine::Kernel::EarlyInit()</code> вызывается
+  конструктором с приоритетом 101 — <b>до</b> <code>main</code>. Переопределите его
+  своей сильной функцией, если нужна сверхранняя инициализация.</p>
+
+  <h2>Аргументы и папка</h2>
+  <table class="params">
+    <tr><th>Сущность</th><th>Содержимое</th></tr>
+    <tr><td><code>Main::Arguments</code></td><td><code>Array&lt;String&gt;</code>: все argv, включая путь программы в [0].</td></tr>
+    <tr><td><code>Main::Folder</code></td><td>путь программы (argv[0]); используется логгером для папки логов.</td></tr>
+  </table>
+
+  <h2>Коды возврата</h2>
+  <p><code>EntryPoint</code> пропагирует код возврата вашей функции; при исключении
+  возвращает код ошибки <code>TryCatch</code>. Тестовый драйвер использует:
+  0 — успех, 1 — падения, 2 — неверный фильтр.</p>
+
+  <h2>Линк-проверка</h2>
+  <p>Если забыть <code>-lrg-wip-kernel</code>, линкер выдаст декоративное сообщение
+  «You forgot to link the kernel library» (clang). На GCC символ обычный — ошибка
+  линковки стандартная. Механизм живёт в <code>interPoint.hpp</code>.</p>
+
+  <h2>Единица трансляции библиотеки</h2>
+  <p>Библиотека собирается из одного файла <code>modules-wip/Kernel/Kernel.cpp</code>
+  (unity-build): он определяет <code>RinegineLib</code>/<code>RinegineKernel</code> и
+  включает все реализации из <code>src/</code>. Пользовательский код линкуется с
+  полученным <code>librg-wip-kernel.a</code>.</p>
+</div>
+</main>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

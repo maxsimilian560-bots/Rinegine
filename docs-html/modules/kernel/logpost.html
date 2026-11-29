@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LogPost — Kernel — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    LogPost
+  </div><br>
+  <p>Пер-классовый лог-пост: у каждого класса свой статический экземпляр, хранящий
+  последнюю запись в сыром NUL-терминированном буфере. Заголовок:
+  <code>include/logpost.hpp</code>.</p>
+
+  <h2>Создание поста</h2>
+  <span class="sig">// внутри класса:
+RG_LOGPOST_CREATE_STATIC();   // inline static Rinegine::Kernel::LogPost RG_HIDDEN_LOGPOST
+// локально в функции:
+RG_LOGPOST_CREATE();          // Rinegine::Kernel::LogPost RG_HIDDEN_LOGPOST</span>
+
+  <h2>Класс LogPost</h2>
+  <span class="sig">void log(Log::Types type, const char* text, bool print = true,
+         const char* label = "", SourceLocation loc = SourceLocation::current());
+const char* c_str() const; const char* data() const;
+size_t size() const; size_t capacity() const; bool empty() const;
+void clear();                 // освобождает страницы
+~LogPost();                   // clear()
+// некопируем (copy ctor / operator= удалены)</span>
+  <table class="params">
+    <tr><th>Параметр log()</th><th>Поведение</th></tr>
+    <tr><td><code>type</code></td><td>уровень <code>Rinegine::Log::Types</code>; записи выше <code>Debug::Log_Level</code> отбрасываются.</td></tr>
+    <tr><td><code>text</code></td><td>сообщение; <code>nullptr</code> трактуется как пустое.</td></tr>
+    <tr><td><code>print</code></td><td><code>true</code> — дополнительно печатает в <code>rg_cout</code>.</td></tr>
+    <tr><td><code>label</code></td><td>пустой → строится из места вызова: <code>file:line:column [function]</code>.</td></tr>
+  </table>
+  <p>Формат записи: <code>[TAG / label] text\n</code>, TAG = FATAL/ERROR/WARN/INFO/DEBUG/MEM.
+  Буфер — системные страницы (<code>SYS_GET_RAW_MEM</code>), освобождается в деструкторе
+  независимо от порядка разрушения аллокатора. <b>CRITICAL процесс не завершает</b>
+  (в отличие от <code>Debug::add</code>).</p>
+
+  <h2>Макросы</h2>
+  <span class="sig">RG_LOGPOST_MEM(text) / DEBUG / INFO / WARN / WARNING / ERROR / CRITICAL / FATAL
+RG_LOGPOST_&lt;LEVEL&gt;2(text, label)          // с явным лейблом
+RG_LOGPOST_&lt;LEVEL&gt;_SILENT(text)           // только буфер, без печати
+RG_LOGPOST_&lt;LEVEL&gt;_SILENT2(text, label)
+// CRITIACL — справочное написание, алиас CRITICAL</span>
+
+  <h2>Пример</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">struct Device {
+  RG_LOGPOST_CREATE_STATIC();
+  static void probe() { RG_LOGPOST_INFO_SILENT("probe-ok"); }
+};
+
+Device::probe();
+rg_cout &lt;&lt; Device::RG_HIDDEN_LOGPOST.c_str();
+// [INFO / file.cpp:4:0 [probe]] probe-ok
+
+RG_LOGPOST_CREATE();
+RG_LOGPOST_ERROR2("не вышло", "device");   // печать + буфер<span class="click-tooltip">Нажмите для копирования</span></code>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

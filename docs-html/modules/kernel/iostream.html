@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IOstream — Kernel — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    IOstream
+  </div><br>
+  <p>Обёртки стандартных потоков ОС (stdin/stdout/stderr) поверх
+  <a href="stream.html">Stream</a>. Заголовок: <code>include/iostream.hpp</code>.</p>
+
+  <h2>API</h2>
+  <span class="sig">Stream IOstream::stdin_stream();    // STREAM_READABLE,  handle = fd 0
+Stream IOstream::stdout_stream();   // STREAM_WRITABLE, handle = fd 1
+Stream IOstream::stderr_stream();   // STREAM_WRITABLE, handle = fd 2
+void* IOstream::get_stdout_handle();
+const StreamOps IOstream::ops;      // read_raw/write_raw/close; seek/tell/size = nullptr</span>
+  <table class="params">
+    <tr><th>Операция</th><th>Поведение</th></tr>
+    <tr><td><code>write</code> в stdout/stderr</td><td>сырая запись в fd, без буферизации C++.</td></tr>
+    <tr><td><code>write</code> в stdin</td><td>запрещена флагами: <code>{0, -1}</code> + <code>STREAM_ERROR</code>.</td></tr>
+    <tr><td><code>seek/tell/size</code></td><td>не поддержаны (nullptr в ops) → ошибка.</td></tr>
+  </table>
+  <div class="note">Смешивая с <code>rg_cout</code>, делайте <code>rg_cout.flush()</code> —
+  пути буферизованы по-разному.</div>
+
+  <h2>Пример</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">Stream out = IOstream::stdout_stream();
+out.write("raw line\n", 9);<span class="click-tooltip">Нажмите для копирования</span></code>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

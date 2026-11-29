@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>List — Kernel — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    List&lt;T&gt; (LIST&lt;T&gt;)
+  </div><br>
+  <p>Двусвязный список с узлами <code>NODE&lt;T&gt;</code>. Каноническое имя —
+  <code>List&lt;T&gt;</code>, <code>LIST&lt;T&gt;</code> сохранён как алиас.
+  Заголовок: <code>include/list.hpp</code>.</p>
+
+  <h2>Поля и узел</h2>
+  <span class="sig">size_t count; NODE&lt;T&gt;* head; NODE&lt;T&gt;* _end;
+struct NODE&lt;T&gt; { T data; NODE* next; NODE* prev; };</span>
+
+  <h2>Методы</h2>
+  <span class="sig">NODE&lt;T&gt;* push(const T& value);      // в конец, возвращает узел
+NODE&lt;T&gt;* push(T&& value);
+NODE&lt;T&gt;* push_front(const T& value);
+template&lt;class... Args&gt; NODE&lt;T&gt;* emplace(Args&&... args);
+NODE&lt;T&gt;* insert_before(NODE&lt;T&gt;* node, const T& value);  // nullptr → в конец
+NODE&lt;T&gt;* erase(NODE&lt;T&gt;* node);    // возвращает следующий узел
+T* front(); T* back(); const T* front() const; const T* back() const;
+void clear(); void init();          // освобождение / повторная инициализация
+Iterator begin(); Iterator end();   // range-for: for (auto it = l.begin(); it != l.end(); ++it)</span>
+  <table class="params">
+    <tr><th>Метод</th><th>Поведение</th></tr>
+    <tr><td><code>push/push_front</code></td><td>тривиальные T копируются memcpy, нетривиальные — placement-new; возвращают новый узел.</td></tr>
+    <tr><td><code>erase(node)</code></td><td>удаляет узел (деструктор T для нетривиальных), возвращает <code>node-&gt;next</code>; <code>nullptr</code> → <code>nullptr</code>.</td></tr>
+    <tr><td><code>front()/back()</code></td><td>указатель на данные или <code>nullptr</code> для пустого списка; есть const-перегрузки.</td></tr>
+    <tr><td><code>insert_before</code></td><td>вставка перед узлом; перед <code>head</code> — новый head.</td></tr>
+  </table>
+
+  <h2>Пример</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">List&lt;int&gt; l;
+l.push(2); l.push_front(1); l.push(3);   // 1 2 3
+for (auto it = l.begin(); it != l.end(); ++it)
+  rg_cout &lt;&lt; *it &lt;&lt; " ";
+l.erase(l.head);                          // 2 3
+rg_cout &lt;&lt; *l.front() &lt;&lt; " " &lt;&lt; *l.back();  // 2 3<span class="click-tooltip">Нажмите для копирования</span></code>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

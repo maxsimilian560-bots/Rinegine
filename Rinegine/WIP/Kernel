@@ -1,3 +1,7 @@
+/**
+ * @file
+ * @brief Прямой вход WIP-ядра (`modules-wip/Kernel`); `#define RG_WIP` не требуется.
+ */
 #pragma once
 #ifdef RINEGINE_KERNEL
 #error The stable version was already connected.

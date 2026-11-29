@@ -1,3 +1,7 @@
+/**
+ * @file
+ * @brief Цепочка включений реализаций WIP-ядра (src/).
+ */
 #pragma once
 
 #include "setup.hpp"

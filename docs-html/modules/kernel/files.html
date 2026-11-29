@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Files / Folder — Kernel — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Files / Folder
+  </div><br>
+  <p>Файловые утилиты: загрузка, проверка, расширение, обход каталога.
+  Заголовки: <code>include/files.hpp</code>, <code>include/folder.hpp</code> +
+  реализации в <code>src/</code>.</p>
+
+  <h2>Файлы</h2>
+  <span class="sig">String FileLoad(String path);      // весь файл; нет файла → "E6filenofound"
+bool RG_IsFile(String path);
+String GetTypePath(String path);   // расширение после последней '.'
+void Write(String path, const String& content);  // ofstream, truncate
+template&lt;class Lambda&gt; void Read(String path, Lambda f);  // посимвольно</span>
+  <table class="params">
+    <tr><th>Функция</th><th>Нюансы</th></tr>
+    <tr><td><code>FileLoad</code></td><td>кавычки по краям пути снимаются; путь печатается в консоль.</td></tr>
+    <tr><td><code>GetTypePath</code></td><td>ищет '.' с конца всей строки, не останавливаясь на разделителях: <code>"dir.d/file"</code> → <code>"d/file"</code>.</td></tr>
+    <tr><td><code>Write</code></td><td>объявлена только в <code>src/files.hpp</code>; из пользовательского кода нужен extern-декларейшн (см. тесты).</td></tr>
+    <tr><td><code>Read</code></td><td>шаблон только в библиотечном TU — из пользовательского кода не инстанцируется; используйте <a href="fstream.html">File</a>.</td></tr>
+  </table>
+
+  <h2>FileFinder — обход каталога</h2>
+  <span class="sig">FileFindType* init(String dir);   // первый entry (включая "." и "..")
+FileFindType* next();               // следующий; nullptr → eof
+bool eof() const; void close();
+String FileFindType::get_name();</span>
+
+  <h2>Папки</h2>
+  <span class="sig">bool isDirectory(String path);
+bool CreateFolder(String path);   // один уровень; существующая → true</span>
+  <div class="warn"><code>CreateFolder</code> с отсутствующим родителем бросает
+  <code>std::filesystem::filesystem_error</code> (обёртка над <code>create_directory</code>).</div>
+
+  <h2>Пример</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">CreateFolder(String("assets"));
+String text = FileLoad(String("assets/note.txt"));
+if (text == RG_ERROR_STRING) { /* файла нет */ }
+GetTypePath(String("img.png"));   // "png"
+
+FileFinder f;
+for (auto* e = f.init(String("assets")); e; e = f.next())
+  rg_cout &lt;&lt; e-&gt;get_name().c_str() &lt;&lt; "\n";
+f.close();<span class="click-tooltip">Нажмите для копирования</span></code>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+/**
+ * @file
+ * @brief Определения групп документации (обрабатываются первыми).
+ */
+
+/**
+ * @defgroup MODULE Модули фреймворка
+ * @brief Входные точки и агрегаторы модулей (Kernel, Graphics, Audio, …).
+ */
+
+/**
+ * @defgroup TODO1 Зоны разработки
+ * @brief Помеченные TODO участки и заготовки модулей.
+ */
+
+/**
+ * @defgroup Kernel Ядро
+ * @brief Инструменты WIP-ядра (modules-wip/Kernel).
+ */
+
+/**
+ * @defgroup loops Цикловые макросы
+ * @brief RG_FOR_CYCLE* и родственные макросы обхода.
+ */
+
+/**
+ * @defgroup logging Логирование
+ * @brief Debug, LogPost и макросы RG_LOG_*/RG_LOGPOST_*.
+ */
+
+/**
+ * @defgroup config Конфигурация
+ * @brief Макросы конфигурации и выводы (rg_cout и т.п.).
+ */
+
+/**
+ * @defgroup debug Отладка
+ * @brief Средства отладки и диагностики.
+ */
+
+/**
+ * @defgroup unicode Юникод
+ * @brief Конвертация кодировок и char-трейты.
+ */
+
+/**
+ * @defgroup platform Платформа
+ * @brief Платформенные определения и системные обёртки.
+ */

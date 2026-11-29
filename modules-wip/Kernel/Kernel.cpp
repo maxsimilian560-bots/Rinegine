@@ -1,3 +1,7 @@
+/**
+ * @file
+ * @brief Единственная единица трансляции библиотеки WIP-ядра: определяет RinegineLib/RinegineKernel и собирает реализации из src/.
+ */
 #define RinegineLib
 #define RinegineKernel
 

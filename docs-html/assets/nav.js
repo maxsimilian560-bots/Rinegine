@@ -1,0 +1,140 @@
+/* Временная навигация для просмотра docs-html. Заменяется своей системой. */
+(function () {
+  var script = document.currentScript;
+  var root = script.src.replace(/assets\/nav\.js.*$/, "");
+
+  var NAV = [
+    { title: "Главная", href: "index.html" },
+    { section: "Основное", items: [
+      { title: "Подключение", href: "basics/setup.html" },
+      { title: "Что нужно знать", href: "basics/essentials.html" },
+      { title: "Точка входа и сборка", href: "basics/entry.html" }
+    ]},
+    { section: "Модули", items: [
+      { title: "Обзор модулей", href: "modules/index.html" },
+      { title: "Kernel", href: "modules/kernel/index.html", children: [
+        { title: "Array / RawArray", href: "modules/kernel/array.html" },
+        { title: "String", href: "modules/kernel/string.html" },
+        { title: "List (LIST)", href: "modules/kernel/list.html" },
+        { title: "vec2 / vec3 / vec4", href: "modules/kernel/vec.html" },
+        { title: "Matrix / Matrix3D", href: "modules/kernel/matrix.html" },
+        { title: "Buffer", href: "modules/kernel/buffer.html" },
+        { title: "Allocator", href: "modules/kernel/allocator.html" },
+        { title: "Stream", href: "modules/kernel/stream.html" },
+        { title: "IOstream", href: "modules/kernel/iostream.html" },
+        { title: "File (fstream)", href: "modules/kernel/fstream.html" },
+        { title: "Files / Folder", href: "modules/kernel/files.html" },
+        { title: "Converter", href: "modules/kernel/convert.html" },
+        { title: "Decode (itos/itoa)", href: "modules/kernel/decode.html" },
+        { title: "Debug / RG_LOG_*", href: "modules/kernel/debug.html" },
+        { title: "LogPost", href: "modules/kernel/logpost.html" },
+        { title: "Console / цвета", href: "modules/kernel/console.html" },
+        { title: "SysTime", href: "modules/kernel/systime.html" },
+        { title: "Util / Flags", href: "modules/kernel/util.html" },
+        { title: "CharTraits / SourceLocation", href: "modules/kernel/char_traits.html" },
+        { title: "Сервисы ядра", href: "modules/kernel/services.html" }
+      ]},
+      { title: "Graphics", href: "modules/graphics/index.html" },
+      { title: "Audio", href: "modules/audio/index.html" },
+      { title: "Net", href: "modules/net/index.html" },
+      { title: "Neural", href: "modules/neural/index.html" },
+      { title: "Tokenize", href: "modules/tokenize/index.html" },
+      { title: "WebCore", href: "modules/webcore/index.html" }
+    ]}
+  ];
+
+  var here = location.pathname.replace(/\\/g, "/");
+  function isActive(href) {
+    return here.endsWith("/" + href) || here.endsWith(href);
+  }
+
+  function renderItems(items) {
+    var ul = document.createElement("ul");
+    items.forEach(function (it) {
+      var li = document.createElement("li");
+      if (it.children) {
+        var det = document.createElement("details");
+        var sum = document.createElement("summary");
+        var a0 = document.createElement("a");
+        a0.href = root + it.href;
+        a0.textContent = it.title;
+        sum.appendChild(a0);
+        det.appendChild(sum);
+        det.appendChild(renderItems(it.children));
+        if (isActive(it.href) || it.children.some(function (c) { return isActive(c.href); })) {
+          det.open = true;
+          if (isActive(it.href)) li.className = "active";
+        }
+        li.appendChild(det);
+      } else {
+        var a = document.createElement("a");
+        a.href = root + it.href;
+        a.textContent = it.title;
+        li.appendChild(a);
+        if (isActive(it.href)) li.className = "active";
+      }
+      ul.appendChild(li);
+    });
+    return ul;
+  }
+
+  var nav = document.getElementById("rg-nav");
+  if (nav) {
+    var t = document.createElement("div");
+    t.className = "nav-title";
+    t.innerHTML = "Rinegine <span class='badge wip'>wip</span>";
+    nav.appendChild(t);
+    NAV.forEach(function (entry) {
+      if (entry.section) {
+        var s = document.createElement("div");
+        s.className = "nav-section";
+        s.textContent = entry.section;
+        nav.appendChild(s);
+        nav.appendChild(renderItems(entry.items));
+      } else {
+        nav.appendChild(renderItems([entry]));
+      }
+    });
+  }
+
+  var crumbs = document.getElementById("rg-crumbs");
+  if (crumbs) {
+    var rel = here.split("/docs-html/")[1] || "index.html";
+    var parts = rel.split("/");
+    var acc = [];
+    var html = "<a href='" + root + "index.html'>docs-html</a>";
+    for (var i = 0; i < parts.length - 1; i++) {
+      acc.push(parts[i]);
+      html += " / <a href='" + root + acc.join("/") + "/index.html'>" + parts[i] + "</a>";
+    }
+    html += " / " + parts[parts.length - 1];
+    crumbs.innerHTML = html;
+  }
+
+  window.copyClickableText = function (el) {
+    var clone = el.cloneNode(true);
+    var tip = clone.querySelector(".click-tooltip");
+    if (tip) tip.remove();
+    var text = clone.textContent.replace(/^\s+|\s+$/g, "");
+    function done() {
+      el.classList.add("copied");
+      var tipEl = el.querySelector(".click-tooltip");
+      if (tipEl) {
+        var old = tipEl.textContent;
+        tipEl.textContent = "Скопировано!";
+        setTimeout(function () { tipEl.textContent = old; el.classList.remove("copied"); }, 1200);
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+    } else { fallback(); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      ta.remove();
+    }
+  };
+})();

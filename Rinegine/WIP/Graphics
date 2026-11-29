@@ -1,3 +1,7 @@
+/**
+ * @file
+ * @brief Прямой вход WIP-модуля Graphics (`modules-wip/Graphics`).
+ */
 #pragma once
 #ifdef RINEGINE_GRAPHICS
 #error The stable version was already connected.

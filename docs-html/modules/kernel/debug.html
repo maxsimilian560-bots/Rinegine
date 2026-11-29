@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debug — Kernel — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Debug / RG_LOG_*
+  </div><br>
+  <p>Глобальный логгер ядра. Заголовки: <code>include/debug-reserve.hpp</code>
+  (класс), <code>include/debug.hpp</code> (макросы), <code>src/debug.hpp</code> (реализация).</p>
+
+  <h2>Уровни</h2>
+  <span class="sig">namespace Rinegine::Log {
+  enum Types { CRITICAL = 0, ERR = 1, WARNING = 2, INFO = 3, DEBUG = 4, MEM = 5 };
+}</span>
+  <p>Фильтрация: запись с <code>type &gt; Debug::Log_Level</code> отбрасывается.
+  По умолчанию <code>Log_Level = 4</code> (MEM не проходит).</p>
+
+  <h2>Debug</h2>
+  <span class="sig">static void addl(const String& text, Log::Types type, bool print = true,
+                 const char* file = nullptr, int line = -1);
+static void addl(StdStringViewLike auto text, ...);   // std::string/string_view
+static void addl(const char* text, ...);
+static void init();                  // папка логов от Main::Folder
+static void update();                // сброс накопленного (см. предупреждение)
+static String log_path();
+static void no_close();              // CRITICAL не завершает процесс
+static void open_shell(bool); static void open_log_after_error(bool);
+static uint8_t Log_Level;</span>
+
+  <h2>Макросы RG_LOG_*</h2>
+  <span class="sig">RG_LOG_CRITICAL(text) / RG_LOG_FATAL(text)
+RG_LOG_ERROR(text)
+RG_LOG_WARN(text) / RG_LOG_WARNING(text)
+RG_LOG_INFO(text)
+RG_LOG_DEBUG(text)
+RG_LOG_MEM(text)
+// *_LOCK_* варианты — без захвата файла/строки вызова
+// при отсутствии RG_DEBUG все макросы = {}</span>
+  <p>Макросы подставляют <code>__FILE__</code>/<code>__LINE__</code> и печатают
+  цветной префикс уровня через <code>SetColorConsole</code>.</p>
+
+  <div class="warn">
+    <b>Известные проблемы:</b>
+    <ul>
+      <li><code>Debug::add</code> не накапливает <code>textErr</code> — файловый лог через <code>update()</code> фактически не работает (только консоль).</li>
+      <li><code>CRITICAL</code> по умолчанию вызывает <code>Debug::stop()</code> → завершение процесса; отключается <code>no_close()</code>.</li>
+    </ul>
+  </div>
+
+  <h2>Пример</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">Debug::no_close();
+Debug::Log_Level = 5;               // пропускать и MEM
+RG_LOG_INFO("запуск");
+RG_LOG_ERROR("что-то сломалось");
+Debug::addl(String("ручная запись"), Log::DEBUG, true, "myfile.cpp", 42);<span class="click-tooltip">Нажмите для копирования</span></code>
+  <p>Пер-классовая альтернатива с буфером последней записи — <a href="logpost.html">LogPost</a>.</p>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

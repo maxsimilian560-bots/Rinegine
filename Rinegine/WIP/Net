@@ -1,3 +1,7 @@
+/**
+ * @file
+ * @brief Прямой вход WIP-модуля Net (сеть).
+ */
 #pragma once
 #ifdef RINEGINE_NET
 #error The stable version was already connected.

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kernel — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Kernel <span class="badge wip">wip</span>
+  </div><br>
+  <p>Ядро фреймворка: фундаментальные типы, контейнеры, строки, потоки, файлы,
+  аллокатор, логирование, время и утилиты. Всё в неймспейсе
+  <code>Rinegine::Kernel</code> (алиасы <code>K</code>, через <code>rg::Kernel</code>).</p>
+
+  <h2>Подключение</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">#define RG_DEBUG
+#include &lt;Rinegine/WIP/Kernel.hpp&gt;   // весь Kernel одной строкой
+#include &lt;Rinegine/WIP/Shorts.hpp&gt;   // алиасы rg / RG / K<span class="click-tooltip">Нажмите для копирования</span></code>
+  <p>Цепочка: <code>Kernel.hpp → include/interPoint.hpp → include/other-include.hpp</code>
+  (все инструменты) + <code>src/</code>-реализации в библиотеке. Отдельные инструменты
+  пока подключаются только всем ядром сразу.</p>
+
+  <h2>Инструменты</h2>
+  <div class="tool-grid">
+    <div class="tool-card"><b><a href="array.html">Array / RawArray</a></b>Динамический массив + сырой байтовый буфер.</div>
+    <div class="tool-card"><b><a href="string.html">String</a></b>UTF-8 строка на Array&lt;char&gt;.</div>
+    <div class="tool-card"><b><a href="list.html">List (LIST)</a></b>Двусвязный список.</div>
+    <div class="tool-card"><b><a href="vec.html">vec2/3/4</a></b>Векторы и swizzle-алиасы.</div>
+    <div class="tool-card"><b><a href="matrix.html">Matrix / Matrix3D</a></b>2D/3D матрицы.</div>
+    <div class="tool-card"><b><a href="buffer.html">Buffer&lt;N&gt;</a></b>Стековый формат-буфер.</div>
+    <div class="tool-card"><b><a href="allocator.html">Allocator</a></b>Пул-аллокатор + системная память.</div>
+    <div class="tool-card"><b><a href="stream.html">Stream</a></b>Бэкенд-агностичные потоки.</div>
+    <div class="tool-card"><b><a href="iostream.html">IOstream</a></b>Стандартные потоки ОС.</div>
+    <div class="tool-card"><b><a href="fstream.html">File</a></b>Файловые потоки.</div>
+    <div class="tool-card"><b><a href="files.html">Files / Folder</a></b>Файловые утилиты.</div>
+    <div class="tool-card"><b><a href="convert.html">Converter</a></b>UTF-8 ↔ UTF-16.</div>
+    <div class="tool-card"><b><a href="decode.html">Decode</a></b>itos / itoa / itows.</div>
+    <div class="tool-card"><b><a href="debug.html">Debug</a></b>Глобальный логгер, RG_LOG_*.</div>
+    <div class="tool-card"><b><a href="logpost.html">LogPost</a></b>Пер-классовый лог-пост.</div>
+    <div class="tool-card"><b><a href="console.html">Console</a></b>Вывод и цвета.</div>
+    <div class="tool-card"><b><a href="systime.html">SysTime</a></b>Дата/время строками.</div>
+    <div class="tool-card"><b><a href="util.html">Util / Flags</a></b>Трейты, Hash, флаги, макросы.</div>
+    <div class="tool-card"><b><a href="char_traits.html">CharTraits</a></b>std-free char_traits + SourceLocation.</div>
+    <div class="tool-card"><b><a href="services.html">Сервисы ядра</a></b>EntryPoint, TryCatch, KeyIs, версия…</div>
+  </div>
+
+  <h2>Покрытие тестами</h2>
+  <p>Все реализованные инструменты покрыты: <code>tests/modules-wip/Kernel/</code> —
+  203 кейса, 22 сюита (clang и GCC). Известные проблемы перечислены в README тестов.</p>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

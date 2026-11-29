@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Модули — Rinegine</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Модули
+  </div><br>
+  <p>Фреймворк модульный: каждый модуль подключается своим входным заголовком
+  <code>&lt;Rinegine/…&gt;</code> и собирается в свою библиотеку. WIP-версии живут в
+  <code>modules-wip/</code>, стабильные — в <code>modules/</code>.</p>
+
+  <div class="tool-grid">
+    <div class="tool-card"><b><a href="kernel/index.html">Kernel</a> <span class="badge wip">wip</span></b>
+      Ядро: контейнеры, строки, потоки, файлы, память, логирование, время, утилиты. 20 инструментов.</div>
+    <div class="tool-card"><b><a href="graphics/index.html">Graphics</a> <span class="badge wip">wip</span></b>
+      Графика: GLFW + OpenGL (glad), высокоуровневый слой в разработке.</div>
+    <div class="tool-card"><b><a href="audio/index.html">Audio</a> <span class="badge stub">заготовка</span></b>
+      Звук (OpenAL). Модуль в разработке.</div>
+    <div class="tool-card"><b><a href="net/index.html">Net</a> <span class="badge stub">заготовка</span></b>
+      Сеть. Модуль в разработке.</div>
+    <div class="tool-card"><b><a href="neural/index.html">Neural</a> <span class="badge stub">заготовка</span></b>
+      Нейросетевые инструменты. Модуль в разработке.</div>
+    <div class="tool-card"><b><a href="tokenize/index.html">Tokenize</a> <span class="badge wip">wip</span></b>
+      Токенизация текста.</div>
+    <div class="tool-card"><b><a href="webcore/index.html">WebCore</a> <span class="badge stub">заготовка</span></b>
+      Веб-инструменты. Модуль в разработке.</div>
+  </div>
+
+  <div class="note">Стабильные версии модулей (ветка <code>main</code>) используют старую
+  систему сборки с тулчейном в репозитории; WIP переводит зависимости на вендор-систему
+  (сабмодули <code>vendor/</code>: stb, glfw, freetype). Отдельно существует
+  <code>modules-wip/WIP</code> — песочница экспериментальных версий инструментов
+  (V1/V2 аллокатора и массива), не входящая в публичный API.</div>
+</div>
+</main>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

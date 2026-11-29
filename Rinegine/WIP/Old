@@ -1,3 +1,7 @@
+/**
+ * @file
+ * @brief Вход к устаревшим (legacy) компонентам WIP-дерева.
+ */
 #pragma once
 #ifdef RINEGINE_OLD
 #error The stable version was already connected.

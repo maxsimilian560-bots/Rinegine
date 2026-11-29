@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Converter — Kernel — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Converter (UTF-8 ↔ UTF-16)
+  </div><br>
+  <p>Конвертация кодировок без std-зависимостей: DFA-декодер UTF-8 и сборка UTF-16
+  (включая суррогатные пары). Заголовок: <code>include/convert.hpp</code>.</p>
+
+  <h2>Примитивы (Linux-реализация)</h2>
+  <span class="sig">int Converter::multi_byte_to_wide_char(
+    uint32_t codepage, uint32_t flags,
+    const char* src, int cb_src,          // -1 → до NUL включительно
+    char16_t* dst, int cch_dst);          // nullptr/0 → только подсчёт
+
+int Converter::wide_char_to_multi_byte(
+    uint32_t codepage, uint32_t flags,
+    const char16_t* src, int cch_src,     // -1 → до NUL включительно
+    char* dst, int cb_dst,
+    const char* default_char, int* used); // default_char должен быть nullptr</span>
+  <table class="params">
+    <tr><th>Параметр</th><th>Поведение</th></tr>
+    <tr><td><code>codepage</code></td><td>поддерживается <code>CP_UTF8</code> (65001); прочие → 0.</td></tr>
+    <tr><td>возврат</td><td>число записанных единиц (или необходимых при подсчёте); 0 при ошибке/нехватке буфера.</td></tr>
+    <tr><td>режим подсчёта</td><td><code>dst = nullptr</code> — вернуть требуемый размер без записи.</td></tr>
+  </table>
+
+  <h2>Win32-обёртки</h2>
+  <span class="sig">template&lt;StringLike S&gt; S Converter::utf8_to_utf16(...);
+template&lt;StringLike S&gt; S Converter::utf16_to_utf8(...);</span>
+  <div class="warn">На Linux обёртки вызывают <code>MultiByteToWideChar</code>/
+  <code>WideCharToMultiByte</code>, которых здесь нет, а концепт требует
+  <code>value_type</code> (у <code>String</code> его нет). Используйте примитивы выше.</div>
+
+  <h2>Пример</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">const char* utf8 = "\xd0\xbf\xd1\x80\xd0\xb8\xd0\xb2\xd0\xb5\xd1\x82"; // "привет"
+char16_t wide[16] = {};
+int n = Converter::multi_byte_to_wide_char(CP_UTF8, 0, utf8, 12, wide, 16); // 6
+char back[16] = {};
+int m = Converter::wide_char_to_multi_byte(CP_UTF8, 0, wide, n, back, 16, nullptr, nullptr); // 12<span class="click-tooltip">Нажмите для копирования</span></code>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

@@ -5,6 +5,18 @@
 Ветка `main` и релизные теги не трогаются. Хеши — после чистки истории
 (старые хеши до 2026-11-28 недействительны).
 
+# [0.3.0/docs] — 2026-11-29
+
+## ADD
+
+> Документация
+
+- Doxygen-комментарии `@file` добавлены во все файлы `modules-wip/` и `Rinegine/` (39 файлов ранее без документации); входные заголовки описаны (диспетчеризация stable/WIP, алиасы).
+- `Doxyfile` починен: INPUT `modules-wip` + `Rinegine` + README (был несуществующий `modules/src`), `EXTENSION_MAPPING no_extension=C++` для входов без расширения, `FILE_PATTERNS *`, EXCLUDE_PATTERNS бинарников, OUTPUT_LANGUAGE Russian, GENERATE_LATEX NO, MACRO_EXPANSION + PREDEFINED `RG_WIP/RG_DEBUG`, исключён мёртвый `src/defined-old.hpp`.
+- `groups.dox` — определения групп (MODULE, TODO1, Kernel, loops, logging, config, debug, unicode, platform), первым в INPUT; дубликат `@defgroup Kernel` в `other-include.hpp` заменён на `@addtogroup`.
+- Генерация проверена (doxygen 1.18.0): `doxygen Doxyfile` → `docs/html/` (~1000 страниц, 0 ошибок; остаточные предупреждения — неточности legacy-комментариев). `docs/` в .gitignore.
+- `docs-html/` — ручная HTML-документация в стиле сниппета мейнтейнера (`.center-content.document`, `.clickable-code` с копированием): «Основное» (подключение, что нужно знать, точка входа) и «Модули» (Kernel — 20 страниц по инструментам в стиле docs.gl: сигнатуры, параметры, перегрузки, примеры; Graphics/Tokenize — обзоры; Audio/Net/Neural/WebCore — заготовки). Временная навигация `assets/nav.js` + `style.css`, 0 битых ссылок.
+
 # [0.3.0/logpost] — 2026-11-29 (`35606b1`, `5382943`)
 
 ## ADD

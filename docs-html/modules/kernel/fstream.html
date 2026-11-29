@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File — Kernel — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    File (fstream)
+  </div><br>
+  <p>Файловые потоки поверх <a href="stream.html">Stream</a> с флагами открытия.
+  Заголовок: <code>include/fstream.hpp</code>.</p>
+
+  <h2>Открытие</h2>
+  <span class="sig">Stream File::open(const char* path, uint32_t flags);</span>
+  <table class="params">
+    <tr><th>Флаг (File::FLAG)</th><th>Смысл</th></tr>
+    <tr><td><code>READ</code> / <code>WRITE</code></td><td>доступ на чтение / запись.</td></tr>
+    <tr><td><code>CREATE</code></td><td>создать, если нет.</td></tr>
+    <tr><td><code>TRUNC</code></td><td>обнулить при открытии.</td></tr>
+    <tr><td><code>APPEND</code></td><td>запись в конец.</td></tr>
+    <tr><td><code>BINARY</code></td><td>бинарный режим.</td></tr>
+  </table>
+  <p>Флаги комбинируются <code>|</code>; одиночный флаг нужно приводить:
+  <code>static_cast&lt;uint32_t&gt;(File::FLAG::READ)</code>. Ошибка открытия →
+  <code>STREAM_ERROR</code> в <code>flags</code> потока.</p>
+
+  <h2>Операции</h2>
+  <span class="sig">StreamResult write(const void* src, size_t len);
+StreamResult read(void* dst, size_t len);
+StreamResult seek(int64_t offset, int origin);  // 0=SET, 1=CUR, 2=END
+int64_t tell(); int64_t size();
+StreamResult close_stream();</span>
+
+  <h2>Пример</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">Stream w = File::open("data.txt",
+  File::FLAG::WRITE | File::FLAG::CREATE | File::FLAG::TRUNC);
+w.write("hello", 5);
+w.close_stream();
+
+Stream r = File::open("data.txt", static_cast&lt;uint32_t&gt;(File::FLAG::READ));
+char buf[8] = {};
+r.read(buf, 5);
+r.close_stream();<span class="click-tooltip">Нажмите для копирования</span></code>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

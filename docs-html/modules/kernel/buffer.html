@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buffer — Kernel — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Buffer&lt;MAX_CAPACITY&gt;
+  </div><br>
+  <p>Стековой буфер фиксированной ёмкости с форматированием через
+  <code>std::format</code>. Без динамической памяти. Заголовок:
+  <code>include/buffer.hpp</code>.</p>
+
+  <h2>Конструкторы и методы</h2>
+  <span class="sig">Buffer();                                   // пустой
+template&lt;class... Args&gt;
+Buffer(std::format_string&lt;Args...&gt; fmt, Args&&... args);  // формат сразу
+const char* c_str() const; char* data(); const BYTE* data() const;
+size_t size() const; bool empty() const;
+void resize(size_t n);   // обрезает/расширяет логический размер (NUL ставится)
+operator const char*() const; operator char*();
+operator const BYTE*() const; operator void*();</span>
+  <table class="params">
+    <tr><th>Параметр</th><th>Поведение</th></tr>
+    <tr><td><code>MAX_CAPACITY</code></td><td>ёмкость в байтах, включая терминатор; результат формата длиннее — усекается до <code>MAX_CAPACITY-1</code>.</td></tr>
+    <tr><td><code>resize(n)</code></td><td><code>buf[n] = '\0'</code>, размер = n (n ≤ ёмкость).</td></tr>
+  </table>
+
+  <h2>Пример</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">Buffer&lt;64&gt; b("x={}", 42);     // "x=42", size 4
+Buffer&lt;8&gt; t("{}", 123456789);  // "1234567" — усечение
+b.resize(2);                    // "x="
+rg_cout &lt;&lt; b.c_str();<span class="click-tooltip">Нажмите для копирования</span></code>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

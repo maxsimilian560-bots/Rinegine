@@ -1,3 +1,7 @@
+/**
+ * @file
+ * @brief Единица трансляции библиотеки WIP Tokenize.
+ */
 
 #define RinegineLib
 #define RinegineWTokenize
