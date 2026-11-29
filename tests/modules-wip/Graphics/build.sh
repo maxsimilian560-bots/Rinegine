@@ -46,14 +46,14 @@ $CXX $STD $FLAGS -DRG_WIP $GINC $EXTRA -c tests/modules-wip/Graphics/main.cpp -o
 
 echo "[4/5] link"
 $CXX "$OUT/graphics_tests.o" -L"$OUT" -lrg-wip-graphics -lrg-wip-kernel \
-  -lGL -lX11 -lfreetype -o "$OUT/graphics_tests"
+  -lGL -lX11 -lfreetype -lvulkan -lshaderc_shared -o "$OUT/graphics_tests"
 
 echo "[5/5] AVX variant (RG_MATH_AVX)"
 if grep -qw avx /proc/cpuinfo 2>/dev/null; then
   $CXX $STD $FLAGS -DRG_WIP -DRG_MATH_AVX -mavx $GINC $EXTRA \
     -c tests/modules-wip/Graphics/main.cpp -o "$OUT/graphics_tests_avx.o"
   $CXX "$OUT/graphics_tests_avx.o" -L"$OUT" -lrg-wip-graphics -lrg-wip-kernel \
-    -lGL -lX11 -lfreetype -o "$OUT/graphics_tests_avx"
+    -lGL -lX11 -lfreetype -lvulkan -lshaderc_shared -o "$OUT/graphics_tests_avx"
   echo "      built: $OUT/graphics_tests_avx"
 else
   echo "      skipped: host CPU has no AVX"

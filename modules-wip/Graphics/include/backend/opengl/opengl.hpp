@@ -104,6 +104,8 @@ namespace Rinegine::Graphics::OpenGL {
   void SetViewport(int x, int y, uint32_t width, uint32_t height);
   /// Показать кадр (swap buffers).
   void Present();
+  /// Прочитать пиксели кадра (RGBA8, origin слева снизу).
+  bool ReadPixels(int x, int y, uint32_t width, uint32_t height, BYTE* out_rgba);
   /// Вертикальная синхронизация.
   void SetVSync(bool on);
 

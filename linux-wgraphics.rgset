@@ -17,7 +17,7 @@ set {
     bit = "64",
     run = false,
     name = "rg-wip-graphics",
-    libs = "-lfreetype -lGL -lX11",
+    libs = "-lfreetype -lGL -lX11 -lvulkan -lshaderc_shared",
     include = "-I./ -Ivendor/include -I/usr/include/freetype2 -O2 -std=c++23 -DRG_DEBUG",
     link = "-lrg-wip-kernel",
     flags = "-O2 -g -std=c++23 -DRG_DEBUG -Wall -Wextra -Wpedantic -Wno-unused-command-line-argument"

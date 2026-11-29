@@ -75,6 +75,13 @@ namespace Rinegine::Graphics::OpenGL {
     glViewport(x, y, static_cast<GLsizei>(width), static_cast<GLsizei>(height));
   }
 
+  bool ReadPixels(int x, int y, uint32_t width, uint32_t height, BYTE* out_rgba) {
+    if (!detail::GetState().init || !out_rgba) return false;
+    glReadPixels(x, y, static_cast<GLsizei>(width), static_cast<GLsizei>(height),
+      GL_RGBA, GL_UNSIGNED_BYTE, out_rgba);
+    return true;
+  }
+
   void SetMatrixMode(MatrixMode mode) { detail::GetState().matrix_mode = mode; }
 
   void LoadIdentity() {

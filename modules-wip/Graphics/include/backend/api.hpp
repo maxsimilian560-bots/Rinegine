@@ -17,7 +17,7 @@
  *  - DrawArrays / DrawElements / DrawMesh / DrawPolygons / DrawText /
  *    SetVertexAttributes
  *  - LoadFont / DestroyFont (растр шрифтов — FreeType)
- *  - Clear / SetViewport / Present / SetVSync
+ *  - Clear / SetViewport / Present / SetVSync / ReadPixels
  *  - SetMatrixMode / LoadIdentity / LoadMatrixf / GetMatrix /
  *    Translatef / Rotatef / Scalef / Ortho / Frustum / Perspective
  *

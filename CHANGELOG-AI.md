@@ -22,6 +22,7 @@
 - Текстуры: CreateTexture/TextureData/BindTexture/DestroyTexture (RGBA8/RGB8/R8; в 2.0 R8 → GL_LUMINANCE; linear/nearest, repeat/clamp; BindTexture включает сэмплирование во встроенном шейдере — поведение старого API; TextureData сохраняет текущую привязку).
 - Текст: LoadFont/DestroyFont/DrawText на FreeType (системный freetype2) — растр глифов в атлас R8 512×512 (shelf packing, кэш по кодпоинту, сброс при переполнении), UTF-8 через конвертер ядра + суррогатные пары; 2.0 — fixed-function с модуляцией, 3.3+ — отдельный текстовый шейдер (alpha из .r атласа).
 - `linux-wgraphics.rgset` — штатная сборка `librg-wip-graphics.a` через rgcmd.
+- Бэкенд **Vulkan** (второй этап цепи): instance/device/очередь, Xlib surface (`VK_KHR_xlib_surface`), swapchain (FIFO/IMMEDIATE по vsync), render pass (color+depth), framebuffers, command buffers, семафоры/фенсы (2 кадра в полёте, вершинные staging-буферы по одному на кадр); шейдеры GLSL 450 → SPIR-V через libshaderc (`CreateShader`/`RecompileShader`/`UseShader`/`DestroyShader` — те же имена и GLSL-исходники, что в OpenGL); пайплайны по топологиям (лениво); UBO viewProj/model/setTexture/ColorSet; матричные слоты с автоматической конверсией GL→Vulkan (Y-flip + z [-1,1]→[0,1], `detail::ClipFix`); DrawPolygons/DrawMesh (индексы разворачиваются на CPU — индексный буфер на этапе буферов); Clear (loadOp + vkCmdClearAttachments), SetViewport (dynamic state), SetVSync (пересоздание swapchain), Present, ReadPixels (копия образа в staging-буфер, BGRA→RGBA, ожидание фенса). Проверено на llvmpipe (vulkan-swrast) под Xvfb.
 
 > Kernel
 
@@ -29,7 +30,7 @@
 
 > Tests
 
-- `tests/modules-wip/Graphics/`: харнесс + драйвер + 48 кейсов (math_vec 9, math_mat4 10, math_transform 8, opengl 12, texture 4, text 5). OpenGL-тесты — под Xvfb с Mesa llvmpipe, проверка рендера readback'ом пикселей (`glReadPixels`); текст — сканирование освещённых пикселей (нужен ttf-dejavu); `run_tests.sh` сам поднимает Xvfb (выбор свободного дисплея + ожидание готовности через xdpyinfo). AVX-вариант тестов (`RG_MATH_AVX`) собирается и прогоняется автоматически.
+- `tests/modules-wip/Graphics/`: харнесс + драйвер + 57 кейсов (math_vec 9, math_mat4 10, math_transform 8, opengl 12, texture 4, text 5, vulkan 9). OpenGL/Vulkan-тесты — под Xvfb (Mesa llvmpipe / vulkan-swrast), проверка рендера readback'ом пикселей; текст — сканирование освещённых пикселей (нужен ttf-dejavu); `run_tests.sh` сам поднимает Xvfb (выбор свободного дисплея + ожидание готовности через xdpyinfo). AVX-вариант тестов (`RG_MATH_AVX`) собирается и прогоняется автоматически.
 
 ## FIX
 
@@ -41,8 +42,8 @@
 
 ## CHORE
 
-- Зависимости для разработки/тестов (установлены пользователем): mesa, xorg-server-xvfb, libxrandr/libxinerama/libxcursor/libxi, vulkan-headers/vulkan-icd-loader/vulkan-swrast, wayland/wayland-protocols, mingw-w64-gcc, xorg-xdpyinfo, ttf-dejavu. Вендор stb инициализирован (`git submodule update --init vendor/include/stb`).
-- Проверено: Graphics 48/48 (clang SSE2, clang AVX, GCC; повторные прогоны стабильны), Kernel 204/204 (clang, GCC), rgcmd-сборка `librg-wip-graphics.a`, doxygen без новых предупреждений.
+- Зависимости для разработки/тестов (установлены пользователем): mesa, xorg-server-xvfb, libxrandr/libxinerama/libxcursor/libxi, vulkan-headers/vulkan-icd-loader/vulkan-swrast, wayland/wayland-protocols, mingw-w64-gcc, xorg-xdpyinfo, ttf-dejavu, shaderc, vulkan-tools. Вендор stb инициализирован (`git submodule update --init vendor/include/stb`).
+- Проверено: Graphics 57/57 (clang SSE2, clang AVX, GCC; повторные прогоны стабильны), Kernel 204/204 (clang, GCC), rgcmd-сборка `librg-wip-graphics.a`, doxygen без новых предупреждений.
 
 # [0.3.0/docs] — 2026-11-29
 
