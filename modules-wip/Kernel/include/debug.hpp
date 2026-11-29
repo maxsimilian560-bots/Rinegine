@@ -3,20 +3,8 @@
 
 typedef short SHORT;
 
-
-
-
-
-
-
-class LogPost {
-  template<size_t log_size, size_t label_size>
-  struct LogUnit {
-    char text[log_size];
-    char file[label_size];
-
-  };
-};
+// The LogPost system lives in logpost.hpp (Rinegine::Kernel::LogPost);
+// the old placeholder stub that used to sit here was replaced by it.
 
 
 

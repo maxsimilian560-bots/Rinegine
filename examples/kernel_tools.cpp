@@ -13,6 +13,14 @@
 #include <Rinegine/WIP/Kernel.hpp> // .hpp-алиас: #define RG_WIP не нужен
 #include <Rinegine/WIP/Shorts.hpp> // алиасы rg / RG / K
 
+// LogPost: у каждого класса свой статический пост
+namespace {
+  struct Device {
+    RG_LOGPOST_CREATE_STATIC();
+    static void probe() { RG_LOGPOST_INFO_SILENT("probe-ok"); }
+  };
+}
+
 RG_MAIN() {
   using namespace rg::Kernel;
   Debug::no_close();
@@ -68,6 +76,12 @@ RG_MAIN() {
   f.close_stream();
   rg_cout << FileLoad(String(".rgk_example/note.txt")) << "\n";
   std::filesystem::remove_all(".rgk_example");
+
+  // LogPost: статический пост класса + локальный пост
+  Device::probe();
+  rg_cout << Device::RG_HIDDEN_LOGPOST.c_str();
+  RG_LOGPOST_CREATE();
+  RG_LOGPOST_INFO2("local-post", "demo");
 
   return 0;
 }

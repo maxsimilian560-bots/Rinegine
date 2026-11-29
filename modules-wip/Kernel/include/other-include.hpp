@@ -24,6 +24,7 @@
 #include "impl.hpp"
 #include "util.hpp"
 #include "typedef.hpp"
+#include "char_traits.hpp"
 #include "convert.hpp"
 
 #include "folder.hpp"
@@ -31,6 +32,7 @@
 #include "debug.hpp"
 #include "buffer.hpp"
 #include "allocator.hpp"
+#include "logpost.hpp"
 #include "array.hpp"
 #include "string.hpp"
 #include "list.hpp"
