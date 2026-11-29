@@ -18,6 +18,9 @@
 
 namespace Rinegine::Graphics::DirectX {
 
+  /// Лог-пост бэкенда (LogPost вместо старой Debug-отладки).
+  inline Kernel::LogPost RG_HIDDEN_LOGPOST;
+
   /// Создать D3D11 device/swapchain на HWND.
   bool Init(const BackendInitParams& params);
   /// Освободить ресурсы.

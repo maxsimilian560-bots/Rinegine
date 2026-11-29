@@ -134,13 +134,13 @@ namespace Rinegine::Graphics::OpenGL {
     if (!s.init || !path || pixel_height == 0) return 0;
     if (!s.ft) {
       if (FT_Init_FreeType(&s.ft) != 0) {
-        RG_LOG_ERROR("OpenGL::LoadFont: FT_Init_FreeType failed");
+        RG_LOGPOST_ERROR(Kernel::String("OpenGL::LoadFont: FT_Init_FreeType failed").c_str());
         return 0;
       }
     }
     FT_Face face = nullptr;
     if (FT_New_Face(s.ft, path, 0, &face) != 0) {
-      RG_LOG_ERROR(Kernel::String("OpenGL::LoadFont: cannot open font ") + path);
+      RG_LOGPOST_ERROR(Kernel::String(Kernel::String("OpenGL::LoadFont: cannot open font ") + path).c_str());
       return 0;
     }
     FT_Set_Pixel_Sizes(face, 0, static_cast<FT_UInt>(pixel_height));

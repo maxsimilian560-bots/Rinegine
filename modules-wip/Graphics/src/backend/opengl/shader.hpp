@@ -32,7 +32,7 @@ namespace Rinegine::Graphics::OpenGL {
         char log[2048];
         GLsizei len = 0;
         rg_glGetShaderInfoLog(sh, sizeof(log), &len, log);
-        RG_LOG_ERROR(Kernel::String("OpenGL shader compile failed (") + label + "): " + log);
+        RG_LOGPOST_ERROR(Kernel::String(Kernel::String("OpenGL shader compile failed (") + label + "): " + log).c_str());
         rg_glDeleteShader(sh);
         return 0;
       }
@@ -54,7 +54,7 @@ namespace Rinegine::Graphics::OpenGL {
         char log[2048];
         GLsizei len = 0;
         rg_glGetProgramInfoLog(prog, sizeof(log), &len, log);
-        RG_LOG_ERROR(Kernel::String("OpenGL program link failed: ") + log);
+        RG_LOGPOST_ERROR(Kernel::String(Kernel::String("OpenGL program link failed: ") + log).c_str());
         rg_glDeleteProgram(prog);
         return 0;
       }

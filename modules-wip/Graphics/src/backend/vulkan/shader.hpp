@@ -108,20 +108,20 @@ namespace Rinegine::Graphics::Vulkan {
     if (n == "modelMat") s.model = m;
     else if (n == "viewMat") s.view = m;
     else if (n == "projMat") s.projection = m;
-    else RG_LOG_WARN(Kernel::String("Vulkan: uniform mat4 '") + name + "' not supported yet (stage 2)");
+    else RG_LOGPOST_WARN(Kernel::String(Kernel::String("Vulkan: uniform mat4 '") + name + "' not supported yet (stage 2)").c_str());
   }
   void SetUniformVec4(ShaderHandle, const char* name, Kernel::vec4<float>) {
-    RG_LOG_WARN(Kernel::String("Vulkan: uniform vec4 '") + name + "' not supported yet (stage 2)");
+    RG_LOGPOST_WARN(Kernel::String(Kernel::String("Vulkan: uniform vec4 '") + name + "' not supported yet (stage 2)").c_str());
   }
   void SetUniformFloat(ShaderHandle, const char* name, float) {
-    RG_LOG_WARN(Kernel::String("Vulkan: uniform float '") + name + "' not supported yet (stage 2)");
+    RG_LOGPOST_WARN(Kernel::String(Kernel::String("Vulkan: uniform float '") + name + "' not supported yet (stage 2)").c_str());
   }
   void SetUniformInt(ShaderHandle, const char* name, int v) {
     detail::State& s = detail::GetState();
     const Kernel::String n(name);
     if (n == "setTexture") s.ubo_setTexture = v;
     else if (n == "ColorSet") s.ubo_colorSet = v;
-    else RG_LOG_WARN(Kernel::String("Vulkan: uniform int '") + name + "' not supported yet (stage 2)");
+    else RG_LOGPOST_WARN(Kernel::String(Kernel::String("Vulkan: uniform int '") + name + "' not supported yet (stage 2)").c_str());
   }
 
 } // namespace Rinegine::Graphics::Vulkan

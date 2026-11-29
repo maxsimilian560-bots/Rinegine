@@ -12,7 +12,7 @@
 namespace Rinegine::Graphics::OpenGL {
 
   bool Init(const BackendInitParams&) {
-    RG_LOG_WARN("OpenGL backend on Win32: WGL path is the win32 platform stage");
+    RG_LOGPOST_WARN(Kernel::String("OpenGL backend on Win32: WGL path is the win32 platform stage").c_str());
     return false;
   }
   void Shutdown() {}

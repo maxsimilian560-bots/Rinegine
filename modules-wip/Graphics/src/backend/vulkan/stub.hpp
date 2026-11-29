@@ -10,7 +10,7 @@
 namespace Rinegine::Graphics::Vulkan {
 
   bool Init(const BackendInitParams&) {
-    RG_LOG_WARN("Vulkan backend on Win32: win32 surface is the win32 platform stage");
+    RG_LOGPOST_WARN(Kernel::String("Vulkan backend on Win32: win32 surface is the win32 platform stage").c_str());
     return false;
   }
   void Shutdown() {}

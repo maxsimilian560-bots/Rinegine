@@ -70,14 +70,14 @@ namespace Rinegine::Graphics::OpenGL {
 
     Display* d = static_cast<Display*>(params.native_display);
     if (!d || params.native_window == nullptr) {
-      RG_LOG_ERROR("OpenGL::Init: native_display/native_window are required (X11/GLX)");
+      RG_LOGPOST_ERROR(Kernel::String("OpenGL::Init: native_display/native_window are required (X11/GLX)").c_str());
       return false;
     }
     const int screen = DefaultScreen(d);
     XVisualInfo* vi = nullptr;
     GLXFBConfig fb = ChooseFBConfig(d, screen, params.msaa, &vi);
     if (!fb || !vi) {
-      RG_LOG_ERROR("OpenGL::Init: no suitable GLX FBConfig/visual");
+      RG_LOGPOST_ERROR(Kernel::String("OpenGL::Init: no suitable GLX FBConfig/visual").c_str());
       return false;
     }
 
@@ -114,11 +114,11 @@ namespace Rinegine::Graphics::OpenGL {
     }
     XFree(vi);
     if (!ctx) {
-      RG_LOG_ERROR("OpenGL::Init: failed to create GLX context");
+      RG_LOGPOST_ERROR(Kernel::String("OpenGL::Init: failed to create GLX context").c_str());
       return false;
     }
     if (!glXMakeCurrent(d, static_cast<Window>(reinterpret_cast<uintptr_t>(params.native_window)), ctx)) {
-      RG_LOG_ERROR("OpenGL::Init: glXMakeCurrent failed");
+      RG_LOGPOST_ERROR(Kernel::String("OpenGL::Init: glXMakeCurrent failed").c_str());
       glXDestroyContext(d, ctx);
       return false;
     }
@@ -146,7 +146,7 @@ namespace Rinegine::Graphics::OpenGL {
     // Встроенный шейдер по профилю (см. src/backend/opengl/shader.hpp).
     s.default_shader = CreateShader(DefaultShaderSource(version));
     if (s.default_shader == 0) {
-      RG_LOG_ERROR("OpenGL::Init: default shader compilation failed");
+      RG_LOGPOST_ERROR(Kernel::String("OpenGL::Init: default shader compilation failed").c_str());
       glXDestroyContext(d, ctx);
       return false;
     }
@@ -170,7 +170,7 @@ namespace Rinegine::Graphics::OpenGL {
     SetVSync(params.vsync);
 
     s.init = true;
-    RG_LOG_INFO("OpenGL backend init: " + s.info.version + " (" + s.info.renderer + ")");
+    RG_LOGPOST_INFO(Kernel::String("OpenGL backend init: " + s.info.version + " (" + s.info.renderer + ")").c_str());
     return true;
   }
 

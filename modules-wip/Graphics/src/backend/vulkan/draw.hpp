@@ -45,10 +45,10 @@ namespace Rinegine::Graphics::Vulkan {
   }
 
   void DrawArrays(DrawMode, size_t, size_t) {
-    RG_LOG_ERROR("Vulkan::DrawArrays: buffer API is the next stage; use DrawPolygons/DrawMesh");
+    RG_LOGPOST_ERROR(Kernel::String("Vulkan::DrawArrays: buffer API is the next stage; use DrawPolygons/DrawMesh").c_str());
   }
   void DrawElements(DrawMode, size_t) {
-    RG_LOG_ERROR("Vulkan::DrawElements: buffer API is the next stage; use DrawMesh");
+    RG_LOGPOST_ERROR(Kernel::String("Vulkan::DrawElements: buffer API is the next stage; use DrawMesh").c_str());
   }
 
 } // namespace Rinegine::Graphics::Vulkan

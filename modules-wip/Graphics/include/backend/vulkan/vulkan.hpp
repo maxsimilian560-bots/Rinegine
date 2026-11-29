@@ -22,6 +22,9 @@
 
 namespace Rinegine::Graphics::Vulkan {
 
+  /// Лог-пост бэкенда (LogPost вместо старой Debug-отладки).
+  inline Kernel::LogPost RG_HIDDEN_LOGPOST;
+
   /// Создать instance/device/swapchain на нативном окне X11.
   bool Init(const BackendInitParams& params);
   /// Освободить все ресурсы Vulkan.

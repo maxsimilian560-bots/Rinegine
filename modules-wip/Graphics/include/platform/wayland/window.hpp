@@ -23,6 +23,9 @@
 
 namespace Rinegine::Graphics::Wayland {
 
+  /// Лог-пост платформы (LogPost).
+  inline Kernel::LogPost RG_HIDDEN_LOGPOST;
+
   /// Окно Wayland.
   class Window {
     wl_display* display = nullptr;      ///< соединение с композитором

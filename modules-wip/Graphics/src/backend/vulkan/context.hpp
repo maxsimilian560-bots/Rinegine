@@ -314,7 +314,7 @@ namespace Rinegine::Graphics::Vulkan {
     if (s.init) return true;
     Display* d = static_cast<Display*>(params.native_display);
     if (!d || params.native_window == nullptr) {
-      RG_LOG_ERROR("Vulkan::Init: native_display/native_window are required (X11)");
+      RG_LOGPOST_ERROR(Kernel::String("Vulkan::Init: native_display/native_window are required (X11)").c_str());
       return false;
     }
 
@@ -334,7 +334,7 @@ namespace Rinegine::Graphics::Vulkan {
     ici.ppEnabledLayerNames = &layer;
 #endif
     if (vkCreateInstance(&ici, nullptr, &s.instance) != VK_SUCCESS) {
-      RG_LOG_ERROR("Vulkan::Init: vkCreateInstance failed");
+      RG_LOGPOST_ERROR(Kernel::String("Vulkan::Init: vkCreateInstance failed").c_str());
       return false;
     }
 
@@ -343,7 +343,7 @@ namespace Rinegine::Graphics::Vulkan {
     sci.dpy = d;
     sci.window = static_cast<Window>(reinterpret_cast<uintptr_t>(params.native_window));
     if (vkCreateXlibSurfaceKHR(s.instance, &sci, nullptr, &s.surface) != VK_SUCCESS) {
-      RG_LOG_ERROR("Vulkan::Init: vkCreateXlibSurfaceKHR failed");
+      RG_LOGPOST_ERROR(Kernel::String("Vulkan::Init: vkCreateXlibSurfaceKHR failed").c_str());
       vkDestroyInstance(s.instance, nullptr);
       s.instance = VK_NULL_HANDLE;
       return false;
@@ -352,7 +352,7 @@ namespace Rinegine::Graphics::Vulkan {
     uint32_t pd_count = 0;
     vkEnumeratePhysicalDevices(s.instance, &pd_count, nullptr);
     if (pd_count == 0) {
-      RG_LOG_ERROR("Vulkan::Init: no physical devices (install vulkan-swrast?)");
+      RG_LOGPOST_ERROR(Kernel::String("Vulkan::Init: no physical devices (install vulkan-swrast?)").c_str());
       Shutdown();
       return false;
     }
@@ -390,7 +390,7 @@ namespace Rinegine::Graphics::Vulkan {
       }
     }
     if (!found) {
-      RG_LOG_ERROR("Vulkan::Init: no device with graphics+present+swapchain");
+      RG_LOGPOST_ERROR(Kernel::String("Vulkan::Init: no device with graphics+present+swapchain").c_str());
       Shutdown();
       return false;
     }
@@ -409,7 +409,7 @@ namespace Rinegine::Graphics::Vulkan {
     dci.enabledExtensionCount = 1;
     dci.ppEnabledExtensionNames = dev_ext;
     if (vkCreateDevice(s.physical, &dci, nullptr, &s.device) != VK_SUCCESS) {
-      RG_LOG_ERROR("Vulkan::Init: vkCreateDevice failed");
+      RG_LOGPOST_ERROR(Kernel::String("Vulkan::Init: vkCreateDevice failed").c_str());
       Shutdown();
       return false;
     }
@@ -424,7 +424,7 @@ namespace Rinegine::Graphics::Vulkan {
     s.vp_h = params.height;
 
     if (!CreateSwapchain()) {
-      RG_LOG_ERROR("Vulkan::Init: swapchain creation failed");
+      RG_LOGPOST_ERROR(Kernel::String("Vulkan::Init: swapchain creation failed").c_str());
       Shutdown();
       return false;
     }
@@ -469,12 +469,12 @@ namespace Rinegine::Graphics::Vulkan {
     rpi.dependencyCount = 1;
     rpi.pDependencies = &dep;
     if (vkCreateRenderPass(s.device, &rpi, nullptr, &s.render_pass) != VK_SUCCESS) {
-      RG_LOG_ERROR("Vulkan::Init: render pass creation failed");
+      RG_LOGPOST_ERROR(Kernel::String("Vulkan::Init: render pass creation failed").c_str());
       Shutdown();
       return false;
     }
     if (!CreateFramebuffers()) {
-      RG_LOG_ERROR("Vulkan::Init: framebuffer creation failed");
+      RG_LOGPOST_ERROR(Kernel::String("Vulkan::Init: framebuffer creation failed").c_str());
       Shutdown();
       return false;
     }
@@ -488,7 +488,7 @@ namespace Rinegine::Graphics::Vulkan {
       return false;
     }
     if (!CreateCommandBuffers()) {
-      RG_LOG_ERROR("Vulkan::Init: command buffer allocation failed");
+      RG_LOGPOST_ERROR(Kernel::String("Vulkan::Init: command buffer allocation failed").c_str());
       Shutdown();
       return false;
     }
@@ -560,7 +560,7 @@ namespace Rinegine::Graphics::Vulkan {
 
     s.default_shader = CreateShader(DefaultShaderSource());
     if (s.default_shader == 0) {
-      RG_LOG_ERROR("Vulkan::Init: default shader failed");
+      RG_LOGPOST_ERROR(Kernel::String("Vulkan::Init: default shader failed").c_str());
       Shutdown();
       return false;
     }
@@ -577,7 +577,7 @@ namespace Rinegine::Graphics::Vulkan {
     s.info.api_version = props.apiVersion;
 
     s.init = true;
-    RG_LOG_INFO("Vulkan backend init: " + s.info.renderer);
+    RG_LOGPOST_INFO(Kernel::String("Vulkan backend init: " + s.info.renderer).c_str());
     return true;
   }
 

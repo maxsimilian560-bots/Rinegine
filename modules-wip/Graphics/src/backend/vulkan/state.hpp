@@ -74,7 +74,7 @@ namespace Rinegine::Graphics::Vulkan {
     s.vsync = on;
     s.frame_open = false;
     if (!CreateSwapchain() || !CreateFramebuffers() || !CreateCommandBuffers())
-      RG_LOG_ERROR("Vulkan::SetVSync: swapchain recreation failed");
+      RG_LOGPOST_ERROR(Kernel::String("Vulkan::SetVSync: swapchain recreation failed").c_str());
   }
 
   void SetMatrixMode(MatrixMode mode) { detail::GetState().matrix_mode = mode; }

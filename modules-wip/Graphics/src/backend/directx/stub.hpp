@@ -13,7 +13,7 @@
 namespace Rinegine::Graphics::DirectX {
 
   bool Init(const BackendInitParams&) {
-    RG_LOG_WARN("DirectX backend requires Windows (D3D11); compile-tested via MinGW");
+    RG_LOGPOST_WARN(Kernel::String("DirectX backend requires Windows (D3D11); compile-tested via MinGW").c_str());
     return false;
   }
   void Shutdown() {}

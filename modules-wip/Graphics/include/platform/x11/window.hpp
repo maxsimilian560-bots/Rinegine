@@ -22,6 +22,9 @@
 
 namespace Rinegine::Graphics::X11 {
 
+  /// Лог-пост платформы (LogPost).
+  inline Kernel::LogPost RG_HIDDEN_LOGPOST;
+
   /// Окно X11.
   class Window {
     Display* display = nullptr;   ///< соединение с X-сервером

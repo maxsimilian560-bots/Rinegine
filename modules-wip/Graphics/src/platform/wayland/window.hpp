@@ -103,7 +103,7 @@ namespace Rinegine::Graphics::Wayland {
       if (!display) usleep(100000);
     }
     if (!display) {
-      RG_LOG_ERROR("Wayland::Window: wl_display_connect failed (WAYLAND_DISPLAY not set?)");
+      RG_LOGPOST_ERROR(Kernel::String("Wayland::Window: wl_display_connect failed (WAYLAND_DISPLAY not set?)").c_str());
       return false;
     }
 
@@ -129,7 +129,7 @@ namespace Rinegine::Graphics::Wayland {
     wl_registry_add_listener(registry, &binder, &bind_data);
     wl_display_roundtrip(display);
     if (!compositor || !wm_base) {
-      RG_LOG_ERROR("Wayland::Window: compositor/xdg_wm_base not available");
+      RG_LOGPOST_ERROR(Kernel::String("Wayland::Window: compositor/xdg_wm_base not available").c_str());
       close();
       return false;
     }

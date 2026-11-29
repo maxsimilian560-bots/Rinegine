@@ -28,12 +28,12 @@ namespace Rinegine::Graphics::DirectX {
         entry, profile, D3DCOMPILE_ENABLE_STRICTNESS, 0, &blob, &errors);
       if (FAILED(hr)) {
         if (errors) {
-          RG_LOG_ERROR(Kernel::String("DirectX HLSL compile failed: ") +
-            static_cast<const char*>(errors->GetBufferPointer()));
+          RG_LOGPOST_ERROR(Kernel::String(Kernel::String("DirectX HLSL compile failed: ") +
+            static_cast<const char*>(errors->GetBufferPointer())).c_str());
           errors->Release();
         }
         else {
-          RG_LOG_ERROR("DirectX HLSL compile failed");
+          RG_LOGPOST_ERROR(Kernel::String("DirectX HLSL compile failed").c_str());
         }
         return nullptr;
       }
@@ -162,7 +162,7 @@ namespace Rinegine::Graphics::DirectX {
     if (s.init) return true;
     HWND hwnd = static_cast<HWND>(params.native_window);
     if (!hwnd) {
-      RG_LOG_ERROR("DirectX::Init: native_window (HWND) is required");
+      RG_LOGPOST_ERROR(Kernel::String("DirectX::Init: native_window (HWND) is required").c_str());
       return false;
     }
 
@@ -179,14 +179,14 @@ namespace Rinegine::Graphics::DirectX {
         &s.device, nullptr, &s.context);
     }
     if (FAILED(hr)) {
-      RG_LOG_ERROR("DirectX::Init: D3D11CreateDevice failed");
+      RG_LOGPOST_ERROR(Kernel::String("DirectX::Init: D3D11CreateDevice failed").c_str());
       return false;
     }
 
     IDXGIFactory* factory = nullptr;
     if (FAILED(CreateDXGIFactory(__uuidof(IDXGIFactory),
           reinterpret_cast<void**>(&factory)))) {
-      RG_LOG_ERROR("DirectX::Init: CreateDXGIFactory failed");
+      RG_LOGPOST_ERROR(Kernel::String("DirectX::Init: CreateDXGIFactory failed").c_str());
       Shutdown();
       return false;
     }
@@ -205,7 +205,7 @@ namespace Rinegine::Graphics::DirectX {
     hr = factory->CreateSwapChain(s.device, &scd, &s.swapchain);
     factory->Release();
     if (FAILED(hr)) {
-      RG_LOG_ERROR("DirectX::Init: CreateSwapChain failed");
+      RG_LOGPOST_ERROR(Kernel::String("DirectX::Init: CreateSwapChain failed").c_str());
       Shutdown();
       return false;
     }
@@ -283,7 +283,7 @@ namespace Rinegine::Graphics::DirectX {
 
     s.default_shader = CreateShader(DefaultShaderSource());
     if (s.default_shader == 0) {
-      RG_LOG_ERROR("DirectX::Init: default shader failed");
+      RG_LOGPOST_ERROR(Kernel::String("DirectX::Init: default shader failed").c_str());
       Shutdown();
       return false;
     }
@@ -306,7 +306,7 @@ namespace Rinegine::Graphics::DirectX {
     s.info.api_version = 11;
 
     s.init = true;
-    RG_LOG_INFO("DirectX backend init: " + s.info.renderer);
+    RG_LOGPOST_INFO(Kernel::String("DirectX backend init: " + s.info.renderer).c_str());
     return true;
   }
 
@@ -427,18 +427,18 @@ namespace Rinegine::Graphics::DirectX {
     if (n == "modelMat") s.model = m;
     else if (n == "viewMat") s.view = m;
     else if (n == "projMat") s.projection = m;
-    else RG_LOG_WARN(Kernel::String("DirectX: uniform mat4 '") + name + "' not supported yet (stage 2)");
+    else RG_LOGPOST_WARN(Kernel::String(Kernel::String("DirectX: uniform mat4 '") + name + "' not supported yet (stage 2)").c_str());
   }
   void SetUniformVec4(ShaderHandle, const char* name, Kernel::vec4<float>) {
-    RG_LOG_WARN(Kernel::String("DirectX: uniform vec4 '") + name + "' not supported yet (stage 2)");
+    RG_LOGPOST_WARN(Kernel::String(Kernel::String("DirectX: uniform vec4 '") + name + "' not supported yet (stage 2)").c_str());
   }
   void SetUniformFloat(ShaderHandle, const char* name, float) {
-    RG_LOG_WARN(Kernel::String("DirectX: uniform float '") + name + "' not supported yet (stage 2)");
+    RG_LOGPOST_WARN(Kernel::String(Kernel::String("DirectX: uniform float '") + name + "' not supported yet (stage 2)").c_str());
   }
   void SetUniformInt(ShaderHandle, const char* name, int v) {
     const Kernel::String n(name);
     if (n != "setTexture" && n != "ColorSet")
-      RG_LOG_WARN(Kernel::String("DirectX: uniform int '") + name + "' not supported yet (stage 2)");
+      RG_LOGPOST_WARN(Kernel::String(Kernel::String("DirectX: uniform int '") + name + "' not supported yet (stage 2)").c_str());
     (void)v; // флаги — этап текстур
   }
 
@@ -488,10 +488,10 @@ namespace Rinegine::Graphics::DirectX {
   }
 
   void DrawArrays(DrawMode, size_t, size_t) {
-    RG_LOG_ERROR("DirectX::DrawArrays: buffer API is the next stage; use DrawPolygons/DrawMesh");
+    RG_LOGPOST_ERROR(Kernel::String("DirectX::DrawArrays: buffer API is the next stage; use DrawPolygons/DrawMesh").c_str());
   }
   void DrawElements(DrawMode, size_t) {
-    RG_LOG_ERROR("DirectX::DrawElements: buffer API is the next stage; use DrawMesh");
+    RG_LOGPOST_ERROR(Kernel::String("DirectX::DrawElements: buffer API is the next stage; use DrawMesh").c_str());
   }
 
   void Clear(uint32_t bits, Kernel::vec4<float> color) {

@@ -75,8 +75,8 @@ namespace Rinegine::Graphics::Vulkan {
         vertex ? "rg.vert" : "rg.frag", "main", opts);
       VkShaderModule module = VK_NULL_HANDLE;
       if (shaderc_result_get_compilation_status(result) != shaderc_compilation_status_success) {
-        RG_LOG_ERROR(Kernel::String("Vulkan shader compile failed: ") +
-          shaderc_result_get_error_message(result));
+        RG_LOGPOST_ERROR(Kernel::String(Kernel::String("Vulkan shader compile failed: ") +
+          shaderc_result_get_error_message(result)).c_str());
       }
       else {
         VkShaderModuleCreateInfo ci{};

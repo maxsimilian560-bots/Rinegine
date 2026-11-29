@@ -21,6 +21,9 @@
 
 namespace Rinegine::Graphics::OpenGL {
 
+  /// Лог-пост бэкенда (LogPost вместо старой Debug-отладки).
+  inline Kernel::LogPost RG_HIDDEN_LOGPOST;
+
   /// Создать контекст на нативном окне и инициализировать бэкенд.
   bool Init(const BackendInitParams& params);
   /// Освободить все ресурсы и контекст.

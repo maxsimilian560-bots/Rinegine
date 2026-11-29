@@ -28,7 +28,7 @@ namespace Rinegine::Graphics::X11 {
       if (!display) usleep(100000);
     }
     if (!display) {
-      RG_LOG_ERROR("X11::Window: XOpenDisplay failed (DISPLAY not set?)");
+      RG_LOGPOST_ERROR(Kernel::String("X11::Window: XOpenDisplay failed (DISPLAY not set?)").c_str());
       return false;
     }
     const int screen = DefaultScreen(display);
@@ -54,7 +54,7 @@ namespace Rinegine::Graphics::X11 {
     handle = XCreateWindow(display, root, 0, 0, w, h, 0, depth, InputOutput,
       visual, CWColormap | CWEventMask | CWBackPixel | CWBorderPixel, &attrs);
     if (!handle) {
-      RG_LOG_ERROR("X11::Window: XCreateWindow failed");
+      RG_LOGPOST_ERROR(Kernel::String("X11::Window: XCreateWindow failed").c_str());
       XCloseDisplay(display);
       display = nullptr;
       return false;
