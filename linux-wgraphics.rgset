@@ -1,0 +1,25 @@
+//Use [path_to_Rinegine]/Rinegine/bin/rgcmd to compile the library. Rinegine must be on the path.
+//Compilation must take place in the project directory. Example: ~/Rinegine to compile Rinegine library(ies)
+//librg-wip-graphics.a — WIP Graphics (новая архитектура: math + backend/OpenGL).
+//Зависимости: mesa (GL), libx11, freetype2 (системные); stb (vendor/include/stb).
+set {
+  mode {
+    clear,
+    static,
+    createlib,
+    console,
+    debug
+  },
+  var {
+    compilator = "clang++",
+    compilator32 = "clang++",
+    source = "modules-wip/Graphics/Graphics.cpp",
+    bit = "64",
+    run = false,
+    name = "rg-wip-graphics",
+    libs = "-lfreetype -lGL -lX11",
+    include = "-I./ -Ivendor/include -I/usr/include/freetype2 -O2 -std=c++23 -DRG_DEBUG",
+    link = "-lrg-wip-kernel",
+    flags = "-O2 -g -std=c++23 -DRG_DEBUG -Wall -Wextra -Wpedantic -Wno-unused-command-line-argument"
+  }
+},

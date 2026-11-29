@@ -5,6 +5,42 @@
 Ветка `main` и релизные теги не трогаются. Хеши — после чистки истории
 (старые хеши до 2026-11-28 недействительны).
 
+# [0.3.0/graphics] — 2026-11-29 (`f88a9ea` и далее)
+
+## ADD
+
+> Graphics — математический слой (`include/math/`)
+
+- `mat4` — статическая матрица 4×4 (float, column-major, 64 байта, alignas(16)): умножение mat4×mat4 и mat4×vec4 на SSE2 (baseline x86-64), задаток под AVX (макрос `RG_MATH_AVX` + `-mavx`, 256-битный путь), скалярный constexpr-путь (`__builtin_is_constant_evaluated`); транспонирование, определитель, обратная через союзную матрицу.
+- `vec_ops.hpp` — свободные функции в стиле GLSL над `Kernel::vec2/3/4`: dot, cross, length/length_squared, distance, normalize (нулевой вектор безопасен), mix, reflect, покомпонентные min/max/clamp, radians/degrees. Без std: `__builtin_sqrtf/sqrt`.
+- `transform.hpp` — translation/translate, scaling/scale, rotation/rotate (Родриг), perspective/ortho/frustum в двух конвенциях глубины: GL [-1,1] и ZO [0,1] (Vulkan/DirectX), lookAt. Углы в математике — радианы.
+
+> Graphics — бэкенды (`include/backend/`, `src/backend/`)
+
+- `backend/api.hpp` — универсальный контракт: одинаковые имена функций в пространствах `Rinegine::Graphics::OpenGL` / `Vulkan` / `DirectX`; общие типы (Vertex/Mesh/TextureDesc/ShaderSource/DrawMode/MatrixMode/ClearBits/BackendInfo/BackendInitParams), хэндлы uint32_t.
+- Бэкенд **OpenGL** (первый этап цепи OpenGL → Vulkan → DirectX): профили 2.0 (compat, fixed-function), 3.3 core, 4.6 core; GLX-контекст с авто-выбором версии (4.6 → 3.3 → 2.0); собственный загрузчик GL 2.0+ через `glXGetProcAddressARB` (без glad); шейдеры (компиляция/линковка, перекомпиляция на лету, uniform'ы; встроенные исходники по мотивам старых shgl120/330/460 с исправленной математикой `projMat*viewMat*modelMat*vec4(pos,1)`); GPU-буферы; матричные слоты model/view/projection (LoadIdentity/LoadMatrixf/Translatef/Rotatef/Scalef/Ortho/Frustum/Perspective — имена из старого API, углы в градусах); отрисовка DrawPolygons/DrawMesh/DrawArrays/DrawElements (2.0 — glBegin/glEnd и клиентские массивы VertexPointer/ColorPointer/TexCoordPointer/EnableClientState; 3.3+ — scratch VAO/VBO); Clear/SetViewport/Present/SetVSync.
+- `linux-wgraphics.rgset` — штатная сборка `librg-wip-graphics.a` через rgcmd.
+
+> Kernel
+
+- `vec2/3/4`: constexpr-конструкторы, деструкторы и операторы (нужно для compile-time математики Graphics); кейс `vec.constexpr_vectors` (204-й).
+
+> Tests
+
+- `tests/modules-wip/Graphics/`: харнесс + драйвер + 39 кейсов (math_vec 9, math_mat4 10, math_transform 8, opengl 12). OpenGL-тесты — под Xvfb с Mesa llvmpipe, проверка рендера readback'ом пикселей (`glReadPixels`); `run_tests.sh` сам поднимает Xvfb (выбор свободного дисплея + ожидание готовности через xdpyinfo). AVX-вариант тестов (`RG_MATH_AVX`) собирается и прогоняется автоматически.
+
+## FIX
+
+- Цепочка модуля Graphics перестроена: `include.hpp` больше не тянет glad/GLFW (их нет в вендорах); старый GLFW-слой `low/med/high` подключается только при `RG_GRAPHICS_LEGACY_GLFW`. Зависимости: WIP-ядро (прямой путь), системный freetype2, вендорный stb (реализация — только в TU библиотеки).
+- Загрузчик GL: `decltype(&name)` уже указатель (лишняя `*` давала двойной указатель); `GL_GLEXT_PROTOTYPES` для прототипов glext.h.
+- 3.3+ отрисовка: `UploadMatrices` теперь активирует программу (`glUseProgram`) до записи uniform'ов — без этого core-профиль рисовал чёрным (GL_INVALID_OPERATION).
+- `glDrawArrays/glDrawElements` — GL 1.1, вызываются напрямую (не через загрузчик).
+
+## CHORE
+
+- Зависимости для разработки/тестов (установлены пользователем): mesa, xorg-server-xvfb, libxrandr/libxinerama/libxcursor/libxi, vulkan-headers/vulkan-icd-loader/vulkan-swrast, wayland/wayland-protocols, mingw-w64-gcc, xorg-xdpyinfo. Вендор stb инициализирован (`git submodule update --init vendor/include/stb`).
+- Проверено: Graphics 39/39 (clang SSE2, clang AVX, GCC; три прогона подряд стабильны), Kernel 204/204 (clang, GCC), rgcmd-сборка `librg-wip-graphics.a` + линк/прогон 39/39, doxygen без ошибок.
+
 # [0.3.0/docs] — 2026-11-29
 
 ## ADD

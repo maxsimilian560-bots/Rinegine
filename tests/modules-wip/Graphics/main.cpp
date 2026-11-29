@@ -11,13 +11,14 @@
  * Exit codes: 0 all passed, 1 failures, 2 bad usage / unknown filter.
  */
 
-#define RG_DEBUG
+#ifndef RG_DEBUG
+  #define RG_DEBUG
+#endif
 #include <Rinegine/Kernel>
 #include <Rinegine/Shorts>
 
-// Математический слой подключается напрямую, пока цепочка модуля не
-// перестроена под новую архитектуру (backend/platform).
-#include "../../../modules-wip/Graphics/include/math/set.hpp"
+// Модуль целиком: math + backend (цепочка перестроена под новую архитектуру).
+#include <Rinegine/WIP/Graphics>
 
 #include "harness.hpp"
 
@@ -29,6 +30,7 @@ namespace Graphics = Rinegine::Graphics;
 #include "test_math_vec.hpp"
 #include "test_math_mat4.hpp"
 #include "test_math_transform.hpp"
+#include "test_backend_opengl.hpp"
 
 // Initialize the kernel Allocator before main() with stdout muted (same
 // pattern as the Kernel tests).

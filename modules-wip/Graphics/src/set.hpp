@@ -1,22 +1,24 @@
 #pragma once
 /**
  * @file
- * @brief TODO1 BRIEF
- * @author Maximilian Panteleev
+ * @brief Агрегатор реализаций WIP-модуля Graphics (unity-сборка).
+ *
+ * Старый GLFW-слой (low/med/high) — только при RG_GRAPHICS_LEGACY_GLFW.
+ * @author qwen4-max
  * @copyright Managed under the Rinemest License (see LICENSE file).
- * @ingroup TODO1 MODULE
+ * @ingroup Graphics
  */
-
-
 
 #include "include.hpp"
 
 #include "defined.hpp"
 
+#include "backend/set.hpp"
+
 #include "engine.hpp"
 
-#include "low/set.hpp"
-
-#include "med/set.hpp"
-
-#include "high/set.hpp"
+#ifdef RG_GRAPHICS_LEGACY_GLFW
+  #include "low/set.hpp"
+  #include "med/set.hpp"
+  #include "high/set.hpp"
+#endif

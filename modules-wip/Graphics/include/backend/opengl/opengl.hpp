@@ -1,0 +1,177 @@
+#pragma once
+/**
+ * @file
+ * @brief Бэкенд OpenGL: универсальный API (имена — по контракту backend/api.hpp).
+ *
+ * Профили: OpenGL 2.0 (compat, fixed-function + шейдеры), 3.3 core, 4.6 core.
+ * Версия выбирается BackendInitParams::gl_version (200/330/460, 0 = авто:
+ * пробуется 4.6 → 3.3 → 2.0). Контекст создаётся через GLX на нативном
+ * окне X11 (этап платформы x11); Win32/WGL — этап win32.
+ *
+ * Матрицы: три слота (model/view/projection) хранятся как статические mat4.
+ * В профиле 2.0 слоты синхронизируются с fixed-function стеком GL; в 3.3+
+ * загружаются в uniform'ы активного шейдера при отрисовке.
+ *
+ * @author qwen4-max
+ * @copyright Managed under the Rinemest License (see LICENSE file).
+ * @ingroup GraphicsBackend
+ */
+
+#include "gl.hpp"
+
+namespace Rinegine::Graphics::OpenGL {
+
+  /// Создать контекст на нативном окне и инициализировать бэкенд.
+  bool Init(const BackendInitParams& params);
+  /// Освободить все ресурсы и контекст.
+  void Shutdown();
+  /// Инициализирован ли бэкенд.
+  bool IsInit();
+  /// Сведения о драйвере/версии.
+  BackendInfo GetInfo();
+
+  /// Выбрать XVisualInfo для окна (окно должно быть создано с этим визуалом).
+  /// Вызывается ДО Init платформой/тестом; nullptr при ошибке.
+  XVisualInfo* ChooseVisual(void* native_display, int msaa);
+
+  // --- буферы ---
+  /// Создать пустой буфер заданного назначения.
+  BufferHandle CreateBuffer(BufferTarget target);
+  /// Загрузить данные в буфер (usage: static/dynamic подсказка драйверу).
+  void BufferData(BufferHandle buf, const void* data, size_t bytes);
+  /// Привязать буфер к своей цели.
+  void BindBuffer(BufferHandle buf);
+  /// Уничтожить буфер.
+  void DestroyBuffer(BufferHandle buf);
+
+  // --- шейдеры ---
+  /// Встроенные исходники шейдеров по профилю (200→GLSL 120, 330/460→core).
+  ShaderSource DefaultShaderSource(uint32_t version);
+  /// Скомпилировать и слинковать программу; 0 при ошибке (лог в Debug).
+  ShaderHandle CreateShader(const ShaderSource& src);
+  /// Перекомпилировать программу на лету (для разных объектов).
+  bool RecompileShader(ShaderHandle sh, const ShaderSource& src);
+  /// Сделать программу активной (0 = встроенная по умолчанию).
+  void UseShader(ShaderHandle sh);
+  /// Уничтожить программу.
+  void DestroyShader(ShaderHandle sh);
+  /// Uniform mat4 по имени.
+  void SetUniformMat4(ShaderHandle sh, const char* name, const mat4& m);
+  /// Uniform vec4 по имени.
+  void SetUniformVec4(ShaderHandle sh, const char* name, Kernel::vec4<float> v);
+  /// Uniform float по имени.
+  void SetUniformFloat(ShaderHandle sh, const char* name, float v);
+  /// Uniform int по имени.
+  void SetUniformInt(ShaderHandle sh, const char* name, int v);
+
+  // --- отрисовка ---
+  /// Настроить стандартный Vertex-layout на вершинном буфере (3.3+).
+  void SetVertexAttributes(BufferHandle buf);
+  /// Отрисовка примитивов из массива вершин (без индексов).
+  void DrawArrays(DrawMode mode, size_t first, size_t count);
+  /// Отрисовка по индексам (uint32) из привязанного Index-буфера.
+  void DrawElements(DrawMode mode, size_t count);
+  /// Отрисовка меша (вершины + опциональные индексы).
+  void DrawMesh(const Mesh& mesh);
+  /// Отрисовка полигонов из клиентского массива вершин (удобный вход).
+  void DrawPolygons(DrawMode mode, const Vertex* vertices, size_t count);
+
+  // --- состояние ---
+  /// Очистить буферы (биты ClearBits) заданным цветом.
+  void Clear(uint32_t bits, Kernel::vec4<float> color);
+  /// Установить viewport.
+  void SetViewport(int x, int y, uint32_t width, uint32_t height);
+  /// Показать кадр (swap buffers).
+  void Present();
+  /// Вертикальная синхронизация.
+  void SetVSync(bool on);
+
+  // --- матрицы преобразования ---
+  /// Выбрать активный слот матрицы.
+  void SetMatrixMode(MatrixMode mode);
+  /// Единичная матрица в активный слот.
+  void LoadIdentity();
+  /// Загрузить матрицу в активный слот.
+  void LoadMatrixf(const mat4& m);
+  /// Прочитать матрицу слота.
+  mat4 GetMatrix(MatrixMode mode);
+  /// Перенос активного слота (градусы не используются; x/y/z — единицы мира).
+  void Translatef(float x, float y, float z);
+  /// Поворот активного слота: угол в ГРАДУСАХ вокруг оси (x,y,z).
+  void Rotatef(float angle_deg, float x, float y, float z);
+  /// Масштаб активного слота.
+  void Scalef(float x, float y, float z);
+  /// Ортографическая проекция в активный слот (заменяет слот).
+  void Ortho(float left, float right, float bottom, float top, float znear, float zfar);
+  /// Усечённый конус в активный слот (заменяет слот).
+  void Frustum(float left, float right, float bottom, float top, float znear, float zfar);
+  /// Перспектива в активный слот: угол в ГРАДУСАХ (заменяет слот).
+  void Perspective(float fovy_deg, float aspect, float znear, float zfar);
+
+  // --- legacy-совместимость (профиль 2.0, имена из старого API) ---
+  /// Указатель клиентского массива вершин (glVertexPointer).
+  void VertexPointer(int size, int type, int stride, const void* pointer);
+  /// Указатель клиентского массива цветов (glColorPointer).
+  void ColorPointer(int size, int type, int stride, const void* pointer);
+  /// Указатель клиентского массива uv (glTexCoordPointer).
+  void TexCoordPointer(int size, int type, int stride, const void* pointer);
+  /// Включить клиентский массив (0=вершины,1=цвета,2=uv — ATTRIB порядок).
+  void EnableClientState(int array);
+  /// Выключить клиентский массив.
+  void DisableClientState(int array);
+
+  namespace detail {
+    /// Запись шейдерной программы.
+    struct ShaderRecord {
+      GLuint prog = 0;          ///< GL-программа (0 = запись свободна)
+      int loc_proj = -1;        ///< кэш uniform projMat
+      int loc_view = -1;        ///< кэш uniform viewMat
+      int loc_model = -1;       ///< кэш uniform modelMat
+    };
+    /// Запись буфера.
+    struct BufferRecord {
+      GLuint id = 0;                 ///< GL-буфер (0 = запись свободна)
+      BufferTarget target = BufferTarget::Vertex; ///< назначение
+      size_t bytes = 0;              ///< размер данных
+    };
+    /// Внутреннее состояние бэкенда (одна штука на процесс).
+    struct State {
+      bool init = false;             ///< Init прошёл успешно
+      Display* display = nullptr;    ///< X11 display
+      Window window = 0;             ///< X11 window
+      GLXContext context = nullptr;  ///< GLX-контекст
+      uint32_t version = 0;          ///< 200/330/460
+      bool core = false;             ///< core profile (3.3+)
+      BackendInfo info;              ///< сведения о драйвере
+      uint32_t width = 0, height = 0;///< размер поверхности
+      bool vsync = true;             ///< текущий vsync
+
+      mat4 model;                    ///< модельная матрица
+      mat4 view;                     ///< видовая матрица
+      mat4 projection;               ///< проекционная матрица
+      MatrixMode matrix_mode = MatrixMode::Projection; ///< активный слот
+
+      Kernel::Array<ShaderRecord> shaders; ///< хэндл = индекс+1
+      Kernel::Array<BufferRecord> buffers; ///< хэндл = индекс+1
+      ShaderHandle current_shader = 0;     ///< активная программа
+      ShaderHandle default_shader = 0;     ///< встроенная программа
+
+      GLuint scratch_vao = 0;        ///< VAO для DrawPolygons/DrawMesh (3.3+)
+      GLuint scratch_vbo = 0;        ///< VBO для клиентских вершин
+      GLuint scratch_ebo = 0;        ///< EBO для индексов меша
+    };
+    /// Доступ к состоянию.
+    State& GetState();
+    /// Применить матрицы к fixed-function стеку (профиль 2.0).
+    void SyncFixedFunctionMatrices();
+    /// Загрузить матрицы в uniform'ы активной программы (3.3+).
+    void UploadMatrices();
+    /// Активная программа (current или default).
+    ShaderHandle ActiveShader();
+    /// GLenum из DrawMode.
+    GLenum ToGLMode(DrawMode mode);
+    /// Настроить атрибуты вершин на scratch VBO (3.3+).
+    void SetupVertexAttributes();
+  } // namespace detail
+
+} // namespace Rinegine::Graphics::OpenGL
