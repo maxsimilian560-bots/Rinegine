@@ -31,6 +31,8 @@ namespace Rinegine::Graphics::OpenGL {
 
     /// Отрисовка клиентского массива через fixed-function (2.0).
     static void DrawClientFixed(DrawMode mode, const Vertex* vertices, size_t count) {
+      // Fixed-function требует отсутствие активной shader-программы.
+      if (rg_glUseProgram) rg_glUseProgram(0);
       SyncFixedFunctionMatrices();
       glBegin(ToGLMode(mode));
       for (size_t i = 0; i < count; ++i) {
@@ -84,6 +86,7 @@ namespace Rinegine::Graphics::OpenGL {
         DrawClientFixed(DrawMode::Triangles, verts, count);
       }
       else {
+        if (rg_glUseProgram) rg_glUseProgram(0); // fixed-function путь
         SyncFixedFunctionMatrices();
         glBegin(GL_TRIANGLES);
         for (size_t i = 0; i < mesh.indices.size(); ++i) {

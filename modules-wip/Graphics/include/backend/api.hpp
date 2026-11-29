@@ -16,6 +16,7 @@
  *    SetUniformMat4 / SetUniformVec4 / SetUniformFloat / SetUniformInt
  *  - DrawArrays / DrawElements / DrawMesh / DrawPolygons / DrawText /
  *    SetVertexAttributes
+ *  - LoadFont / DestroyFont (растр шрифтов — FreeType)
  *  - Clear / SetViewport / Present / SetVSync
  *  - SetMatrixMode / LoadIdentity / LoadMatrixf / GetMatrix /
  *    Translatef / Rotatef / Scalef / Ortho / Frustum / Perspective
@@ -42,6 +43,8 @@ namespace Rinegine::Graphics {
   using TextureHandle = uint32_t;
   /// Хэндл шейдерной программы (0 = невалидный).
   using ShaderHandle = uint32_t;
+  /// Хэндл шрифта (0 = невалидный).
+  using FontHandle = uint32_t;
 
   /// Режим отрисовки примитивов.
   enum class DrawMode {

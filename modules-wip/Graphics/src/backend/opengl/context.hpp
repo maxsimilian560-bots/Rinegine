@@ -151,6 +151,7 @@ namespace Rinegine::Graphics::OpenGL {
       return false;
     }
     s.current_shader = s.default_shader;
+    if (version >= 330) UseShader(s.default_shader);
 
     if (version >= 330) {
       rg_glGenVertexArrays(1, &s.scratch_vao);
@@ -187,8 +188,20 @@ namespace Rinegine::Graphics::OpenGL {
       if (s.shaders[i].prog) rg_glDeleteProgram(s.shaders[i].prog);
     for (size_t i = 0; i < s.buffers.size(); ++i)
       if (s.buffers[i].id) rg_glDeleteBuffers(1, &s.buffers[i].id);
+    for (size_t i = 0; i < s.fonts.size(); ++i) {
+      if (s.fonts[i].face) FT_Done_Face(s.fonts[i].face);
+      if (s.fonts[i].atlas) {
+        const GLuint id = s.textures[s.fonts[i].atlas - 1].id;
+        if (id) glDeleteTextures(1, &id);
+      }
+    }
+    if (s.ft) FT_Done_FreeType(s.ft);
+    for (size_t i = 0; i < s.textures.size(); ++i)
+      if (s.textures[i].id) glDeleteTextures(1, &s.textures[i].id);
     s.shaders.clear();
     s.buffers.clear();
+    s.fonts.clear();
+    s.textures.clear();
     glXDestroyContext(s.display, s.context);
     s = State{};
   }

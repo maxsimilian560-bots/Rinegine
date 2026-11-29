@@ -24,6 +24,7 @@
 
 using namespace Rinegine::Kernel;
 using namespace Rinegine::Graphics;
+using Rinegine::BYTE;
 namespace Kernel = Rinegine::Kernel;
 namespace Graphics = Rinegine::Graphics;
 
@@ -31,6 +32,7 @@ namespace Graphics = Rinegine::Graphics;
 #include "test_math_mat4.hpp"
 #include "test_math_transform.hpp"
 #include "test_backend_opengl.hpp"
+#include "test_backend_texture.hpp"
 
 // Initialize the kernel Allocator before main() with stdout muted (same
 // pattern as the Kernel tests).

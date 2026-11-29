@@ -208,11 +208,13 @@ namespace Rinegine::Graphics::OpenGL {
 
   namespace detail {
     /// UniformLocation по имени для хэндла (0 = активная программа).
+    /// Программа активируется: uniform'ы пишутся только в текущую программу.
     static GLint UniformLocation(ShaderHandle sh, const char* name) {
       State& s = GetState();
       ShaderHandle target = sh != 0 ? sh : ActiveShader();
       ShaderRecord& rec = ShaderByHandle(target);
       if (!rec.prog) return -1;
+      rg_glUseProgram(rec.prog);
       return rg_glGetUniformLocation(rec.prog, name);
     }
   }

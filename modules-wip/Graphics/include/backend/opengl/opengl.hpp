@@ -64,6 +64,27 @@ namespace Rinegine::Graphics::OpenGL {
   /// Uniform int по имени.
   void SetUniformInt(ShaderHandle sh, const char* name, int v);
 
+  // --- текстуры ---
+  /// Создать текстуру по описанию (данные загружаются сразу, если pixels != null).
+  TextureHandle CreateTexture(const TextureDesc& desc);
+  /// Обновить область текстуры (x/y — левый нижний угол в GL-конвенции).
+  void TextureData(TextureHandle tex, int x, int y, uint32_t width, uint32_t height, const BYTE* pixels);
+  /// Привязать текстуру к текстурному юниту; включает сэмплирование во
+  /// встроенном шейдере (uniform setTexture) и задаёт sampler tex_2d.
+  void BindTexture(TextureHandle tex, int unit = 0);
+  /// Уничтожить текстуру.
+  void DestroyTexture(TextureHandle tex);
+
+  // --- текст (FreeType) ---
+  /// Загрузить TTF/OTF шрифт, растеризовать глифы в атлас по требованию.
+  FontHandle LoadFont(const char* path, uint32_t pixel_height);
+  /// Освободить шрифт и его атлас.
+  void DestroyFont(FontHandle font);
+  /// Отрисовка текста: (x,y) — базовая линия левого края, scale — множитель
+  /// кегля, color — цвет. Работает в текущей проекции (для пиксельных
+  /// координат настрой Ortho). UTF-8 декодируется конвертером ядра.
+  void DrawText(const Kernel::String& text, float x, float y, float scale, Kernel::vec4<float> color);
+
   // --- отрисовка ---
   /// Настроить стандартный Vertex-layout на вершинном буфере (3.3+).
   void SetVertexAttributes(BufferHandle buf);
@@ -134,6 +155,28 @@ namespace Rinegine::Graphics::OpenGL {
       BufferTarget target = BufferTarget::Vertex; ///< назначение
       size_t bytes = 0;              ///< размер данных
     };
+    /// Запись текстуры.
+    struct TextureRecord {
+      GLuint id = 0;                 ///< GL-текстура (0 = запись свободна)
+      uint32_t width = 0, height = 0;///< размер
+      TextureFormat format = TextureFormat::RGBA8; ///< формат пикселей
+    };
+    /// Растеризованный глиф в атласе шрифта.
+    struct GlyphRecord {
+      uint32_t cp = 0;               ///< кодпоинт
+      float u0 = 0, v0 = 0, u1 = 0, v1 = 0; ///< uv в атласе (v0 = верх глифа)
+      int width = 0, height = 0;     ///< размер растра
+      int bearing_x = 0, bearing_y = 0; ///< смещения от базовой линии
+      float advance = 0;             ///< шаг по X
+    };
+    /// Запись шрифта (FreeType + атлас).
+    struct FontRecord {
+      FT_Face face = nullptr;        ///< FreeType face (null = запись свободна)
+      TextureHandle atlas = 0;       ///< текстура-атлас R8
+      uint32_t pixel_height = 0;     ///< кегль
+      Kernel::Array<GlyphRecord> glyphs; ///< кэш глифов (линейный поиск)
+      int pen_x = 0, pen_y = 0, row_h = 0; ///< упаковка атласа (полки)
+    };
     /// Внутреннее состояние бэкенда (одна штука на процесс).
     struct State {
       bool init = false;             ///< Init прошёл успешно
@@ -153,6 +196,10 @@ namespace Rinegine::Graphics::OpenGL {
 
       Kernel::Array<ShaderRecord> shaders; ///< хэндл = индекс+1
       Kernel::Array<BufferRecord> buffers; ///< хэндл = индекс+1
+      Kernel::Array<TextureRecord> textures; ///< хэндл = индекс+1
+      Kernel::Array<FontRecord> fonts;   ///< хэндл = индекс+1
+      FT_Library ft = nullptr;           ///< FreeType (ленивая инициализация)
+      ShaderHandle text_shader = 0;      ///< встроенный шейдер текста
       ShaderHandle current_shader = 0;     ///< активная программа
       ShaderHandle default_shader = 0;     ///< встроенная программа
 

@@ -15,3 +15,5 @@
 #include "buffer.hpp"
 #include "state.hpp"
 #include "draw.hpp"
+#include "texture.hpp"
+#include "text.hpp"

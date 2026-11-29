@@ -19,6 +19,8 @@
 
 - `backend/api.hpp` — универсальный контракт: одинаковые имена функций в пространствах `Rinegine::Graphics::OpenGL` / `Vulkan` / `DirectX`; общие типы (Vertex/Mesh/TextureDesc/ShaderSource/DrawMode/MatrixMode/ClearBits/BackendInfo/BackendInitParams), хэндлы uint32_t.
 - Бэкенд **OpenGL** (первый этап цепи OpenGL → Vulkan → DirectX): профили 2.0 (compat, fixed-function), 3.3 core, 4.6 core; GLX-контекст с авто-выбором версии (4.6 → 3.3 → 2.0); собственный загрузчик GL 2.0+ через `glXGetProcAddressARB` (без glad); шейдеры (компиляция/линковка, перекомпиляция на лету, uniform'ы; встроенные исходники по мотивам старых shgl120/330/460 с исправленной математикой `projMat*viewMat*modelMat*vec4(pos,1)`); GPU-буферы; матричные слоты model/view/projection (LoadIdentity/LoadMatrixf/Translatef/Rotatef/Scalef/Ortho/Frustum/Perspective — имена из старого API, углы в градусах); отрисовка DrawPolygons/DrawMesh/DrawArrays/DrawElements (2.0 — glBegin/glEnd и клиентские массивы VertexPointer/ColorPointer/TexCoordPointer/EnableClientState; 3.3+ — scratch VAO/VBO); Clear/SetViewport/Present/SetVSync.
+- Текстуры: CreateTexture/TextureData/BindTexture/DestroyTexture (RGBA8/RGB8/R8; в 2.0 R8 → GL_LUMINANCE; linear/nearest, repeat/clamp; BindTexture включает сэмплирование во встроенном шейдере — поведение старого API; TextureData сохраняет текущую привязку).
+- Текст: LoadFont/DestroyFont/DrawText на FreeType (системный freetype2) — растр глифов в атлас R8 512×512 (shelf packing, кэш по кодпоинту, сброс при переполнении), UTF-8 через конвертер ядра + суррогатные пары; 2.0 — fixed-function с модуляцией, 3.3+ — отдельный текстовый шейдер (alpha из .r атласа).
 - `linux-wgraphics.rgset` — штатная сборка `librg-wip-graphics.a` через rgcmd.
 
 > Kernel
@@ -27,19 +29,20 @@
 
 > Tests
 
-- `tests/modules-wip/Graphics/`: харнесс + драйвер + 39 кейсов (math_vec 9, math_mat4 10, math_transform 8, opengl 12). OpenGL-тесты — под Xvfb с Mesa llvmpipe, проверка рендера readback'ом пикселей (`glReadPixels`); `run_tests.sh` сам поднимает Xvfb (выбор свободного дисплея + ожидание готовности через xdpyinfo). AVX-вариант тестов (`RG_MATH_AVX`) собирается и прогоняется автоматически.
+- `tests/modules-wip/Graphics/`: харнесс + драйвер + 48 кейсов (math_vec 9, math_mat4 10, math_transform 8, opengl 12, texture 4, text 5). OpenGL-тесты — под Xvfb с Mesa llvmpipe, проверка рендера readback'ом пикселей (`glReadPixels`); текст — сканирование освещённых пикселей (нужен ttf-dejavu); `run_tests.sh` сам поднимает Xvfb (выбор свободного дисплея + ожидание готовности через xdpyinfo). AVX-вариант тестов (`RG_MATH_AVX`) собирается и прогоняется автоматически.
 
 ## FIX
 
 - Цепочка модуля Graphics перестроена: `include.hpp` больше не тянет glad/GLFW (их нет в вендорах); старый GLFW-слой `low/med/high` подключается только при `RG_GRAPHICS_LEGACY_GLFW`. Зависимости: WIP-ядро (прямой путь), системный freetype2, вендорный stb (реализация — только в TU библиотеки).
 - Загрузчик GL: `decltype(&name)` уже указатель (лишняя `*` давала двойной указатель); `GL_GLEXT_PROTOTYPES` для прототипов glext.h.
-- 3.3+ отрисовка: `UploadMatrices` теперь активирует программу (`glUseProgram`) до записи uniform'ов — без этого core-профиль рисовал чёрным (GL_INVALID_OPERATION).
+- 3.3+ отрисовка: `UploadMatrices` теперь активирует программу (`glUseProgram`) до записи uniform'ов — без этого core-профиль рисовал чёрным (GL_INVALID_OPERATION). Setter'ы uniform'ов тоже активируют целевую программу; в профиле 2.0 запись uniform'ов при привязке текстуры отключена (активация программы ломает fixed-function), а fixed-function отрисовка сбрасывает активную программу.
+- `TextureData` сохраняет текущую привязку текстуры (раньше сбрасывал в 0 — последующая отрисовка теряла сэмплирование).
 - `glDrawArrays/glDrawElements` — GL 1.1, вызываются напрямую (не через загрузчик).
 
 ## CHORE
 
-- Зависимости для разработки/тестов (установлены пользователем): mesa, xorg-server-xvfb, libxrandr/libxinerama/libxcursor/libxi, vulkan-headers/vulkan-icd-loader/vulkan-swrast, wayland/wayland-protocols, mingw-w64-gcc, xorg-xdpyinfo. Вендор stb инициализирован (`git submodule update --init vendor/include/stb`).
-- Проверено: Graphics 39/39 (clang SSE2, clang AVX, GCC; три прогона подряд стабильны), Kernel 204/204 (clang, GCC), rgcmd-сборка `librg-wip-graphics.a` + линк/прогон 39/39, doxygen без ошибок.
+- Зависимости для разработки/тестов (установлены пользователем): mesa, xorg-server-xvfb, libxrandr/libxinerama/libxcursor/libxi, vulkan-headers/vulkan-icd-loader/vulkan-swrast, wayland/wayland-protocols, mingw-w64-gcc, xorg-xdpyinfo, ttf-dejavu. Вендор stb инициализирован (`git submodule update --init vendor/include/stb`).
+- Проверено: Graphics 48/48 (clang SSE2, clang AVX, GCC; повторные прогоны стабильны), Kernel 204/204 (clang, GCC), rgcmd-сборка `librg-wip-graphics.a`, doxygen без новых предупреждений.
 
 # [0.3.0/docs] — 2026-11-29
 
