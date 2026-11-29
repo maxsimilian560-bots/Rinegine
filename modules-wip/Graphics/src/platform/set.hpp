@@ -9,4 +9,5 @@
 
 #if !defined(_WIN32)
   #include "x11/set.hpp"
+  #include "wayland/set.hpp"
 #endif

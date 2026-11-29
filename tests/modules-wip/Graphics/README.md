@@ -1,7 +1,7 @@
 # Тесты модуля Graphics (modules-wip/Graphics)
 
-Набор из **67 тест-кейсов в 9 сюитах**: математический слой, бэкенды OpenGL,
-Vulkan и DirectX, платформа X11, текстуры и текст (FreeType).
+Набор из **71 тест-кейса в 10 сюитах**: математический слой, бэкенды OpenGL,
+Vulkan и DirectX, платформы X11 и Wayland, текстуры и текст (FreeType).
 Один драйвер `main.cpp` подключает тесты из `test_*.hpp`; без аргументов
 выполняются все тесты, с аргументами — выборка по сюиту/кейсу (`--list`,
 `--help`; коды 0/1/2). Харнесс — по образцу тестов Kernel (POD-регистрация,
@@ -29,9 +29,20 @@ tests/modules-wip/Graphics/run_tests.sh opengl.triangle_330  # один кейс
 ## Зависимости
 
 Системные пакеты (Arch): `mesa` (GL + llvmpipe), `xorg-server-xvfb`,
-`libx11`, `freetype2`, `xorg-xdpyinfo` (ожидание готовности Xvfb).
+`libx11`, `freetype2`, `xorg-xdpyinfo` (ожидание готовности Xvfb),
+`weston` + `libxkbcommon` (Wayland-тесты), `shaderc` + `vulkan-swrast`
+(Vulkan), `ttf-dejavu` (текст), `mingw-w64-gcc` (compile-тест DirectX).
 Вендор: `vendor/include/stb` (сабмодуль, инициализируется
 `git submodule update --init vendor/include/stb`).
+
+Сгенерированный xdg-shell (лежит в репозитории) пересоздаётся так:
+
+```bash
+wayland-scanner client-header /usr/share/wayland-protocols/stable/xdg-shell/xdg-shell.xml \
+  modules-wip/Graphics/include/platform/wayland/xdg-shell-client.h
+wayland-scanner private-code /usr/share/wayland-protocols/stable/xdg-shell/xdg-shell.xml \
+  modules-wip/Graphics/src/platform/wayland/xdg-shell-code.h
+```
 
 ## Карта покрытия
 
@@ -46,6 +57,7 @@ tests/modules-wip/Graphics/run_tests.sh opengl.triangle_330  # один кейс
 | `vulkan` | 9 | контекст на llvmpipe (Xlib surface), очистка/readback, полноэкранный и половинный треугольники (Y-flip), индексный меш, шейдеры GLSL→SPIR-V + перекомпиляция, невалидный исходник, матричные слоты, тест глубины |
 | `directx` | 3 | контракт заглушки на Linux (Init false, хэндлы 0, матричные слоты). Реальный D3D11 — `mingw_check.sh` (compile-тест под Windows); runtime — на Windows |
 | `x11` | 7 | создание/закрытие окна, resize-событие, close через WM_DELETE_WINDOW, key/mouse события (XSendEvent), заголовок (XFetchName), полная интеграция X11→OpenGL с readback |
+| `wayland` | 4 | создание/закрытие под headless-weston, fullscreen→configure→Resize, resize задаёт композитор (no-op клиента), заголовок + стабильность poll |
 
 ## Известные ограничения
 

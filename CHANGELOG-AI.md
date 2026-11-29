@@ -28,6 +28,7 @@
 
 - `platform/api.hpp` — общий контракт: `WindowSettings` (resolution/name/type Windowed|Fullscreen|Borderless — имена из старого API), `EventType`/`Event` (Resize/Close/KeyDown/KeyUp/MouseMove/MouseButton/Scroll; имена KeyDown/KeyUp вместо KeyPress/KeyRelease — макросы X11).
 - Платформа **X11** (первый этап цепи x11 → wayland → win32): класс `X11::Window` на чистом Xlib (без GLFW) — создание с визуалом бэкенда (`OpenGL::ChooseVisual`) или по умолчанию, WM_DELETE_WINDOW, очередь событий (ConfigureNotify/ClientMessage/XLookupString/Motion/Button/колесо), заголовок (XStoreName/XFetchName), resize, fullscreen через `_NET_WM_STATE_FULLSCREEN`, borderless через `_MOTIF_WM_HINTS`, show/hide, нативные хэндлы для `BackendInitParams`. Ретрай XOpenDisplay (флейки Xvfb).
+- Платформа **Wayland** (второй этап): класс `Wayland::Window` на wl_surface + xdg-shell (сгенерирован wayland-scanner из wayland-protocols, файлы в репозитории) — реестр глобалов (wl_compositor/xdg_wm_base/wl_seat), toplevel configure/close, ping/pong, ввод через wl_pointer/wl_keyboard + xkbcommon (keycode→keysym), заголовок, fullscreen, неблокирующий poll_events (poll(0) + prepare_read/read_events — иначе read_events блокируется). Размер задаёт композитор (resize — no-op, документировано). Нативные хэндлы: wl_display*/wl_surface* (для Vulkan VK_KHR_wayland_surface — следующий этап). Тесты — под headless-weston (run_tests.sh поднимает приватный сокет).
 - `linux-wgraphics.rgset` — штатная сборка `librg-wip-graphics.a` через rgcmd.
 - Бэкенд **Vulkan** (второй этап цепи): instance/device/очередь, Xlib surface (`VK_KHR_xlib_surface`), swapchain (FIFO/IMMEDIATE по vsync), render pass (color+depth), framebuffers, command buffers, семафоры/фенсы (2 кадра в полёте, вершинные staging-буферы по одному на кадр); шейдеры GLSL 450 → SPIR-V через libshaderc (`CreateShader`/`RecompileShader`/`UseShader`/`DestroyShader` — те же имена и GLSL-исходники, что в OpenGL); пайплайны по топологиям (лениво); UBO viewProj/model/setTexture/ColorSet; матричные слоты с автоматической конверсией GL→Vulkan (Y-flip + z [-1,1]→[0,1], `detail::ClipFix`); DrawPolygons/DrawMesh (индексы разворачиваются на CPU — индексный буфер на этапе буферов); Clear (loadOp + vkCmdClearAttachments), SetViewport (dynamic state), SetVSync (пересоздание swapchain), Present, ReadPixels (копия образа в staging-буфер, BGRA→RGBA, ожидание фенса). Проверено на llvmpipe (vulkan-swrast) под Xvfb.
 
@@ -37,7 +38,7 @@
 
 > Tests
 
-- `tests/modules-wip/Graphics/`: харнесс + драйвер + 67 кейсов (math_vec 9, math_mat4 10, math_transform 8, opengl 12, texture 4, text 5, vulkan 9, directx 3, x11 7). OpenGL/Vulkan-тесты — под Xvfb (Mesa llvmpipe / vulkan-swrast), проверка рендера readback'ом пикселей; текст — сканирование освещённых пикселей (нужен ttf-dejavu); DirectX на Linux — проверка контракта заглушки; X11 — события через XSendEvent + полная интеграция окно→OpenGL; `run_tests.sh` сам поднимает Xvfb (выбор свободного дисплея + ожидание готовности через xdpyinfo). AVX-вариант тестов (`RG_MATH_AVX`) собирается и прогоняется автоматически. `mingw_check.sh` — кросс-компиляция модуля с реальным D3D11 под Windows.
+- `tests/modules-wip/Graphics/`: харнесс + драйвер + 71 кейс (math_vec 9, math_mat4 10, math_transform 8, opengl 12, texture 4, text 5, vulkan 9, directx 3, x11 7, wayland 4). OpenGL/Vulkan-тесты — под Xvfb (Mesa llvmpipe / vulkan-swrast), Wayland — под headless-weston, проверка рендера readback'ом пикселей; текст — сканирование освещённых пикселей (нужен ttf-dejavu); DirectX на Linux — проверка контракта заглушки; X11 — события через XSendEvent + полная интеграция окно→OpenGL; `run_tests.sh` сам поднимает Xvfb и weston (приватные дисплей/сокет + ожидание готовности). AVX-вариант тестов (`RG_MATH_AVX`) собирается и прогоняется автоматически. `mingw_check.sh` — кросс-компиляция модуля с реальным D3D11 под Windows.
 
 ## FIX
 
@@ -55,8 +56,8 @@
 
 ## CHORE
 
-- Зависимости для разработки/тестов (установлены пользователем): mesa, xorg-server-xvfb, libxrandr/libxinerama/libxcursor/libxi, vulkan-headers/vulkan-icd-loader/vulkan-swrast, wayland/wayland-protocols, mingw-w64-gcc, xorg-xdpyinfo, ttf-dejavu, shaderc, vulkan-tools. Вендор stb инициализирован (`git submodule update --init vendor/include/stb`).
-- Проверено: Graphics 67/67 (clang SSE2, clang AVX, GCC; три прогона подряд стабильны), Kernel 204/204 (clang, GCC), rgcmd-сборка `librg-wip-graphics.a`, MinGW compile-тест D3D11 (символы подтверждены), doxygen без новых предупреждений.
+- Зависимости для разработки/тестов (установлены пользователем): mesa, xorg-server-xvfb, libxrandr/libxinerama/libxcursor/libxi, vulkan-headers/vulkan-icd-loader/vulkan-swrast, wayland/wayland-protocols, mingw-w64-gcc, xorg-xdpyinfo, ttf-dejavu, shaderc, vulkan-tools, weston, libxkbcommon. Вендор stb инициализирован (`git submodule update --init vendor/include/stb`).
+- Проверено: Graphics 71/71 (clang SSE2, clang AVX, GCC; повторные прогоны стабильны), Kernel 204/204 (clang, GCC), rgcmd-сборка `librg-wip-graphics.a`, MinGW compile-тест D3D11 (символы подтверждены), doxygen без новых предупреждений.
 
 # [0.3.0/docs] — 2026-11-29
 
