@@ -15,6 +15,8 @@
 
 #include "backend/set.hpp"
 
+#include "platform/set.hpp"
+
 #include "engine.hpp"
 
 #ifdef RG_GRAPHICS_LEGACY_GLFW

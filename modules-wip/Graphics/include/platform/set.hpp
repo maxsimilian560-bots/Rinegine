@@ -1,0 +1,15 @@
+#pragma once
+/**
+ * @file
+ * @brief Агрегатор платформенного слоя: общий API + X11 (Wayland/Win32 —
+ * следующие этапы).
+ * @author qwen4-max
+ * @copyright Managed under the Rinemest License (see LICENSE file).
+ * @ingroup GraphicsPlatform
+ */
+
+#include "api.hpp"
+
+#if !defined(_WIN32)
+  #include "x11/set.hpp"
+#endif

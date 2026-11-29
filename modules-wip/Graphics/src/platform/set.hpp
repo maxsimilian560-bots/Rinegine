@@ -1,0 +1,12 @@
+#pragma once
+/**
+ * @file
+ * @brief Агрегатор реализаций платформенного слоя (unity-сборка).
+ * @author qwen4-max
+ * @copyright Managed under the Rinemest License (see LICENSE file).
+ * @ingroup GraphicsPlatform
+ */
+
+#if !defined(_WIN32)
+  #include "x11/set.hpp"
+#endif

@@ -1,7 +1,7 @@
 # Тесты модуля Graphics (modules-wip/Graphics)
 
-Набор из **60 тест-кейсов в 8 сюитах**: математический слой, бэкенды OpenGL,
-Vulkan и DirectX, текстуры и текст (FreeType).
+Набор из **67 тест-кейсов в 9 сюитах**: математический слой, бэкенды OpenGL,
+Vulkan и DirectX, платформа X11, текстуры и текст (FreeType).
 Один драйвер `main.cpp` подключает тесты из `test_*.hpp`; без аргументов
 выполняются все тесты, с аргументами — выборка по сюиту/кейсу (`--list`,
 `--help`; коды 0/1/2). Харнесс — по образцу тестов Kernel (POD-регистрация,
@@ -45,6 +45,7 @@ tests/modules-wip/Graphics/run_tests.sh opengl.triangle_330  # один кейс
 | `text` | 5 | FreeType-растр в атлас: рендер в 2.0/3.3, UTF-8 кириллица, масштаб меняет покрытие, невалидный путь шрифта. Нужен ttf-dejavu |
 | `vulkan` | 9 | контекст на llvmpipe (Xlib surface), очистка/readback, полноэкранный и половинный треугольники (Y-flip), индексный меш, шейдеры GLSL→SPIR-V + перекомпиляция, невалидный исходник, матричные слоты, тест глубины |
 | `directx` | 3 | контракт заглушки на Linux (Init false, хэндлы 0, матричные слоты). Реальный D3D11 — `mingw_check.sh` (compile-тест под Windows); runtime — на Windows |
+| `x11` | 7 | создание/закрытие окна, resize-событие, close через WM_DELETE_WINDOW, key/mouse события (XSendEvent), заголовок (XFetchName), полная интеграция X11→OpenGL с readback |
 
 ## Известные ограничения
 
