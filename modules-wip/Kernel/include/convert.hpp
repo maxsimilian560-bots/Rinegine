@@ -13,7 +13,10 @@
 #include <smmintrin.h>
 #endif
 
+// windows.h определяет CP_UTF8 как макрос (то же значение) — не конфликтует.
+#ifndef CP_UTF8
 constexpr unsigned int CP_UTF8 = 65001;
+#endif
 
 static const uint8_t utf8d[] = {
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,

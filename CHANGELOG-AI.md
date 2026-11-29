@@ -21,6 +21,8 @@
 - Бэкенд **OpenGL** (первый этап цепи OpenGL → Vulkan → DirectX): профили 2.0 (compat, fixed-function), 3.3 core, 4.6 core; GLX-контекст с авто-выбором версии (4.6 → 3.3 → 2.0); собственный загрузчик GL 2.0+ через `glXGetProcAddressARB` (без glad); шейдеры (компиляция/линковка, перекомпиляция на лету, uniform'ы; встроенные исходники по мотивам старых shgl120/330/460 с исправленной математикой `projMat*viewMat*modelMat*vec4(pos,1)`); GPU-буферы; матричные слоты model/view/projection (LoadIdentity/LoadMatrixf/Translatef/Rotatef/Scalef/Ortho/Frustum/Perspective — имена из старого API, углы в градусах); отрисовка DrawPolygons/DrawMesh/DrawArrays/DrawElements (2.0 — glBegin/glEnd и клиентские массивы VertexPointer/ColorPointer/TexCoordPointer/EnableClientState; 3.3+ — scratch VAO/VBO); Clear/SetViewport/Present/SetVSync.
 - Текстуры: CreateTexture/TextureData/BindTexture/DestroyTexture (RGBA8/RGB8/R8; в 2.0 R8 → GL_LUMINANCE; linear/nearest, repeat/clamp; BindTexture включает сэмплирование во встроенном шейдере — поведение старого API; TextureData сохраняет текущую привязку).
 - Текст: LoadFont/DestroyFont/DrawText на FreeType (системный freetype2) — растр глифов в атлас R8 512×512 (shelf packing, кэш по кодпоинту, сброс при переполнении), UTF-8 через конвертер ядра + суррогатные пары; 2.0 — fixed-function с модуляцией, 3.3+ — отдельный текстовый шейдер (alpha из .r атласа).
+- Бэкенд **DirectX** (третий этап цепи, этап 1 — Direct3D 11, только Win32): D3D11CreateDevice (hardware + WARP fallback), DXGI swapchain, RTV/DSV, HLSL через D3DCompile (vs_4_0/ps_4_0, cbuffer column-major — прямой memcpy mat4), те же универсальные имена; матричные слоты с ClipFix-конверсией; DrawPolygons/DrawMesh (веер разворачивается на CPU — D3D11 его не поддерживает), Clear/SetViewport/Present/SetVSync/ReadPixels (staging-текстура, BGRA→RGBA). На Linux — заглушка (Init false); реальная реализация **compile-тестируется MinGW** (`tests/modules-wip/Graphics/mingw_check.sh`, проверка D3D11-символов в объекте); runtime-проверка — на Windows. Direct3D 12 — следующий этап.
+- OpenGL/Vulkan на Win32 до этапа платформы win32 — заглушки (WGL / VK_KHR_win32_surface); цепочка модуля компилируется под Windows целиком.
 - `linux-wgraphics.rgset` — штатная сборка `librg-wip-graphics.a` через rgcmd.
 - Бэкенд **Vulkan** (второй этап цепи): instance/device/очередь, Xlib surface (`VK_KHR_xlib_surface`), swapchain (FIFO/IMMEDIATE по vsync), render pass (color+depth), framebuffers, command buffers, семафоры/фенсы (2 кадра в полёте, вершинные staging-буферы по одному на кадр); шейдеры GLSL 450 → SPIR-V через libshaderc (`CreateShader`/`RecompileShader`/`UseShader`/`DestroyShader` — те же имена и GLSL-исходники, что в OpenGL); пайплайны по топологиям (лениво); UBO viewProj/model/setTexture/ColorSet; матричные слоты с автоматической конверсией GL→Vulkan (Y-flip + z [-1,1]→[0,1], `detail::ClipFix`); DrawPolygons/DrawMesh (индексы разворачиваются на CPU — индексный буфер на этапе буферов); Clear (loadOp + vkCmdClearAttachments), SetViewport (dynamic state), SetVSync (пересоздание swapchain), Present, ReadPixels (копия образа в staging-буфер, BGRA→RGBA, ожидание фенса). Проверено на llvmpipe (vulkan-swrast) под Xvfb.
 
@@ -30,9 +32,15 @@
 
 > Tests
 
-- `tests/modules-wip/Graphics/`: харнесс + драйвер + 57 кейсов (math_vec 9, math_mat4 10, math_transform 8, opengl 12, texture 4, text 5, vulkan 9). OpenGL/Vulkan-тесты — под Xvfb (Mesa llvmpipe / vulkan-swrast), проверка рендера readback'ом пикселей; текст — сканирование освещённых пикселей (нужен ttf-dejavu); `run_tests.sh` сам поднимает Xvfb (выбор свободного дисплея + ожидание готовности через xdpyinfo). AVX-вариант тестов (`RG_MATH_AVX`) собирается и прогоняется автоматически.
+- `tests/modules-wip/Graphics/`: харнесс + драйвер + 60 кейсов (math_vec 9, math_mat4 10, math_transform 8, opengl 12, texture 4, text 5, vulkan 9, directx 3). OpenGL/Vulkan-тесты — под Xvfb (Mesa llvmpipe / vulkan-swrast), проверка рендера readback'ом пикселей; текст — сканирование освещённых пикселей (нужен ttf-dejavu); DirectX на Linux — проверка контракта заглушки; `run_tests.sh` сам поднимает Xvfb (выбор свободного дисплея + ожидание готовности через xdpyinfo). AVX-вариант тестов (`RG_MATH_AVX`) собирается и прогоняется автоматически. `mingw_check.sh` — кросс-компиляция модуля с реальным D3D11 под Windows.
 
 ## FIX
+
+> Kernel
+
+- `CP_UTF8` в `convert.hpp` защищён `#ifndef` — windows.h определяет макрос с тем же именем/значением (конфликт ломал Win32-сборку).
+
+> Graphics
 
 - Цепочка модуля Graphics перестроена: `include.hpp` больше не тянет glad/GLFW (их нет в вендорах); старый GLFW-слой `low/med/high` подключается только при `RG_GRAPHICS_LEGACY_GLFW`. Зависимости: WIP-ядро (прямой путь), системный freetype2, вендорный stb (реализация — только в TU библиотеки).
 - Загрузчик GL: `decltype(&name)` уже указатель (лишняя `*` давала двойной указатель); `GL_GLEXT_PROTOTYPES` для прототипов glext.h.
@@ -43,7 +51,7 @@
 ## CHORE
 
 - Зависимости для разработки/тестов (установлены пользователем): mesa, xorg-server-xvfb, libxrandr/libxinerama/libxcursor/libxi, vulkan-headers/vulkan-icd-loader/vulkan-swrast, wayland/wayland-protocols, mingw-w64-gcc, xorg-xdpyinfo, ttf-dejavu, shaderc, vulkan-tools. Вендор stb инициализирован (`git submodule update --init vendor/include/stb`).
-- Проверено: Graphics 57/57 (clang SSE2, clang AVX, GCC; повторные прогоны стабильны), Kernel 204/204 (clang, GCC), rgcmd-сборка `librg-wip-graphics.a`, doxygen без новых предупреждений.
+- Проверено: Graphics 60/60 (clang SSE2, clang AVX, GCC; повторные прогоны стабильны), Kernel 204/204 (clang, GCC), rgcmd-сборка `librg-wip-graphics.a`, MinGW compile-тест D3D11 (символы подтверждены), doxygen без новых предупреждений.
 
 # [0.3.0/docs] — 2026-11-29
 

@@ -17,8 +17,9 @@
  */
 
 #if defined(_WIN32)
-  // Win32-путь (WGL) подключается на этапе платформы win32.
-  #error "OpenGL backend: Win32/WGL path is not implemented yet (stage win32)"
+  // Win32-путь (WGL) подключается на этапе платформы win32; до тех пор
+  // бэкенд OpenGL на Windows — заглушка (src/backend/opengl/stub.hpp).
+  #define RG_OPENGL_UNAVAILABLE 1
 #else
   // Прототипы GL 2.0+ из glext.h нужны для decltype в загрузчике.
   #ifndef GL_GLEXT_PROTOTYPES
@@ -30,6 +31,7 @@
   #include <GL/glxext.h>
 #endif
 
+#ifndef RG_OPENGL_UNAVAILABLE
 namespace Rinegine::Graphics::OpenGL {
   namespace detail {
 
@@ -62,3 +64,4 @@ namespace Rinegine::Graphics::OpenGL {
 
   } // namespace detail
 } // namespace Rinegine::Graphics::OpenGL
+#endif // RG_OPENGL_UNAVAILABLE

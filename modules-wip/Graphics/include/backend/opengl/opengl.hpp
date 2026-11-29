@@ -30,9 +30,11 @@ namespace Rinegine::Graphics::OpenGL {
   /// Сведения о драйвере/версии.
   BackendInfo GetInfo();
 
+#ifndef RG_OPENGL_UNAVAILABLE
   /// Выбрать XVisualInfo для окна (окно должно быть создано с этим визуалом).
   /// Вызывается ДО Init платформой/тестом; nullptr при ошибке.
   XVisualInfo* ChooseVisual(void* native_display, int msaa);
+#endif
 
   // --- буферы ---
   /// Создать пустой буфер заданного назначения.
@@ -143,6 +145,7 @@ namespace Rinegine::Graphics::OpenGL {
   /// Выключить клиентский массив.
   void DisableClientState(int array);
 
+#ifndef RG_OPENGL_UNAVAILABLE
   namespace detail {
     /// Запись шейдерной программы.
     struct ShaderRecord {
@@ -222,5 +225,6 @@ namespace Rinegine::Graphics::OpenGL {
     /// Настроить атрибуты вершин на scratch VBO (3.3+).
     void SetupVertexAttributes();
   } // namespace detail
+#endif // RG_OPENGL_UNAVAILABLE
 
 } // namespace Rinegine::Graphics::OpenGL

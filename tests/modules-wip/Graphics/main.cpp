@@ -34,6 +34,7 @@ namespace Graphics = Rinegine::Graphics;
 #include "test_backend_opengl.hpp"
 #include "test_backend_texture.hpp"
 #include "test_backend_vulkan.hpp"
+#include "test_backend_directx.hpp"
 
 // Initialize the kernel Allocator before main() with stdout muted (same
 // pattern as the Kernel tests).

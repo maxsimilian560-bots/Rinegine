@@ -16,10 +16,16 @@
  * @ingroup GraphicsBackend
  */
 
-#include <vulkan/vulkan.h>
-#include <vulkan/vulkan_xlib.h>
-#include <shaderc/shaderc.h>
+#if defined(_WIN32)
+  // Win32-поверхность (VK_KHR_win32_surface) — этап платформы win32.
+  #define RG_VULKAN_UNAVAILABLE 1
+#else
+  #include <vulkan/vulkan.h>
+  #include <vulkan/vulkan_xlib.h>
+  #include <shaderc/shaderc.h>
+#endif
 
+#ifndef RG_VULKAN_UNAVAILABLE
 namespace Rinegine::Graphics::Vulkan {
   namespace detail {
 
@@ -142,3 +148,4 @@ namespace Rinegine::Graphics::Vulkan {
 
   } // namespace detail
 } // namespace Rinegine::Graphics::Vulkan
+#endif // RG_VULKAN_UNAVAILABLE
