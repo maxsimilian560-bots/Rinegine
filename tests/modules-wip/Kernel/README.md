@@ -1,6 +1,6 @@
 # Тесты инструментов ядра (modules-wip/Kernel)
 
-Набор из **245 тест-кейсов в 29 сюитах**, покрывающий все реализованные
+Набор из **267 тест-кейсов в 33 сюитах**, покрывающий все реализованные
 инструменты WIP-ядра. Один драйвер `main.cpp` подключает тесты из
 `test_*.hpp` в этой же папке; без аргументов выполняются все тесты,
 с аргументами — только выбранные.
@@ -90,12 +90,19 @@ echo tests/modules-wip/Kernel/kernel_tests.rgset | ./bin/rgcmd  # kernel_tests
 | `meta_lexer` | `Meta::Lexer`: пунктуация, строки с escape, числа, пути, комментарии, позиции, ошибки | `include/meta/lexer.hpp` |
 | `meta_parser` | `Meta::Meta_Parser`: секции, виды значений, bool-слова, формы чисел, ошибки, `parse_file` | `include/meta/parser.hpp` |
 | `mods` | `Mod`/`ModManager`: загрузка .so, символы, init/shutdown-хуки, конфиг (enabled/disabled/битые), ошибки | `include/mod.hpp`, `examples/mods/hello_mod.cpp` |
+| `regressions` | по кейсу на исторический баг (FIX CHANGELOG-AI): Array end/back, LIST emplace, itows reverse, utf8d DFA, to_string extremes, FNV negative char, String find boundaries, Array insert/erase moves, String(char) ctor trap, LogPost CRITICAL | `test_regressions.hpp` |
+| `string_utils` | `from_char/is_space/trim*/split/replace/to_lower/to_upper` + цепочки | `include/string.hpp` |
+| `array_sort` | `Array<T>::sort` (default + компаратор, строки, пустой) | `include/array.hpp`, `include/algo/sort.hpp` |
+| `meta_writer` | `Meta::write_config`: round-trip видов, квотирование ambiguous-строк, файловый round-trip | `include/meta/writer.hpp` |
 
 Сюит `mods` требует пример мода `build/libhello_mod.so` — его собирает
 `build.sh` (шаг 4) из `examples/mods/hello_mod.cpp`. Запускать тесты из
 корня фреймворка (пути в конфигах относительные). Win32 DLL-путь и
 Android .so-путь compile-тестируются отдельно:
 `./tests/modules-wip/Kernel/mod_cross_check.sh` (MinGW + NDK, если есть).
+Регрессия двойного подключения входов `<Rinegine/Kernel>` +
+`<Rinegine/WIP/Graphics>` (переопределение rg_min/rg_max):
+`./tests/modules-wip/Kernel/include_chain_check.sh` (compile-only).
 
 Новые возможности фронтенда также покрыты кейсами внутри профильных сюитов:
 `string.empty_const/find/substr/starts_with_contains/symmetric_operators/not_equal/to_string_float`,

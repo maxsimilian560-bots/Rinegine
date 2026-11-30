@@ -41,13 +41,24 @@ bool starts_with(const Base_String& prefix) const;
 bool starts_with(const char* prefix) const;
 bool contains(const Base_String& needle) const;
 bool contains(const char* needle) const;
-static constexpr size_t npos = size_t(-1);</span>
+// утилиты (без std, на CharTraits/Algo):
+static Base_String from_char(char ch);   // безопасная фабрика (String(char) — это reserve-ctor!)
+static bool is_space(char ch);           // ASCII whitespace
+Base_String trim_left() const; Base_String trim_right() const; Base_String trim() const;
+Array&lt;Base_String&gt; split(const char* delim) const;   // пустые части сохраняются
+Base_String replace(const char* from, const char* to) const; // все вхождения
+Base_String to_lower() const; Base_String to_upper() const;  // только ASCII</span>static constexpr size_t npos = size_t(-1);</span>
   <table class="params">
     <tr><th>Метод</th><th>Поведение</th></tr>
     <tr><td><code>find</code></td><td>первое вхождение с <code>pos</code>; не найдено → <code>npos</code>; пустой needle → <code>pos</code> (если ≤ size).</td></tr>
     <tr><td><code>substr(pos, count)</code></td><td>count ограничивается остатком; <code>pos ≥ size</code> → пустая строка.</td></tr>
     <tr><td><code>compare(pos, count, other)</code></td><td>сравнивает подстроку <code>[pos, pos+count)</code> с целым <code>other</code>: &lt;0 / 0 / &gt;0.</td></tr>
     <tr><td><code>erase(pos, count)</code></td><td>count за пределами — обрезается; <code>pos ≥ size</code> — no-op.</td></tr>
+    <tr><td><code>from_char(ch)</code></td><td>строка из одного символа; <code>Base_String(char)</code> попадает в reserve-конструктор от <code>size_t</code> — используйте фабрику.</td></tr>
+    <tr><td><code>trim / trim_left / trim_right</code></td><td>копии без ASCII-пробелов (' ', \t, \n, \r, \v, \f) с двух/левой/правой стороны.</td></tr>
+    <tr><td><code>split(delim)</code></td><td>части между разделителями; пустые части сохраняются (включая хвостовую); пустой delim → по символам.</td></tr>
+    <tr><td><code>replace(from, to)</code></td><td>все непересекающиеся вхождения; пустой from → копия без изменений.</td></tr>
+    <tr><td><code>to_lower / to_upper</code></td><td>ASCII-регистр; не-ASCII байты (UTF-8) не трогаются.</td></tr>
   </table>
 
   <h2>Операторы</h2>

@@ -35,9 +35,9 @@
   <code>RG_GRAPHICS_LEGACY_GLFW</code> и в новой сборке не используется.</p>
 
   <h2>Быстрый старт</h2>
-  <code class="clickable-code" onclick="copyClickableText(this)">echo linux-wkernel.rgset | ./bin/rgcmd
-echo linux-wgraphics.rgset | ./bin/rgcmd
-echo graphics_demo.rgset | ./bin/rgcmd
+  <code class="clickable-code" onclick="copyClickableText(this)">echo "$PWD/linux-wkernel.rgset" | ./bin/rgcmd
+echo "$PWD/linux-wgraphics.rgset" | ./bin/rgcmd
+echo "$PWD/graphics_demo.rgset" | ./bin/rgcmd
 ./graphics_demo --frames=60<span class="click-tooltip">Нажмите для копирования</span></code>
   <p>Пример <code>examples/graphics_demo.cpp</code>: окно X11 + OpenGL,
   вращающийся треугольник, текст FreeType, события resize/close.</p>
@@ -56,7 +56,7 @@ echo graphics_demo.rgset | ./bin/rgcmd
   <h2>Тесты</h2>
   <code class="clickable-code" onclick="copyClickableText(this)">tests/modules-wip/Graphics/build.sh
 tests/modules-wip/Graphics/run_tests.sh<span class="click-tooltip">Нажмите для копирования</span></code>
-  <p>80 кейсов в 13 сюитах; <code>run_tests.sh</code> сам поднимает Xvfb
+  <p>81 кейс в 13 сюитах; <code>run_tests.sh</code> сам поднимает Xvfb
   (Mesa llvmpipe / vulkan-swrast) и headless-weston. Для текста нужен
   <code>ttf-dejavu</code>. Подробный справочник сигнатур — в doxygen
   (<code>doxygen Doxyfile</code>).</p>

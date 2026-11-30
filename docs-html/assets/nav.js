@@ -8,7 +8,8 @@
     { section: "Основное", items: [
       { title: "Подключение", href: "basics/setup.html" },
       { title: "Что нужно знать", href: "basics/essentials.html" },
-      { title: "Точка входа и сборка", href: "basics/entry.html" }
+      { title: "Точка входа и сборка", href: "basics/entry.html" },
+      { title: "Примеры программ", href: "basics/examples.html" }
     ]},
     { section: "Модули", items: [
       { title: "Обзор модулей", href: "modules/index.html" },

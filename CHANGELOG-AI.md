@@ -5,6 +5,47 @@
 Ветка `main` и релизные теги не трогаются. Хеши — после чистки истории
 (старые хеши до 2026-11-28 недействительны).
 
+# [0.3.0/overnight] — 2026-11-30 (`4624bf6`, `47ec3af` и далее)
+
+## ADD
+
+> Kernel — улучшения удобства (ночной этап, «от себя»)
+
+- `String`/`Base_String`: `from_char(ch)` (безопасная фабрика одного символа — `Base_String(char)` попадает в reserve-конструктор от `size_t`), `is_space`, `trim/trim_left/trim_right` (ASCII-пробелы), `split(delim)` (пустые части сохраняются, пустой разделитель → по символам), `replace(from, to)` (все непересекающиеся вхождения), `to_lower/to_upper` (ASCII, UTF-8-байты не трогаются). Без std — на `CharTraits<type>::length`.
+- `Array<T>::sort(comp = Algo::Less)` — in-place поверх `Algo::sort`.
+- `Meta::write_config(Config)` (`include/meta/writer.hpp`) — сериализация конфигов обратно в текст: квотирование строк, которые голыми изменили бы вид (bool-слова/числа) или сломали лексинг; числа сохраняют написание; round-trip `parse(write_config(cfg))` проверен тестами.
+- Graphics X11: `Window::cursor_position()` — глобальная позиция курсора (`XQueryPointer` по корневому окну), `Kernel::vec2<int32_t>`; {0,0} до создания окна.
+
+> Examples — новые программы с .rgset-конфигами сборки
+
+- `examples/graphics_teapot.cpp` + `graphics_teapot.rgset` — вращающийся чайник: процедурная геометрия (корпус/крышка — тела вращения по Chaikin-сглаженным профилям, носик/ручка — трубки вдоль кривых; аналитические нормали, Lambert-затенение), перспектива, `DrawMesh` (2380 вершин / 4392 треугольника); `--frames=N`, `--check` (readback центрального пикселя: 192,188,171 — керамика, не фон). Проверено под Xvfb (GL 4.6 llvmpipe).
+- `examples/graphics_effects.cpp` + `graphics_effects.rgset` — эффекты: plasma (CPU-генерируемая RGBA-текстура 128×128, `TextureData` каждый кадр, полноэкранный quad) и stars (`--effect=stars`, 220 частиц с перспективной проекцией). Проверено под Xvfb (15/10 кадров).
+- `examples/cursor_position.cpp` + `cursor_position.rgset` — системный: глобальная позиция курсора + события мыши окна; проверено под Xvfb (курсор 640,360 — центр экрана).
+- `examples/mod_loader.cpp` + `mod_loader.rgset` — загрузка модов через `examples/mods/mods.ini` (`ModManager`), вызов экспорта `rg_mod_add(2,3)=5`; `examples/mods/build.sh` собирает `libhello_mod.so`. Проверено: 1 мод загружен через конфиг, rc=0.
+- `examples/config_demo.cpp` + `config_demo.rgset` — Meta-конфиги (parse/parse_file, типизированные getter'ы, write_config round-trip OK) + String split/trim/replace/to_lower. rc=0.
+- Все пять примеров собраны через rgcmd (rc=0); корневая `librg-wip-graphics.a` пересобрана (не native) с новым методом курсора. Бинарники примеров и `libhello_mod.so` — в .gitignore.
+
+> Tests
+
+- `test_regressions.hpp` — сюит `regressions` (10 кейсов): по кейсу на историческую неудачу из FIX-секций (Array end/back байтовые смещения, LIST emplace cast, itows reverse, utf8d DFA 144 байта, to_string integral extremes, FNV-1a negative char, String find boundaries после Algo-rewrite, Array insert/erase moves, ловушка String(char)-конструктора, LogPost CRITICAL non-terminating).
+- `test_improvements.hpp` — сюиты `string_utils` (7), `array_sort` (2), `meta_writer` (3). Всего Kernel: 267 кейсов, 33 сюита.
+- `include_chain_check.sh` — compile-регрессия двойного подключения `<Rinegine/Kernel>` + `<Rinegine/WIP/Graphics>` (историческое переопределение rg_min/rg_max) — OK.
+- Graphics: кейс `x11.cursor_position` (XWarpPointer + XQueryPointer под Xvfb) — 81 кейс, 81/81 PASSED (SSE2 и AVX).
+
+## FIX
+
+> Docs — сверка обеих документаций с кодом
+
+- docs-html: устаревшие числа тестов исправлены (Kernel 203/245 → 267, 33 сюита; Graphics 80 → 81; setup.html 203 → 267).
+- docs-html: все примеры вызова rgcmd с голым именем rgset (`echo linux-wkernel.rgset | …`) заменены на `echo "$PWD/…"` — rgcmd 0.2.2 падает (`basic_string::erase` npos) на путях без директории (index, setup, graphics, tokenize).
+- Новые страницы/секции: `basics/examples.html` (каталог всех примеров + навигация), String-утилиты в string.html, `Array::sort` в array.html, `write_config` в meta.html, `cursor_position` в platforms.html; счётчик meta-тестов дополнен `meta_writer`.
+- README тестов Kernel/Graphics обновлены (267/33, 81, новые сюиты, include_chain_check).
+- Doxygen: новые файлы документированы (@file), генерация без ошибок.
+
+## CHORE
+
+- Ночной автономный этап (пользователь недоступен): пакеты не запрашивались, использованы установленные зависимости и вендоры. Проверено: Kernel 267/267 (clang и GCC), Graphics 81/81 (SSE2+AVX), include_chain_check OK, mod_cross_check (MinGW/NDK) OK, все 5 примеров rgcmd rc=0 + runtime-проверки, doxygen 0 errors, docs-html 0 битых ссылок.
+
 # [0.3.0/kernel-algo-mods] — 2026-11-30 (`7327c2c`, `ccffa79` и далее)
 
 ## ADD

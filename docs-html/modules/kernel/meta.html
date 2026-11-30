@@ -82,9 +82,19 @@ if (p.parse_file(String("game.ini"))) {
   rg_cout &lt;&lt; p.error().c_str();   // line 7: expected '=' after key
 }<span class="click-tooltip">Нажмите для копирования</span></code>
 
+  <h2>Сериализация (write_config)</h2>
+  <span class="sig">String Meta::write_config(const Config&amp; cfg);   // include/meta/writer.hpp</span>
+  <p>Обратный round-trip: корневые записи, затем секции; строки квотируются,
+  если голая запись изменила бы вид значения (bool-слова, числа) или сломала
+  бы лексинг (пробелы, пунктуация, escape); числа сохраняют исходное
+  написание; списки — <code>[a, "b c", 3]</code>.
+  <code>parse(write_config(cfg))</code> эквивалентен исходному конфигу
+  (проверено сюитом <code>meta_writer</code>).</p>
+
   <h2>Тесты</h2>
   <p><code>tests/modules-wip/Kernel/test_meta.hpp</code> — сюиты
-  <code>meta_lexer</code> (5) и <code>meta_parser</code> (7): токены, escape,
+  <code>meta_lexer</code> (5) и <code>meta_parser</code> (7)<code>meta_lexer</code> (5), <code>meta_parser</code> (7) и
+  <code>meta_writer</code> (3): токены, escape,
   позиции, все виды значений, bool-слова, формы чисел, ошибки, файловый
   roundtrip.</p>
 </div>

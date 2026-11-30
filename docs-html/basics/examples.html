@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Примеры — Rinegine</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Примеры программ
+  </div><br>
+  <p>Все примеры живут в <code>examples/</code>, каждый собирается своим
+  <code>.rgset</code>-конфигом из корня фреймворка. rgcmd 0.2.2 требует путь
+  с директорией — используйте <code>"$PWD/имя.rgset"</code> (голое имя файла
+  роняет rgcmd). Сначала собираются библиотеки:</p>
+  <code class="clickable-code" onclick="copyClickableText(this)">echo "$PWD/linux-wkernel.rgset" | ./bin/rgcmd      # librg-wip-kernel.a
+echo "$PWD/linux-wgraphics.rgset" | ./bin/rgcmd    # librg-wip-graphics.a (для графики)<span class="click-tooltip">Нажмите для копирования</span></code>
+
+  <h2>Базовые</h2>
+  <table class="params">
+    <tr><th>Пример</th><th>Что показывает</th><th>Запуск</th></tr>
+    <tr><td><code>example.rgset</code> / <code>wexample.rgset</code></td><td>минимальный вход rg_main (стабильный / WIP)</td><td><code>./example</code> / <code>./wexample</code></td></tr>
+    <tr><td><code>kernel_tools.rgset</code></td><td>по примеру на инструмент ядра (Array/String/List/vec/Matrix/Buffer/Allocator/Stream/File/Converter/Debug/LogPost/Console/SysTime/Util…)</td><td><code>./kernel_tools</code></td></tr>
+    <tr><td><code>run_demo.rgset</code></td><td>свой main + Kernel::Run</td><td><code>./run_demo</code></td></tr>
+    <tr><td><code>config_demo.rgset</code></td><td>Meta-конфиги: parse/parse_file, типизированные getter'ы, write_config round-trip; String split/trim/replace/to_lower</td><td><code>./config_demo [file.ini]</code></td></tr>
+    <tr><td><code>mod_loader.rgset</code></td><td>система модов: ModManager грузит .so через <code>examples/mods/mods.ini</code>, вызывает экспорт мода</td><td><code>./examples/mods/build.sh &amp;&amp; ./mod_loader</code></td></tr>
+  </table>
+
+  <h2>Графические (X11 + OpenGL, новый API)</h2>
+  <table class="params">
+    <tr><th>Пример</th><th>Что показывает</th><th>Запуск</th></tr>
+    <tr><td><code>graphics_demo.rgset</code></td><td>окно, вращающийся треугольник, текст FreeType, события resize/close</td><td><code>./graphics_demo [--frames=N]</code></td></tr>
+    <tr><td><code>graphics_teapot.rgset</code></td><td>вращающийся чайник: процедурная геометрия (тела вращения Chaikin-профилей + трубки носика/ручки), аналитические нормали, Lambert, перспектива, DrawMesh; <code>--check</code> — readback центрального пикселя</td><td><code>./graphics_teapot [--frames=N] [--check]</code></td></tr>
+    <tr><td><code>graphics_effects.rgset</code></td><td>эффекты: plasma (CPU-текстура 128×128, обновление каждый кадр, TextureData/BindTexture) и stars (220 частиц с перспективной проекцией)</td><td><code>./graphics_effects [--frames=N] [--effect=plasma|stars]</code></td></tr>
+    <tr><td><code>cursor_position.rgset</code></td><td>системный: глобальная позиция курсора (X11::Window::cursor_position / XQueryPointer) + события мыши</td><td><code>./cursor_position [--frames=N]</code></td></tr>
+  </table>
+
+  <p><code>--frames=N</code> — отрендерить N кадров (опросов) и выйти:
+  headless-проверки под Xvfb. Библиотеки из корневых rgset могут быть
+  сборками мейнтейнера с <code>-march=native</code> (ядро) — на чужом CPU
+  такие бинарники дают SIGILL; для локального runtime собирайте примеры
+  против библиотек из <code>tests/modules-wip/*/build/</code> (как это делают
+  тестовые build.sh). Графические примеры проверены под Xvfb
+  (Mesa llvmpipe), системные — без X.</p>
+
+  <h2>Мод-пример</h2>
+  <p><code>examples/mods/hello_mod.cpp</code> — динамическая библиотека с
+  точками входа <code>rg_mod_init/rg_mod_name/rg_mod_shutdown</code> и
+  экспортом <code>rg_mod_add</code>; собирается
+  <code>examples/mods/build.sh</code> в <code>libhello_mod.so</code>,
+  подключается через <code>examples/mods/mods.ini</code>. Подробности —
+  <a href="../modules/kernel/mods.html">Моды</a>.</p>
+</div>
+</main>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

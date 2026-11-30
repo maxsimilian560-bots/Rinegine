@@ -29,6 +29,7 @@
     <tr><td><code>should_close()</code></td><td>запрос закрытия (WM_DELETE / xdg close).</td></tr>
     <tr><td><code>native_display()</code> / <code>native_window()</code></td><td>хэндлы для BackendInitParams: Display*/Window (X11), wl_display*/wl_surface* (Wayland), ANativeWindow* (Android).</td></tr>
     <tr><td><code>set_title / resize / set_fullscreen / show / hide</code></td><td>управление окном (на Wayland/Android часть — no-op: задаёт система/композитор).</td></tr>
+    <tr><td><code>cursor_position()</code> (X11)</td><td>глобальная позиция курсора в координатах экрана (<code>XQueryPointer</code> по корневому окну), <code>Kernel::vec2&lt;int32_t&gt;</code>; {0,0} если окно не создано. Пример: <code>examples/cursor_position.cpp</code>.</td></tr>
   </table>
 
   <h2>X11</h2>

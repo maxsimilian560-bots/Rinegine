@@ -56,7 +56,8 @@ T pop_back();
 void resize(size_t n); void resize(size_t n, const T& value);
 void reserve(size_t n); void clear();
 void insert(size_t pos, const T& value);  // pos &gt; size → в конец
-void erase(size_t pos);                   // pos &gt;= size → no-op
+
+template&lt;class Comp = Algo::Less&gt; void sort(Comp comp = {}); // Algo::sort, in-placevoid erase(size_t pos);                   // pos &gt;= size → no-op
 bool operator==(const Array&) const; bool operator!=(const Array&) const;
 Array& operator=(const Array&); Array& operator=(Array&&);
 Array& operator=(std::initializer_list&lt;T&gt;);</span>

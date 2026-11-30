@@ -39,8 +39,8 @@
 
   <h2>Сборка библиотеки (Linux, clang)</h2>
   <p>Все команды выполняются из корня фреймворка:</p>
-  <code class="clickable-code" onclick="copyClickableText(this)">echo linux-wkernel.rgset | ./bin/rgcmd   # WIP-ядро → librg-wip-kernel.a
-echo linux-kernel.rgset  | ./bin/rgcmd   # стабильное ядро → librg-kernel.a<span class="click-tooltip">Нажмите для копирования</span></code>
+  <code class="clickable-code" onclick="copyClickableText(this)">echo "$PWD/linux-wkernel.rgset" | ./bin/rgcmd   # WIP-ядро → librg-wip-kernel.a
+echo "$PWD/linux-kernel.rgset"  | ./bin/rgcmd   # стабильное ядро → librg-kernel.a<span class="click-tooltip">Нажмите для копирования</span></code>
 
   <h2>Сборка вашего приложения</h2>
   <code class="clickable-code" onclick="copyClickableText(this)">clang++ -std=c++23 -DRG_DEBUG -I./ main.cpp -L./ -lrg-wip-kernel -o app<span class="click-tooltip">Нажмите для копирования</span></code>
@@ -60,8 +60,8 @@ echo linux-kernel.rgset  | ./bin/rgcmd   # стабильное ядро → lib
 
   <h2>Тесты и примеры как ориентир</h2>
   <code class="clickable-code" onclick="copyClickableText(this)">./tests/modules-wip/Kernel/build.sh        # clang по умолчанию, GCC fallback
-./tests/modules-wip/Kernel/build/kernel_tests          # 203 кейса
-echo kernel_tools.rgset | ./bin/rgcmd &amp;&amp; ./kernel_tools   # по примеру на инструмент<span class="click-tooltip">Нажмите для копирования</span></code>
+./tests/modules-wip/Kernel/build/kernel_tests          # 267 кейсов
+echo "$PWD/kernel_tools.rgset" | ./bin/rgcmd &amp;&amp; ./kernel_tools   # по примеру на инструмент<span class="click-tooltip">Нажмите для копирования</span></code>
 </div>
 </main>
 <script src="../assets/nav.js"></script>
