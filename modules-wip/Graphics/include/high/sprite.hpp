@@ -50,6 +50,23 @@ namespace Rinegine::Graphics {
 
     size_t FrameCount() const { return m_frames.size(); }
 
+    /**
+     * @brief Обновить пиксели кадра (динамические текстуры: plasma/видео).
+     * CPU-копия обновляется всегда; если кадр уже загружен в GPU текущего
+     * бэкенда — данные сразу уходят в TextureData.
+     */
+    void UpdateFramePixels(size_t idx, const BYTE* pixels) {
+      if (idx >= m_frames.size() || !pixels)
+        return;
+      Frame& f = m_frames[idx];
+      size_t bpp = f.format == TextureFormat::R8 ? 1
+                 : f.format == TextureFormat::RGB8 ? 3 : 4;
+      size_t n = static_cast<size_t>(f.width) * f.height * bpp;
+      Kernel::Algo::copy(pixels, pixels + n, f.pixels.data());
+      if (f.tex != 0)
+        GetRenderer().TextureData(f.tex, 0, 0, f.width, f.height, pixels);
+    }
+
     /// Продвинуть анимацию на dt секунд (вызывать раз в кадр).
     void Update(float dt) {
       if (fps <= 0 || m_frames.size() < 2)

@@ -193,10 +193,18 @@ namespace Rinegine::Graphics::Vulkan {
     if (!rec.pipelines[3]) return;
     VkCommandBuffer cmd = s.cmd_buffers[s.current_image];
     vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, rec.pipelines[3]);
+    // Текст не должен оставлять состояние сэмплирования следующим draw'ам
+    // (иначе следующий кадр/объект сэмплит атлас шрифта — чёрный рендер).
+    const VkDescriptorSet save_set = s.bound_set;
+    const int save_setTexture = s.ubo_setTexture;
+    const int save_colorSet = s.ubo_colorSet;
     BindTexture(f.atlas, 0);
     UploadMatrices();
     UploadVertices(verts.data(), verts.size());
     vkCmdDraw(cmd, static_cast<uint32_t>(verts.size()), 1, 0, 0);
+    s.bound_set = save_set;
+    s.ubo_setTexture = save_setTexture;
+    s.ubo_colorSet = save_colorSet;
   }
 
 } // namespace Rinegine::Graphics::Vulkan

@@ -165,6 +165,53 @@ RGT_CASE(objects, switch_recreates_resources) {
   RGT_CHECK(gl2_px[0] > 200 && gl2_px[2] > 200 && gl2_px[1] < 50);
 }
 
+RGT_CASE(objects, vk_multidraw_frame_regression) {
+  // Регрессия трёх багов Vulkan, найденных объектным слоем:
+  //  1) общий UBO кадра — последняя UploadMatrices (орто UI) затирала
+  //     матрицы чайника/треугольника при исполнении на GPU;
+  //  2) общий vertex-staging — последний draw затирал вершины предыдущих;
+  //  3) DrawText оставлял ubo_setTexture=1 — следующий кадр сэмплил атлас.
+  DispatchFixture f;
+  RGT_REQUIRE(f.ok);
+  G::Renderer& r = G::GetRenderer();
+  RGT_REQUIRE(r.SwitchBackend(G::Api::Vulkan));
+  G::Scene scene;
+  scene.camera.mode = G::Camera::Mode::Ortho;
+  scene.camera.position = K::vec3<float>(0, 0, 5);
+  scene.Add(new G::Background(K::vec4<float>(0, 0, 0, 1)));
+  G::Mesh tri;
+  G::Vertex vs[3];
+  vs[0].position = K::vec3<float>(-1, -1, 0);
+  vs[1].position = K::vec3<float>(1, -1, 0);
+  vs[2].position = K::vec3<float>(0, 1, 0);
+  for (int i = 0; i < 3; ++i) {
+    vs[i].color = K::vec4<float>(0, 1, 0, 1);
+    vs[i].texcoord = K::vec2<float>(0, 0);
+    tri.vertices.push_back(vs[i]);
+  }
+  scene.Add(new G::MeshObject(tri));
+  G::Scene ui;
+  ui.camera.mode = G::Camera::Mode::Ortho;
+  ui.camera.ortho_left = 0; ui.camera.ortho_right = 64;
+  ui.camera.ortho_bottom = 0; ui.camera.ortho_top = 64;
+  ui.camera.position = K::vec3<float>(0, 0, 5);
+  G::Text* label = new G::Text(K::String("VK"));
+  label->position = K::vec3<float>(2, 2, 0);
+  label->pixel_height = 16;
+  ui.Add(label);
+  // два кадра подряд: второй ловил утечку состояния текста
+  for (int frame = 0; frame < 2; ++frame) {
+    RGT_REQUIRE(r.BeginFrame());
+    scene.Draw();
+    ui.Draw();
+    BYTE px[4] = { 0, 0, 0, 0 };
+    RGT_REQUIRE(r.ReadPixels(32, 32, 1, 1, px));
+    r.EndFrame();
+    RGT_CHECK(px[1] > 200 && px[0] < 50);
+  }
+  RGT_REQUIRE(r.SwitchBackend(G::Api::OpenGL));
+}
+
 RGT_CASE(objects, scene_remove_clear) {
   G::Scene scene;
   G::Object* a = scene.Add(new G::Object());

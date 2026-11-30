@@ -73,7 +73,7 @@ namespace Rinegine::Graphics::Vulkan {
       writes[0].dstSet = set;
       writes[0].dstBinding = 0;
       writes[0].descriptorCount = 1;
-      writes[0].descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
+      writes[0].descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC;
       writes[0].pBufferInfo = &bi;
       writes[1].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
       writes[1].dstSet = set;
@@ -88,8 +88,10 @@ namespace Rinegine::Graphics::Vulkan {
     void BindCurrentSet() {
       State& s = GetState();
       if (!s.frame_open || !s.bound_set) return;
+      const uint32_t dyn_offset = static_cast<uint32_t>(s.current_ubo_offset);
       vkCmdBindDescriptorSets(s.cmd_buffers[s.current_image],
-        VK_PIPELINE_BIND_POINT_GRAPHICS, s.pipeline_layout, 0, 1, &s.bound_set, 0, nullptr);
+        VK_PIPELINE_BIND_POINT_GRAPHICS, s.pipeline_layout, 0, 1, &s.bound_set,
+        1, &dyn_offset);
     }
 
   } // namespace detail

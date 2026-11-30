@@ -57,4 +57,5 @@ docs/
 /cursor_position
 /mod_loader
 /config_demo
+/scene_demo
 /examples/mods/libhello_mod.so

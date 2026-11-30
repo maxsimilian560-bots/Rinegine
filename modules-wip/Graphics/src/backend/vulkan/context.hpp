@@ -226,6 +226,36 @@ namespace Rinegine::Graphics::Vulkan {
       const uint32_t fi = static_cast<uint32_t>(s.frame_count % MaxFramesInFlight);
       vkWaitForFences(s.device, 1, &s.fences[fi], VK_TRUE, UINT64_MAX);
       vkResetFences(s.device, 1, &s.fences[fi]);
+
+      // Граница кадра: сброс bump-указателей и рост staging-буферов по
+      // high-water mark прошлого кадра (фенс уже дождался — безопасно).
+      s.vertex_offset = 0;
+      s.index_offset = 0;
+      s.ubo_slot = 0;
+      s.current_ubo_offset = 0;
+      if (s.vertex_high[fi] > s.vertex_capacity[fi]) {
+        size_t cap = s.vertex_capacity[fi] ? s.vertex_capacity[fi] : 65536;
+        while (cap < s.vertex_high[fi]) cap *= 2;
+        DestroyHostBuffer(s.vertex_buffer[fi], s.vertex_memory[fi], s.vertex_mapped[fi]);
+        if (CreateHostBuffer(cap, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
+              s.vertex_buffer[fi], s.vertex_memory[fi], s.vertex_mapped[fi]))
+          s.vertex_capacity[fi] = cap;
+        else
+          s.vertex_capacity[fi] = 0;
+      }
+      s.vertex_high[fi] = 0;
+      if (s.index_high[fi] > s.index_capacity[fi]) {
+        size_t cap = s.index_capacity[fi] ? s.index_capacity[fi] : 65536;
+        while (cap < s.index_high[fi]) cap *= 2;
+        DestroyHostBuffer(s.index_buffer[fi], s.index_memory[fi], s.index_mapped[fi]);
+        if (CreateHostBuffer(cap, VK_BUFFER_USAGE_INDEX_BUFFER_BIT,
+              s.index_buffer[fi], s.index_memory[fi], s.index_mapped[fi]))
+          s.index_capacity[fi] = cap;
+        else
+          s.index_capacity[fi] = 0;
+      }
+      s.index_high[fi] = 0;
+
       VkResult acq = vkAcquireNextImageKHR(s.device, s.swapchain, UINT64_MAX,
         s.image_available[fi], VK_NULL_HANDLE, &s.current_image);
       if (acq != VK_SUCCESS && acq != VK_SUBOPTIMAL_KHR) return;
@@ -260,8 +290,9 @@ namespace Rinegine::Graphics::Vulkan {
       scissor.extent = s.extent;
       vkCmdSetScissor(cmd, 0, 1, &scissor);
 
+      const uint32_t dyn_offset = static_cast<uint32_t>(s.current_ubo_offset);
       vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, s.pipeline_layout,
-        0, 1, &s.bound_set, 0, nullptr);
+        0, 1, &s.bound_set, 1, &dyn_offset);
       UploadMatrices();
       s.frame_open = true;
     }
@@ -505,10 +536,10 @@ namespace Rinegine::Graphics::Vulkan {
       vkCreateFence(s.device, &fci, nullptr, &s.fences[i]);
     }
 
-    // Descriptor set layout: UBO (binding 0) + сэмплер (binding 1).
+    // Descriptor set layout: динамический UBO (binding 0) + сэмплер (binding 1).
     VkDescriptorSetLayoutBinding bindings[2]{};
     bindings[0].binding = 0;
-    bindings[0].descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
+    bindings[0].descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC;
     bindings[0].descriptorCount = 1;
     bindings[0].stageFlags = VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT;
     bindings[1].binding = 1;
@@ -526,7 +557,7 @@ namespace Rinegine::Graphics::Vulkan {
     pli.pSetLayouts = &s.desc_layout;
     vkCreatePipelineLayout(s.device, &pli, nullptr, &s.pipeline_layout);
     VkDescriptorPoolSize pool_sizes[2] = {
-      { VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, 64 },
+      { VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC, 64 },
       { VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 64 }
     };
     VkDescriptorPoolCreateInfo dpi{};
@@ -536,7 +567,11 @@ namespace Rinegine::Graphics::Vulkan {
     dpi.poolSizeCount = 2;
     dpi.pPoolSizes = pool_sizes;
     vkCreateDescriptorPool(s.device, &dpi, nullptr, &s.desc_pool);
-    if (!CreateHostBuffer(sizeof(FrameUBO), VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT,
+    VkPhysicalDeviceProperties ubo_props{};
+    vkGetPhysicalDeviceProperties(s.physical, &ubo_props);
+    const VkDeviceSize ubo_align = ubo_props.limits.minUniformBufferOffsetAlignment;
+    s.ubo_slot_size = (sizeof(FrameUBO) + ubo_align - 1) & ~(ubo_align - 1);
+    if (!CreateHostBuffer(s.ubo_slot_size * State::UboSlots, VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT,
           s.ubo_buffer, s.ubo_memory, s.ubo_mapped)) {
       Shutdown();
       return false;
@@ -558,18 +593,18 @@ namespace Rinegine::Graphics::Vulkan {
     s.bound_set = s.textures[s.dummy_texture - 1].set;
 
     for (uint32_t i = 0; i < MaxFramesInFlight; ++i) {
-      if (!CreateHostBuffer(65536, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
+      if (!CreateHostBuffer(1048576, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
             s.vertex_buffer[i], s.vertex_memory[i], s.vertex_mapped[i])) {
         Shutdown();
         return false;
       }
-      s.vertex_capacity[i] = 65536;
-      if (!CreateHostBuffer(65536, VK_BUFFER_USAGE_INDEX_BUFFER_BIT,
+      s.vertex_capacity[i] = 1048576;
+      if (!CreateHostBuffer(262144, VK_BUFFER_USAGE_INDEX_BUFFER_BIT,
             s.index_buffer[i], s.index_memory[i], s.index_mapped[i])) {
         Shutdown();
         return false;
       }
-      s.index_capacity[i] = 65536;
+      s.index_capacity[i] = 262144;
     }
 
     s.default_shader = CreateShader(DefaultShaderSource());

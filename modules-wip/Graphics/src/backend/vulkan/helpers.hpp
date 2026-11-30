@@ -16,6 +16,9 @@ namespace Rinegine::Graphics::Vulkan {
       return state;
     }
 
+    /// Определение — texture.hpp (подключается позже в unity-цепочке).
+    void BindCurrentSet();
+
     uint32_t FindMemoryType(uint32_t type_bits, VkMemoryPropertyFlags props) {
       State& s = GetState();
       VkPhysicalDeviceMemoryProperties mp;
@@ -230,7 +233,14 @@ namespace Rinegine::Graphics::Vulkan {
       ubo.model = s.model;
       ubo.setTexture = s.ubo_setTexture;
       ubo.colorSet = s.ubo_colorSet;
-      __builtin_memcpy(s.ubo_mapped, &ubo, sizeof(ubo));
+      // Свой слот кольца на каждый draw: GPU исполняет команды позже, и
+      // общий UBO затёрся бы последней записью кадра.
+      const uint32_t slot = s.ubo_slot % State::UboSlots;
+      s.current_ubo_offset = slot * s.ubo_slot_size;
+      __builtin_memcpy(static_cast<BYTE*>(s.ubo_mapped) + s.current_ubo_offset,
+                       &ubo, sizeof(ubo));
+      ++s.ubo_slot;
+      BindCurrentSet(); // переbind с новым динамическим смещением
     }
 
     void UploadVertices(const Vertex* verts, size_t count) {
@@ -238,19 +248,19 @@ namespace Rinegine::Graphics::Vulkan {
       const uint32_t fi = static_cast<uint32_t>(s.frame_count % MaxFramesInFlight);
       const size_t needed = count * sizeof(Vertex);
       if (needed > s.vertex_capacity[fi]) {
-        DestroyHostBuffer(s.vertex_buffer[fi], s.vertex_memory[fi], s.vertex_mapped[fi]);
-        size_t cap = s.vertex_capacity[fi] ? s.vertex_capacity[fi] : 65536;
-        while (cap < needed) cap *= 2;
-        if (!CreateHostBuffer(cap, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
-              s.vertex_buffer[fi], s.vertex_memory[fi], s.vertex_mapped[fi])) {
-          s.vertex_capacity[fi] = 0;
-          return;
-        }
-        s.vertex_capacity[fi] = cap;
+        // Не влезает — рост на границе следующего кадра по high-water.
+        if (needed > s.vertex_high[fi]) s.vertex_high[fi] = needed;
+        return;
       }
-      __builtin_memcpy(s.vertex_mapped[fi], verts, needed);
-      VkDeviceSize offset = 0;
+      // Bump-аллокация: каждый draw кадра — свой диапазон (при переполнении
+      // wrap на 0; ёмкость растёт по high-water mark следующего кадра).
+      size_t off = (s.vertex_offset + 15) & ~static_cast<size_t>(15);
+      if (off + needed > s.vertex_capacity[fi]) off = 0;
+      __builtin_memcpy(static_cast<BYTE*>(s.vertex_mapped[fi]) + off, verts, needed);
+      VkDeviceSize offset = off;
       vkCmdBindVertexBuffers(s.cmd_buffers[s.current_image], 0, 1, &s.vertex_buffer[fi], &offset);
+      s.vertex_offset = off + needed;
+      if (s.vertex_offset > s.vertex_high[fi]) s.vertex_high[fi] = s.vertex_offset;
     }
 
     void UploadIndices(const uint32_t* indices, size_t count) {
@@ -258,18 +268,15 @@ namespace Rinegine::Graphics::Vulkan {
       const uint32_t fi = static_cast<uint32_t>(s.frame_count % MaxFramesInFlight);
       const size_t needed = count * sizeof(uint32_t);
       if (needed > s.index_capacity[fi]) {
-        DestroyHostBuffer(s.index_buffer[fi], s.index_memory[fi], s.index_mapped[fi]);
-        size_t cap = s.index_capacity[fi] ? s.index_capacity[fi] : 65536;
-        while (cap < needed) cap *= 2;
-        if (!CreateHostBuffer(cap, VK_BUFFER_USAGE_INDEX_BUFFER_BIT,
-              s.index_buffer[fi], s.index_memory[fi], s.index_mapped[fi])) {
-          s.index_capacity[fi] = 0;
-          return;
-        }
-        s.index_capacity[fi] = cap;
+        if (needed > s.index_high[fi]) s.index_high[fi] = needed;
+        return;
       }
-      __builtin_memcpy(s.index_mapped[fi], indices, needed);
-      vkCmdBindIndexBuffer(s.cmd_buffers[s.current_image], s.index_buffer[fi], 0, VK_INDEX_TYPE_UINT32);
+      size_t off = (s.index_offset + 3) & ~static_cast<size_t>(3);
+      if (off + needed > s.index_capacity[fi]) off = 0;
+      __builtin_memcpy(static_cast<BYTE*>(s.index_mapped[fi]) + off, indices, needed);
+      vkCmdBindIndexBuffer(s.cmd_buffers[s.current_image], s.index_buffer[fi], off, VK_INDEX_TYPE_UINT32);
+      s.index_offset = off + needed;
+      if (s.index_offset > s.index_high[fi]) s.index_high[fi] = s.index_offset;
     }
 
     void TransitionImage(VkImage image, VkImageLayout oldL, VkImageLayout newL,

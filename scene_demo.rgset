@@ -1,0 +1,21 @@
+// Пример: сцена объектов + runtime-переключение OpenGL↔Vulkan.
+// Сначала собрать библиотеки (rgcmd требует путь с директорией):
+//   echo "$PWD/linux-wkernel.rgset" | ./bin/rgcmd
+//   echo "$PWD/linux-wgraphics.rgset" | ./bin/rgcmd
+// Затем из корня фреймворка:  echo "$PWD/scene_demo.rgset" | ./bin/rgcmd
+// Запуск: ./scene_demo [--frames=N] [--check]
+set{
+  var{
+    name = scene_demo,
+    bit = 64,
+    source = "examples/scene_demo.cpp",
+    include = "-I./ -Ivendor/include -I/usr/include/freetype2",
+    link = "-lrg-wip-graphics -lrg-wip-kernel",
+    libs = "-L./ -lfreetype -lGL -lX11 -lvulkan -lshaderc_shared -lwayland-client -lxkbcommon",
+    flags = "-DRG_DEBUG -g -std=c++23",
+  },
+  mode{
+    debug,
+    console
+  }
+}

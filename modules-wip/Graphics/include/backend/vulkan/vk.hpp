@@ -138,6 +138,20 @@ namespace Rinegine::Graphics::Vulkan {
       void* index_mapped[MaxFramesInFlight] = {};
       size_t index_capacity[MaxFramesInFlight] = {}; ///< байт
 
+      /// Кольцо UBO: каждый draw кадра получает свой слот (динамический
+      /// descriptor), иначе последняя UploadMatrices затёрла бы матрицы
+      /// всех предыдущих draw'ов кадра при исполнении на GPU.
+      static constexpr uint32_t UboSlots = 256;
+      VkDeviceSize ubo_slot_size = 0;      ///< sizeof(FrameUBO), выровненный
+      uint32_t ubo_slot = 0;               ///< следующий слот в кадре
+      VkDeviceSize current_ubo_offset = 0; ///< динамическое смещение привязки
+      /// Bump-указатели staging-буферов внутри кадра (каждый draw — свой
+      /// диапазон; рост буфера — только на границе кадра по high-water).
+      size_t vertex_offset = 0;
+      size_t index_offset = 0;
+      size_t vertex_high[MaxFramesInFlight] = {};
+      size_t index_high[MaxFramesInFlight] = {};
+
       Kernel::Array<ShaderRecord> shaders; ///< хэндл = индекс+1
       Kernel::Array<BufferRecord> buffers; ///< хэндл = индекс+1
       Kernel::Array<TextureRecord> textures; ///< хэндл = индекс+1
