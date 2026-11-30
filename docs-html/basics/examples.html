@@ -35,8 +35,9 @@ echo "$PWD/linux-wgraphics.rgset" | ./bin/rgcmd    # librg-wip-graphics.a (дл�
   <table class="params">
     <tr><th>Пример</th><th>Что показывает</th><th>Запуск</th></tr>
     <tr><td><code>graphics_demo.rgset</code></td><td>окно, вращающийся треугольник, текст FreeType, события resize/close</td><td><code>./graphics_demo [--frames=N]</code></td></tr>
-    <tr><td><code>graphics_teapot.rgset</code></td><td>вращающийся чайник: процедурная геометрия (тела вращения Chaikin-профилей + трубки носика/ручки), аналитические нормали, Lambert, перспектива, DrawMesh; <code>--check</code> — readback центрального пикселя</td><td><code>./graphics_teapot [--frames=N] [--check]</code></td></tr>
-    <tr><td><code>graphics_effects.rgset</code></td><td>эффекты: plasma (CPU-текстура 128×128, обновление каждый кадр, TextureData/BindTexture) и stars (220 частиц с перспективной проекцией)</td><td><code>./graphics_effects [--frames=N] [--effect=plasma|stars]</code></td></tr>
+    <tr><td><code>graphics_teapot.rgset</code></td><td>вращающийся чайник через <b>MeshObject + Scene + Camera</b>: процедурная геометрия (Chaikin-профили + трубки), нормали, Lambert; <code>--check</code> — readback центрального пикселя</td><td><code>./graphics_teapot [--frames=N] [--check]</code></td></tr>
+    <tr><td><code>graphics_effects.rgset</code></td><td>эффекты через объекты: plasma (<b>Sprite</b> с динамической текстурой, UpdateFramePixels) и stars (<b>Object3D</b> с перестраиваемой геометрией, 220 частиц)</td><td><code>./graphics_effects [--frames=N] [--effect=plasma|stars]</code></td></tr>
+    <tr><td><code>scene_demo.rgset</code></td><td>сцена объектов (фон + чайник + спрайт + текст-лейбл) и <b>runtime-переключение OpenGL↔Vulkan</b> каждые 30 кадров с авто-пересозданием ресурсов; <code>--check</code> — readback после каждого переключения</td><td><code>./scene_demo [--frames=N] [--check]</code></td></tr>
     <tr><td><code>cursor_position.rgset</code></td><td>системный: глобальная позиция курсора (X11::Window::cursor_position / XQueryPointer) + события мыши</td><td><code>./cursor_position [--frames=N]</code></td></tr>
   </table>
 

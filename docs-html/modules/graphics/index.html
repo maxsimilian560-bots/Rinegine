@@ -16,7 +16,9 @@
   </div><br>
   <p>Графический модуль новой архитектуры: <b>математика</b>, <b>бэкенды
   рендера</b> (OpenGL / Vulkan / DirectX) и <b>платформенный слой</b>
-  (X11 / Wayland / Android). Бэкенды — отдельные пространства имён с
+  (X11 / Wayland / Android), <b>средний уровень</b> (диспетчеризация +
+  Renderer с runtime-переключением API) и <b>высокий уровень</b> (иерархия
+  Object, Scene/Camera). Бэкенды — отдельные пространства имён с
   одинаковыми именами функций; платформенный слой даёт окно и нативные
   хэндлы для бэкенда. Вход:
   <code class="clickable-code" onclick="copyClickableText(this)">#include &lt;Rinegine/WIP/Graphics&gt;<span class="click-tooltip">Нажмите для копирования</span></code></p>
@@ -30,9 +32,11 @@
     <tr><td><a href="vulkan.html">Vulkan</a></td><td><code>backend/vulkan/</code></td><td>Xlib surface, GLSL→SPIR-V (shaderc), текстуры/текст/буферы.</td></tr>
     <tr><td><a href="directx.html">DirectX</a></td><td><code>backend/directx/</code></td><td>D3D11 (Win32), HLSL; compile-тест MinGW.</td></tr>
     <tr><td><a href="platforms.html">Платформы</a></td><td><code>include/platform/</code></td><td><code>X11::Window</code>, <code>Wayland::Window</code>, <code>Android::Window</code>.</td></tr>
+    <tr><td><a href="objects.html">Средний/высокий уровень</a></td><td><code>include/med/</code>, <code>include/high/</code></td><td>Renderer, диспетчеризация бэкендов; Object → Sprite/Object3D/MeshObject/Text/Background, Scene, Camera.</td></tr>
   </table>
-  <p>Старый GLFW-слой (<code>low/med/high</code>) подключается только при
-  <code>RG_GRAPHICS_LEGACY_GLFW</code> и в новой сборке не используется.</p>
+  <p>Старый GLFW-слой (<code>low/med/high</code>) удалён: его заменили
+  backend/ (собственный загрузчик GL) и platform/ (X11/Wayland/Android).
+  Вендор glfw остаётся в <code>vendor/</code>.</p>
 
   <h2>Быстрый старт</h2>
   <code class="clickable-code" onclick="copyClickableText(this)">echo "$PWD/linux-wkernel.rgset" | ./bin/rgcmd
@@ -56,7 +60,7 @@ echo "$PWD/graphics_demo.rgset" | ./bin/rgcmd
   <h2>Тесты</h2>
   <code class="clickable-code" onclick="copyClickableText(this)">tests/modules-wip/Graphics/build.sh
 tests/modules-wip/Graphics/run_tests.sh<span class="click-tooltip">Нажмите для копирования</span></code>
-  <p>81 кейс в 13 сюитах; <code>run_tests.sh</code> сам поднимает Xvfb
+  <p>94 кейса в 15 сюитах (включая dispatch и objects); <code>run_tests.sh</code> сам поднимает Xvfb
   (Mesa llvmpipe / vulkan-swrast) и headless-weston. Для текста нужен
   <code>ttf-dejavu</code>. Подробный справочник сигнатур — в doxygen
   (<code>doxygen Doxyfile</code>).</p>

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Объекты и Renderer — Graphics — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Средний/высокий уровень: объекты и Renderer
+  </div><br>
+  <p>Референс — <code>RG_Object::Standart/Sprite/Background</code> из 0.2.1,
+  переведённый в новый стиль (CamelCase, пространства имён, без
+  <code>RG_</code>-типов). Средний уровень (<code>include/med/</code>) —
+  диспетчеризация бэкендов и Renderer; высокий (<code>include/high/</code>) —
+  иерархия объектов, сцена и камера. Всё в
+  <code>Rinegine::Graphics</code>, header-only поверх контракта
+  <a href="backend-api.html">backend/api.hpp</a>.</p>
+
+  <h2>Иерархия объектов</h2>
+  <span class="sig">class Object {                 // базовый рисуемый объект
+  Kernel::vec3&lt;float&gt; position, rotation, scale;  // rotation — ГРАДУСЫ, X→Y→Z
+  Kernel::vec4&lt;float&gt; color;  bool visible;  Kernel::String name;
+  virtual void Draw();
+  virtual void OnBackendChanged();   // после смены API: обнулить GPU-хэндлы
+  void ApplyTransform();             // position/rotation/scale → слот Model
+};
+class Sprite : public Object {       // 2D-quad + покадровая анимация
+  Kernel::vec2&lt;float&gt; size;  float fps;  size_t frame_index;
+  void AddFrame(const TextureDesc&amp;);          // CPU-копия пикселей
+  void UpdateFramePixels(size_t idx, const BYTE*); // динамические текстуры
+  void Update(float dt);  size_t FrameCount() const;
+};
+class Object3D : public Object {     // 3D: меш + опциональная текстура
+  Mesh geometry;                     // CPU-копия (переживает смену API)
+  void SetTexture(const TextureDesc&amp;);
+};
+class MeshObject : public Object3D { // «мэш» иерархии (имя Mesh занято
+  void SetGeometry(const Mesh&amp;);     //  структурой данных в backend/api.hpp)
+  const Mesh&amp; GetGeometry() const;
+};
+class Text : public Object {         // FreeType-растр текущего бэкенда
+  Kernel::String content, font_path; uint32_t pixel_height; float text_scale;
+};
+class Background : public Object {   // цвет очистки + полноэкранная текстура
+  void SetTexture(const TextureDesc&amp;);
+};</span>
+  <p>Текстуры/шрифты хранятся CPU-копиями и лениво загружаются в GPU
+  текущего бэкенда; <code>OnBackendChanged()</code> обнуляет хэндлы (старые
+  умерли вместе с бэкендом), следующая отрисовка пересоздаёт их.</p>
+
+  <h2>Scene и Camera</h2>
+  <span class="sig">class Camera {
+  enum class Mode { Perspective, Ortho };
+  Kernel::vec3&lt;float&gt; position, rotation;  Mode mode;
+  float fovy, aspect, near_plane, far_plane;
+  float ortho_left, ortho_right, ortho_bottom, ortho_top;
+  void Apply();   // View = rotate(-rotation)·translate(-position), Projection
+};
+class Scene {                        // владеет объектами (Add берёт владение)
+  Camera camera;
+  Object* Add(Object*);  void Remove(Object*);  void Clear();
+  size_t Count() const;  Object* At(size_t);
+  void Draw();                       // камера + все видимые объекты
+  bool SwitchBackend(Api);           // смена API + OnBackendChanged всем
+};</span>
+
+  <h2>Renderer и runtime-переключение API</h2>
+  <span class="sig">enum class Api { OpenGL, Vulkan, DirectX };
+class Renderer {                     // глобальный: GetRenderer()
+  bool Init(Api, const BackendInitParams&amp;);
+  void Shutdown();
+  bool SwitchBackend(Api);           // ТОЛЬКО на границе кадра
+  bool BeginFrame();  void EndFrame();   // EndFrame = Present
+  Api CurrentApi() const;  bool FrameOpen() const;
+  // проброс контракта: Clear/DrawMesh/DrawPolygons/DrawText/текстуры/
+  // буферы/шейдеры/матрицы/ReadPixels/SetViewport/...
+};
+Renderer&amp; GetRenderer();</span>
+  <p><code>SwitchBackend</code> выключает старый бэкенд и инициализирует
+  новый с теми же <code>BackendInitParams</code>; внутри открытого кадра
+  отказывает (false + лог). GPU-ресурсы теряются —
+  <code>Scene::SwitchBackend</code> автоматически вызывает
+  <code>OnBackendChanged()</code> всем объектам, и сцена продолжает
+  рисоваться. Проверено readback'ом: <code>scene_demo --check</code>
+  (OpenGL→Vulkan→OpenGL, центральный пиксель чайника в обоих API).</p>
+
+  <h2>Диспетчеризация: if vs указатели на функции</h2>
+  <p>Два механизма реализованы и сравнены микробенчмарком
+  <code>dispatch.benchmark</code> (200 000 итераций × 4 вызова
+  SetMatrixMode/LoadIdentity/Translatef/Rotatef, минимум из 3 прогонов,
+  Xvfb + Mesa llvmpipe, clang -O2):</p>
+  <table class="params">
+    <tr><th>Прогон</th><th>Таблица указателей, нс/вызов</th><th>if-ветвление, нс/вызов</th></tr>
+    <tr><td>полный набор, SSE2</td><td>19.70</td><td>16.80</td></tr>
+    <tr><td>только dispatch, SSE2</td><td>15.89</td><td>16.06</td></tr>
+    <tr><td>только dispatch, AVX</td><td>17.03</td><td>16.41</td></tr>
+    <tr><td>гибрид, SSE2</td><td>15.97</td><td>16.63</td></tr>
+    <tr><td>гибрид, AVX</td><td>19.89</td><td>19.63</td></tr>
+  </table>
+  <p>Разница — в пределах шума (вызовы включают работу GL); if никогда не
+  медленнее таблицы. Выбор: <b>горячие пути</b> (матрицы, отрисовка, кадр) —
+  if-ветвление <code>DispatchIf</code> (прямые вызовы, предсказание
+  переходов, инлайнинг); <b>холодные пути</b> (создание ресурсов) — таблица
+  <code>BackendApi</code> (единый источник контракта, компактность).
+  DirectX-ячейки вне контракта этапа 1 (буферы/текстуры/шрифты) —
+  безопасные заглушки.</p>
+
+  <h2>Пример</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">using namespace Rinegine::Graphics;
+
+GetRenderer().Init(Api::OpenGL, params);
+Scene scene;
+scene.camera.position = Kernel::vec3&lt;float&gt;(0, 0.75f, 4.5f);
+scene.Add(new Background(Kernel::vec4&lt;float&gt;(0.07f, 0.09f, 0.14f, 1)));
+MeshObject* teapot = new MeshObject(build_teapot());
+scene.Add(teapot);
+
+while (!win.should_close()) {
+  win.poll_events();
+  teapot-&gt;rotation.y += 0.6f;
+  GetRenderer().BeginFrame();
+  scene.Draw();
+  GetRenderer().EndFrame();
+  // на границе кадра можно сменить API:
+  // scene.SwitchBackend(Api::Vulkan);
+}<span class="click-tooltip">Нажмите для копирования</span></code>
+
+  <h2>Тесты</h2>
+  <p><code>test_dispatch.hpp</code> — сюит <code>dispatch</code> (5):
+  таблица/заглушки, lifecycle кадра, отказ mid-frame, переключение
+  GL↔VK с readback, бенчмарк. <code>test_objects.hpp</code> — сюит
+  <code>objects</code> (8): transform, анимация спрайта, геометрия
+  MeshObject, рендер сцены, текст, пересоздание ресурсов при переключении,
+  регрессия мульти-draw кадра Vulkan (общий UBO/staging, утечка состояния
+  DrawText), Remove/Clear.</p>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

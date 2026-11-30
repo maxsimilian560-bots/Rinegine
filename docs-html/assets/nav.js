@@ -44,7 +44,8 @@
         { title: "OpenGL", href: "modules/graphics/opengl.html" },
         { title: "Vulkan", href: "modules/graphics/vulkan.html" },
         { title: "DirectX", href: "modules/graphics/directx.html" },
-        { title: "Платформы (X11/Wayland/Android)", href: "modules/graphics/platforms.html" }
+        { title: "Платформы (X11/Wayland/Android)", href: "modules/graphics/platforms.html" },
+        { title: "Объекты и Renderer", href: "modules/graphics/objects.html" }
       ]},
       { title: "Audio", href: "modules/audio/index.html" },
       { title: "Net", href: "modules/net/index.html" },

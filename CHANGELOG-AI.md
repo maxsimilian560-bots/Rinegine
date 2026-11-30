@@ -5,6 +5,46 @@
 Ветка `main` и релизные теги не трогаются. Хеши — после чистки истории
 (старые хеши до 2026-11-28 недействительны).
 
+# [0.3.0/graphics-objects] — 2026-11-30 (`5f09280`, `0fd48e9` и далее)
+
+## ADD
+
+> Graphics — средний уровень (`include/med/`)
+
+- `med/backend_dispatch.hpp` — `Api {OpenGL, Vulkan, DirectX}`, `BackendApi` (таблица указателей на функции универсального контракта, 44 ячейки), `GetBackendApi(Api)`; DirectX-ячейки вне контракта этапа 1 (буферы/текстуры/шрифты) — безопасные заглушки. `DispatchIf` — if-диспетчеризация горячих функций.
+- `med/renderer.hpp` — `Renderer` + глобальный `GetRenderer()`: Init/Shutdown, кадры BeginFrame/EndFrame, **runtime-переключение бэкенда `SwitchBackend(Api)` только на границе кадра** (внутри открытого кадра — отказ + лог), проброс контракта. Диспетчеризация гибридная: горячие пути (матрицы/отрисовка/кадр) — if (`DispatchIf`), холодные (ресурсы) — таблица. Выбор обоснован микробенчмарком `dispatch.benchmark`: if и таблица статистически неразличимы (15.9–19.9 нс/вызов вместе с работой GL, минимум из 3, 800k вызовов); if никогда не медленнее — прямые вызовы взяты для горячих путей. Числа всех прогонов — в docs-html objects.html.
+
+> Graphics — высокий уровень (`include/high/`), референс 0.2.1 RG_Object
+
+- Иерархия в `Rinegine::Graphics` (CamelCase, без RG_ типов): базовый `Object` (position/rotation/scale в градусах, color, visible, name; `ApplyTransform`, виртуальные `Draw`/`OnBackendChanged`) → `Sprite` (2D-quad, кадры анимации CPU-копиями, fps/Update, `UpdateFramePixels` для динамических текстур), `Object3D` (меш + текстура), `MeshObject` («мэш»; имя Mesh занято структурой данных backend/api.hpp), `Text` (FreeType, ленивый шрифт), `Background` (цвет очистки + полноэкранная текстура с save/restore матриц камеры).
+- `Camera` (Perspective/Ortho, View = rotate(-rotation)·translate(-position)) и `Scene` (владеет объектами, Add/Remove/Clear/Draw, `SwitchBackend` = смена API + `OnBackendChanged` всем — авто-пересоздание текстур/шрифтов из CPU-копий).
+- GPU-ресурсы объектов хранятся CPU-копиями и лениво загружаются в текущий бэкенд; после смены API хэндлы обнуляются и пересоздаются при следующей отрисовке.
+
+> Examples
+
+- `graphics_teapot` переписан через `MeshObject + Scene + Camera + Renderer` (геометрия вынесена в `examples/teapot_geometry.hpp`, общая с scene_demo); `--check` readback центра (192,188,171).
+- `graphics_effects` переписан через объекты: plasma — `Sprite` с `UpdateFramePixels` каждый кадр; stars — `Object3D` с перестраиваемой геометрией (220 частиц).
+- Новый `examples/scene_demo.cpp` + `scene_demo.rgset`: сцена (фон + чайник + спрайт-шахматка + текст-лейбл текущего API), **runtime-переключение OpenGL↔Vulkan каждые 30 кадров**; проверено под Xvfb: 75 кадров, 2 переключения, `--check` readback после каждого (Vulkan 166,162,148; OpenGL 137,134,122 — чайник в обоих API).
+
+> Tests
+
+- Сюит `dispatch` (5): таблица/заглушки, lifecycle кадра, отказ mid-frame, переключение GL↔VK с readback, микробенчмарк if vs указатели (числа в выводе).
+- Сюит `objects` (8): transform, анимация спрайта, MeshObject, рендер сцены, текст, авто-пересоздание ресурсов при переключении, **регрессия мульти-draw кадра Vulkan**, Remove/Clear. Всего Graphics: 94 кейса, 15 сюитов (94/94 clang SSE2 и AVX).
+
+## FIX
+
+> Graphics — Vulkan: три бага мульти-draw кадра (найдены объектным слоем)
+
+- **Общий UBO кадра**: последняя `UploadMatrices` (например, орто-проекция UI) затирала матрицы всех предыдущих draw'ов кадра при исполнении на GPU → объекты рендерились с чужой проекцией. Фикс: кольцо из 256 UBO-слотов + `VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC`, свой слот на каждый draw, переbind с динамическим смещением.
+- **Общий vertex/index staging**: последний draw затирал вершины/индексы предыдущих. Фикс: bump-аллокация внутри кадра (каждый draw — свой диапазон; старт 1 МБ вершины / 256 КБ индексы), рост буфера по high-water mark только на границе кадра (после фенса).
+- **Утечка состояния DrawText**: `ubo_setTexture=1` и atlas-set оставались после текста → следующий кадр сэмплил атлас шрифта (чёрный рендер). Фикс: save/restore bound_set/ubo_setTexture/ubo_colorSet вокруг отрисовки текста.
+
+## CHORE
+
+- **Удалён legacy GLFW-слой** `include/low`, `src/low`, `src/med`, `src/high` и макрос `RG_GRAPHICS_LEGACY_GLFW` (дублировал backend/platform; одобнено пользователем). Вендор glfw остаётся в vendor/. Цепочки include/set.hpp и src/set.hpp очищены; med/high теперь подключаются безусловно.
+- Docs: новая страница `docs-html/modules/graphics/objects.html` (иерархия, Renderer, переключение, бенчмарк с числами); обновлены graphics/index (слои, удаление legacy, 94 теста), vulkan.html (UBO-кольцо, staging, DrawText), каталог примеров (+scene_demo), nav.js, README тестов.
+- Проверено: Graphics 94/94 (SSE2+AVX), Kernel 267/267, все 6 примеров rgcmd rc=0, runtime примеров под Xvfb rc=0, doxygen 0 errors, docs-html 0 битых ссылок.
+
 # [0.3.0/overnight] — 2026-11-30 (`4624bf6`, `47ec3af` и далее)
 
 ## ADD
