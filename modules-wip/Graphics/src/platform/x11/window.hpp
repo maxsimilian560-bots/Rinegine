@@ -205,6 +205,16 @@ namespace Rinegine::Graphics::X11 {
 
   Kernel::vec2<uint32_t> Window::size() const { return { width, height }; }
 
+  Kernel::vec2<int32_t> Window::cursor_position() const {
+    if (!init_done) return { 0, 0 };
+    ::Window root_ret = 0, child_ret = 0;
+    int root_x = 0, root_y = 0, win_x = 0, win_y = 0;
+    unsigned int mask = 0;
+    XQueryPointer(display, root, &root_ret, &child_ret,
+                  &root_x, &root_y, &win_x, &win_y, &mask);
+    return { root_x, root_y };
+  }
+
   void Window::set_title(const Kernel::String& new_title) {
     if (!init_done) return;
     title = new_title;

@@ -225,6 +225,12 @@ namespace Rinegine {
       }
       bool operator!=(const Array& other) const { return !(*this == other); }
 
+      /// Sorts the elements in place (Algo::sort, default operator<).
+      template <class Comp = Algo::Less>
+      void sort(Comp comp = Comp{}) {
+        Algo::sort(begin(), end(), comp);
+      }
+
       //[resize]
       void reserve(size_t n_elements) {
         size_t nreal_size =

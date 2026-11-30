@@ -64,6 +64,9 @@ namespace Rinegine::Graphics::X11 {
     void* native_window();
     /// Текущий размер клиентской области.
     Kernel::vec2<uint32_t> size() const;
+    /// Глобальная позиция курсора (XQueryPointer по корневому окну),
+    /// в координатах экрана; {0,0} если окно не создано.
+    Kernel::vec2<int32_t> cursor_position() const;
 
     /// Заголовок окна.
     void set_title(const Kernel::String& new_title);

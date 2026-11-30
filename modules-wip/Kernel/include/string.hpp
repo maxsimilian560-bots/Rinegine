@@ -248,6 +248,117 @@ namespace Rinegine {
       }
       bool contains(const Base_String& needle) const { return find(needle) != npos; }
       bool contains(const type* needle) const { return find(needle) != npos; }
+
+      // --- convenience utilities (no std; CharTraits/Algo based) ---
+
+      /**
+       * @brief Single-character string. Named factory because
+       * Base_String(type) would resolve to the reserve-capacity
+       * Base_String(size_t) constructor.
+       */
+      static Base_String from_char(type ch) {
+        Base_String result;
+        result += ch;
+        return result;
+      }
+
+      /// ASCII whitespace test used by the trim family.
+      static bool is_space(type ch) {
+        return ch == ' ' || ch == '\t' || ch == '\n' ||
+               ch == '\r' || ch == '\v' || ch == '\f';
+      }
+
+      /// Copy without leading ASCII whitespace.
+      Base_String trim_left() const {
+        size_t b = 0;
+        while (b < size() && is_space(m_buffer[b])) ++b;
+        return substr(b);
+      }
+      /// Copy without trailing ASCII whitespace.
+      Base_String trim_right() const {
+        size_t e = size();
+        while (e > 0 && is_space(m_buffer[e - 1])) --e;
+        return substr(0, e);
+      }
+      /// Copy without leading and trailing ASCII whitespace.
+      Base_String trim() const {
+        size_t b = 0, e = size();
+        while (b < e && is_space(m_buffer[b])) ++b;
+        while (e > b && is_space(m_buffer[e - 1])) --e;
+        return substr(b, e - b);
+      }
+
+      /**
+       * @brief Splits by a delimiter string into parts (empty parts
+       * kept, including a trailing one after a final delimiter).
+       * An empty delimiter splits into single characters.
+       */
+      Array<Base_String> split(const type* delim) const {
+        Array<Base_String> parts;
+        size_t dlen = delim ? CharTraits<type>::length(delim) : 0;
+        if (dlen == 0) {
+          for (size_t i = 0; i < size(); ++i)
+            parts.push_back(from_char(m_buffer[i]));
+          return parts;
+        }
+        size_t start = 0;
+        for (;;) {
+          size_t hit = find(delim, start);
+          if (hit == npos) {
+            parts.push_back(substr(start));
+            return parts;
+          }
+          parts.push_back(substr(start, hit - start));
+          start = hit + dlen;
+        }
+      }
+      Array<Base_String> split(const Base_String& delim) const {
+        return split(delim.c_str());
+      }
+
+      /**
+       * @brief Replaces every non-overlapping occurrence of @p from
+       * with @p to. An empty @p from returns a copy unchanged.
+       */
+      Base_String replace(const type* from, const type* to) const {
+        size_t flen = from ? CharTraits<type>::length(from) : 0;
+        if (flen == 0) return *this;
+        Base_String result;
+        size_t start = 0;
+        for (;;) {
+          size_t hit = find(from, start);
+          if (hit == npos) {
+            result += substr(start);
+            return result;
+          }
+          result += substr(start, hit - start);
+          if (to) result += to;
+          start = hit + flen;
+        }
+      }
+      Base_String replace(const Base_String& from, const Base_String& to) const {
+        return replace(from.c_str(), to.c_str());
+      }
+
+      /// ASCII-lowercased copy (non-ASCII bytes, e.g. UTF-8, untouched).
+      Base_String to_lower() const {
+        Base_String result;
+        for (size_t i = 0; i < size(); ++i) {
+          type ch = m_buffer[i];
+          result += (ch >= 'A' && ch <= 'Z') ? static_cast<type>(ch - 'A' + 'a') : ch;
+        }
+        return result;
+      }
+      /// ASCII-uppercased copy (non-ASCII bytes, e.g. UTF-8, untouched).
+      Base_String to_upper() const {
+        Base_String result;
+        for (size_t i = 0; i < size(); ++i) {
+          type ch = m_buffer[i];
+          result += (ch >= 'a' && ch <= 'z') ? static_cast<type>(ch - 'a' + 'A') : ch;
+        }
+        return result;
+      }
+
       Base_String& operator=(Base_String in) {
         m_buffer.reserve(in.size() + 1);
         m_buffer.resize(in.size());
