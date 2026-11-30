@@ -52,3 +52,9 @@ docs/
 /kernel_tools
 /graphics_demo
 /run_demo
+/graphics_teapot
+/graphics_effects
+/cursor_position
+/mod_loader
+/config_demo
+/examples/mods/libhello_mod.so

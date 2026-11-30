@@ -1,0 +1,21 @@
+// Пример: вращающийся чайник (процедурная геометрия), X11 + OpenGL.
+// Сначала собрать библиотеки (rgcmd требует путь с директорией):
+//   echo "$PWD/linux-wkernel.rgset" | ./bin/rgcmd
+//   echo "$PWD/linux-wgraphics.rgset" | ./bin/rgcmd
+// Затем из корня фреймворка:  echo "$PWD/graphics_teapot.rgset" | ./bin/rgcmd
+// Запуск: ./graphics_teapot [--frames=N]
+set{
+  var{
+    name = graphics_teapot,
+    bit = 64,
+    source = "examples/graphics_teapot.cpp",
+    include = "-I./ -Ivendor/include -I/usr/include/freetype2",
+    link = "-lrg-wip-graphics -lrg-wip-kernel",
+    libs = "-L./ -lfreetype -lGL -lX11 -lvulkan -lshaderc_shared -lwayland-client -lxkbcommon",
+    flags = "-DRG_DEBUG -g -std=c++23",
+  },
+  mode{
+    debug,
+    console
+  }
+}

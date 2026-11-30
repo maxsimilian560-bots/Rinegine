@@ -1,0 +1,20 @@
+// Системный пример: загрузка модов через Meta-конфиг (examples/mods/mods.ini).
+// Сначала собрать библиотеку (rgcmd требует путь с директорией):
+//   echo "$PWD/linux-wkernel.rgset" | ./bin/rgcmd
+// Затем из корня фреймворка:  echo "$PWD/mod_loader.rgset" | ./bin/rgcmd
+// Запуск: ./mod_loader [--config=path]
+set{
+  var{
+    name = mod_loader,
+    bit = 64,
+    source = "examples/mod_loader.cpp",
+    include = "-I./",
+    link = "-lrg-wip-kernel",
+    libs = "-L./ -ldl",
+    flags = "-DRG_DEBUG -g -std=c++23",
+  },
+  mode{
+    debug,
+    console
+  }
+}

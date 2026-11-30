@@ -133,6 +133,24 @@ RGT_CASE(x11, title) {
   XFree(name);
 }
 
+RGT_CASE(x11, cursor_position) {
+  X11::Window uninit;
+  RGT_CHECK(uninit.cursor_position().x == 0 && uninit.cursor_position().y == 0);
+  X11::Window w;
+  G::WindowSettings s;
+  s.resolution = K::vec2<uint32_t>(100, 100);
+  RGT_REQUIRE(w.init(s));
+  Display* d = static_cast<Display*>(w.native_display());
+  XWarpPointer(d, None, DefaultRootWindow(d), 0, 0, 0, 0, 50, 40);
+  XSync(d, False);
+  K::vec2<int32_t> pos = w.cursor_position();
+  RGT_CHECK(pos.x == 50 && pos.y == 40);
+  XWarpPointer(d, None, DefaultRootWindow(d), 0, 0, 0, 0, 7, 9);
+  XSync(d, False);
+  pos = w.cursor_position();
+  RGT_CHECK(pos.x == 7 && pos.y == 9);
+}
+
 RGT_CASE(x11, opengl_integration) {
   // Полная цепь: платформа X11 → визуал OpenGL → контекст → рендер → readback.
   Display* probe = nullptr;

@@ -1,0 +1,21 @@
+// Пример: эффекты plasma/stars, X11 + OpenGL.
+// Сначала собрать библиотеки (rgcmd требует путь с директорией):
+//   echo "$PWD/linux-wkernel.rgset" | ./bin/rgcmd
+//   echo "$PWD/linux-wgraphics.rgset" | ./bin/rgcmd
+// Затем из корня фреймворка:  echo "$PWD/graphics_effects.rgset" | ./bin/rgcmd
+// Запуск: ./graphics_effects [--frames=N] [--effect=plasma|stars]
+set{
+  var{
+    name = graphics_effects,
+    bit = 64,
+    source = "examples/graphics_effects.cpp",
+    include = "-I./ -Ivendor/include -I/usr/include/freetype2",
+    link = "-lrg-wip-graphics -lrg-wip-kernel",
+    libs = "-L./ -lfreetype -lGL -lX11 -lvulkan -lshaderc_shared -lwayland-client -lxkbcommon",
+    flags = "-DRG_DEBUG -g -std=c++23",
+  },
+  mode{
+    debug,
+    console
+  }
+}

@@ -1,0 +1,21 @@
+// Системный пример: глобальная позиция курсора (X11 XQueryPointer).
+// Сначала собрать библиотеки (rgcmd требует путь с директорией):
+//   echo "$PWD/linux-wkernel.rgset" | ./bin/rgcmd
+//   echo "$PWD/linux-wgraphics.rgset" | ./bin/rgcmd
+// Затем из корня фреймворка:  echo "$PWD/cursor_position.rgset" | ./bin/rgcmd
+// Запуск: ./cursor_position [--frames=N]
+set{
+  var{
+    name = cursor_position,
+    bit = 64,
+    source = "examples/cursor_position.cpp",
+    include = "-I./ -Ivendor/include -I/usr/include/freetype2",
+    link = "-lrg-wip-graphics -lrg-wip-kernel",
+    libs = "-L./ -lfreetype -lGL -lX11 -lvulkan -lshaderc_shared -lwayland-client -lxkbcommon",
+    flags = "-DRG_DEBUG -g -std=c++23",
+  },
+  mode{
+    debug,
+    console
+  }
+}

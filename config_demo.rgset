@@ -1,0 +1,20 @@
+// Системный пример: Meta-конфиги и утилиты String.
+// Сначала собрать библиотеку (rgcmd требует путь с директорией):
+//   echo "$PWD/linux-wkernel.rgset" | ./bin/rgcmd
+// Затем из корня фреймворка:  echo "$PWD/config_demo.rgset" | ./bin/rgcmd
+// Запуск: ./config_demo [path/to/config.ini]
+set{
+  var{
+    name = config_demo,
+    bit = 64,
+    source = "examples/config_demo.cpp",
+    include = "-I./",
+    link = "-lrg-wip-kernel",
+    libs = "-L./",
+    flags = "-DRG_DEBUG -g -std=c++23",
+  },
+  mode{
+    debug,
+    console
+  }
+}
