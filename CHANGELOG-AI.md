@@ -31,6 +31,7 @@
 - Платформа **Wayland** (второй этап): класс `Wayland::Window` на wl_surface + xdg-shell (сгенерирован wayland-scanner из wayland-protocols, файлы в репозитории) — реестр глобалов (wl_compositor/xdg_wm_base/wl_seat), toplevel configure/close, ping/pong, ввод через wl_pointer/wl_keyboard + xkbcommon (keycode→keysym), заголовок, fullscreen, неблокирующий poll_events (poll(0) + prepare_read/read_events — иначе read_events блокируется). Размер задаёт композитор (resize — no-op, документировано). Нативные хэндлы: wl_display*/wl_surface* (для Vulkan VK_KHR_wayland_surface — следующий этап). Тесты — под headless-weston (run_tests.sh поднимает приватный сокет).
 - `linux-wgraphics.rgset` — штатная сборка `librg-wip-graphics.a` через rgcmd.
 - Бэкенд **Vulkan** (второй этап цепи): instance/device/очередь, Xlib surface (`VK_KHR_xlib_surface`), swapchain (FIFO/IMMEDIATE по vsync), render pass (color+depth), framebuffers, command buffers, семафоры/фенсы (2 кадра в полёте, вершинные staging-буферы по одному на кадр); шейдеры GLSL 450 → SPIR-V через libshaderc (`CreateShader`/`RecompileShader`/`UseShader`/`DestroyShader` — те же имена и GLSL-исходники, что в OpenGL); пайплайны по топологиям (лениво); UBO viewProj/model/setTexture/ColorSet; матричные слоты с автоматической конверсией GL→Vulkan (Y-flip + z [-1,1]→[0,1], `detail::ClipFix`); DrawPolygons/DrawMesh (индексы разворачиваются на CPU — индексный буфер на этапе буферов); Clear (loadOp + vkCmdClearAttachments), SetViewport (dynamic state), SetVSync (пересоздание swapchain), Present, ReadPixels (копия образа в staging-буфер, BGRA→RGBA, ожидание фенса). Проверено на llvmpipe (vulkan-swrast) под Xvfb.
+- **Vulkan до паритета с OpenGL** (этап Linux-полноты, `80bc5a1` и далее): буферный API (CreateBuffer/BufferData/BindBuffer/DestroyBuffer/SetVertexAttributes — host-visible с ростом; DrawArrays/DrawElements настоящие; DrawMesh через индексный staging-буфер кадра, vkCmdDrawIndexed); текстуры (linear-tiling host-visible образы R8/RGB8/RGBA8, сэмплеры linear/nearest + repeat/clamp, descriptor set на текстуру: UBO binding 0 + сэмплер binding 1, белая 1×1 по умолчанию, TextureData с учётом rowPitch); текст FreeType (атлас R8 512×512, shelf packing, кэш глифов, текстовый шейдер alpha=color.a*растр.r, UTF-8 ядра). Экранная ориентация текстур совпадает с GL; конвенция ReadPixels: origin сверху-слева (у GL — снизу-слева), документировано.
 
 > Kernel
 
@@ -38,7 +39,7 @@
 
 > Tests
 
-- `tests/modules-wip/Graphics/`: харнесс + драйвер + 71 кейс (math_vec 9, math_mat4 10, math_transform 8, opengl 12, texture 4, text 5, vulkan 9, directx 3, x11 7, wayland 4). OpenGL/Vulkan-тесты — под Xvfb (Mesa llvmpipe / vulkan-swrast), Wayland — под headless-weston, проверка рендера readback'ом пикселей; текст — сканирование освещённых пикселей (нужен ttf-dejavu); DirectX на Linux — проверка контракта заглушки; X11 — события через XSendEvent + полная интеграция окно→OpenGL; `run_tests.sh` сам поднимает Xvfb и weston (приватные дисплей/сокет + ожидание готовности). AVX-вариант тестов (`RG_MATH_AVX`) собирается и прогоняется автоматически. `mingw_check.sh` — кросс-компиляция модуля с реальным D3D11 под Windows.
+- `tests/modules-wip/Graphics/`: харнесс + драйвер + 80 кейсов (math_vec 9, math_mat4 10, math_transform 8, opengl 12, texture 4, text 5, vulkan 9, directx 3, x11 7, wayland 4, vk_texture 4, vk_text 3, vk_buffers 2). OpenGL/Vulkan-тесты — под Xvfb (Mesa llvmpipe / vulkan-swrast), Wayland — под headless-weston, проверка рендера readback'ом пикселей; текст — сканирование освещённых пикселей (нужен ttf-dejavu); DirectX на Linux — проверка контракта заглушки; X11 — события через XSendEvent + полная интеграция окно→OpenGL; `run_tests.sh` сам поднимает Xvfb и weston (приватные дисплей/сокет + ожидание готовности). AVX-вариант тестов (`RG_MATH_AVX`) собирается и прогоняется автоматически. `mingw_check.sh` — кросс-компиляция модуля с реальным D3D11 под Windows.
 
 ## FIX
 
@@ -48,6 +49,8 @@
 
 > Graphics
 
+- Отладка: все `RG_LOG_*` в backend/platform Graphics заменены на `LogPost` (`RG_LOGPOST_*`, посты `RG_HIDDEN_LOGPOST` в пространствах имён бэкендов/платформ); макросы ядра не тронуты (`80bc5a1`).
+- Vulkan `BindBuffer` и привязка descriptor set выполняются внутри открытого кадра (`EnsureFrame`) — раньше привязка до первого draw терялась.
 - Цепочка модуля Graphics перестроена: `include.hpp` больше не тянет glad/GLFW (их нет в вендорах); старый GLFW-слой `low/med/high` подключается только при `RG_GRAPHICS_LEGACY_GLFW`. Зависимости: WIP-ядро (прямой путь), системный freetype2, вендорный stb (реализация — только в TU библиотеки).
 - Загрузчик GL: `decltype(&name)` уже указатель (лишняя `*` давала двойной указатель); `GL_GLEXT_PROTOTYPES` для прототипов glext.h.
 - 3.3+ отрисовка: `UploadMatrices` теперь активирует программу (`glUseProgram`) до записи uniform'ов — без этого core-профиль рисовал чёрным (GL_INVALID_OPERATION). Setter'ы uniform'ов тоже активируют целевую программу; в профиле 2.0 запись uniform'ов при привязке текстуры отключена (активация программы ломает fixed-function), а fixed-function отрисовка сбрасывает активную программу.
@@ -57,7 +60,7 @@
 ## CHORE
 
 - Зависимости для разработки/тестов (установлены пользователем): mesa, xorg-server-xvfb, libxrandr/libxinerama/libxcursor/libxi, vulkan-headers/vulkan-icd-loader/vulkan-swrast, wayland/wayland-protocols, mingw-w64-gcc, xorg-xdpyinfo, ttf-dejavu, shaderc, vulkan-tools, weston, libxkbcommon. Вендор stb инициализирован (`git submodule update --init vendor/include/stb`).
-- Проверено: Graphics 71/71 (clang SSE2, clang AVX, GCC; повторные прогоны стабильны), Kernel 204/204 (clang, GCC), rgcmd-сборка `librg-wip-graphics.a`, MinGW compile-тест D3D11 (символы подтверждены), doxygen без новых предупреждений.
+- Проверено: Graphics 80/80 (clang SSE2, clang AVX, GCC), Kernel 204/204 (clang, GCC), rgcmd-сборка `librg-wip-graphics.a`, MinGW compile-тест D3D11 (символы подтверждены), doxygen без новых предупреждений.
 
 # [0.3.0/docs] — 2026-11-29
 

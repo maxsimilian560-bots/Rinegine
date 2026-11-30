@@ -261,7 +261,7 @@ namespace Rinegine::Graphics::Vulkan {
       vkCmdSetScissor(cmd, 0, 1, &scissor);
 
       vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, s.pipeline_layout,
-        0, 1, &s.desc_set, 0, nullptr);
+        0, 1, &s.bound_set, 0, nullptr);
       UploadMatrices();
       s.frame_open = true;
     }
@@ -505,49 +505,57 @@ namespace Rinegine::Graphics::Vulkan {
       vkCreateFence(s.device, &fci, nullptr, &s.fences[i]);
     }
 
-    // Descriptor set: UBO (binding 0).
-    VkDescriptorSetLayoutBinding ubo_binding{};
-    ubo_binding.binding = 0;
-    ubo_binding.descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
-    ubo_binding.descriptorCount = 1;
-    ubo_binding.stageFlags = VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT;
+    // Descriptor set layout: UBO (binding 0) + сэмплер (binding 1).
+    VkDescriptorSetLayoutBinding bindings[2]{};
+    bindings[0].binding = 0;
+    bindings[0].descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
+    bindings[0].descriptorCount = 1;
+    bindings[0].stageFlags = VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT;
+    bindings[1].binding = 1;
+    bindings[1].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+    bindings[1].descriptorCount = 1;
+    bindings[1].stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
     VkDescriptorSetLayoutCreateInfo dli{};
     dli.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
-    dli.bindingCount = 1;
-    dli.pBindings = &ubo_binding;
+    dli.bindingCount = 2;
+    dli.pBindings = bindings;
     vkCreateDescriptorSetLayout(s.device, &dli, nullptr, &s.desc_layout);
     VkPipelineLayoutCreateInfo pli{};
     pli.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
     pli.setLayoutCount = 1;
     pli.pSetLayouts = &s.desc_layout;
     vkCreatePipelineLayout(s.device, &pli, nullptr, &s.pipeline_layout);
-    VkDescriptorPoolSize pool_size{ VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, 1 };
+    VkDescriptorPoolSize pool_sizes[2] = {
+      { VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, 64 },
+      { VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 64 }
+    };
     VkDescriptorPoolCreateInfo dpi{};
     dpi.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
-    dpi.maxSets = 1;
-    dpi.poolSizeCount = 1;
-    dpi.pPoolSizes = &pool_size;
+    dpi.flags = VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT;
+    dpi.maxSets = 64;
+    dpi.poolSizeCount = 2;
+    dpi.pPoolSizes = pool_sizes;
     vkCreateDescriptorPool(s.device, &dpi, nullptr, &s.desc_pool);
-    VkDescriptorSetAllocateInfo dsai{};
-    dsai.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
-    dsai.descriptorPool = s.desc_pool;
-    dsai.descriptorSetCount = 1;
-    dsai.pSetLayouts = &s.desc_layout;
-    vkAllocateDescriptorSets(s.device, &dsai, &s.desc_set);
     if (!CreateHostBuffer(sizeof(FrameUBO), VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT,
           s.ubo_buffer, s.ubo_memory, s.ubo_mapped)) {
       Shutdown();
       return false;
     }
-    VkDescriptorBufferInfo dbi{ s.ubo_buffer, 0, sizeof(FrameUBO) };
-    VkWriteDescriptorSet write{};
-    write.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
-    write.dstSet = s.desc_set;
-    write.dstBinding = 0;
-    write.descriptorCount = 1;
-    write.descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
-    write.pBufferInfo = &dbi;
-    vkUpdateDescriptorSets(s.device, 1, &write, 0, nullptr);
+    // Белая 1×1 текстура: set по умолчанию (сэмплирование выключено).
+    TextureDesc dummy_desc;
+    dummy_desc.width = 1;
+    dummy_desc.height = 1;
+    dummy_desc.format = TextureFormat::RGBA8;
+    const BYTE white[4] = { 255, 255, 255, 255 };
+    dummy_desc.pixels = white;
+    dummy_desc.linear_filter = false;
+    s.dummy_texture = CreateTexture(dummy_desc);
+    if (!s.dummy_texture) {
+      RG_LOGPOST_ERROR(Kernel::String("Vulkan::Init: dummy texture failed").c_str());
+      Shutdown();
+      return false;
+    }
+    s.bound_set = s.textures[s.dummy_texture - 1].set;
 
     for (uint32_t i = 0; i < MaxFramesInFlight; ++i) {
       if (!CreateHostBuffer(65536, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
@@ -556,6 +564,12 @@ namespace Rinegine::Graphics::Vulkan {
         return false;
       }
       s.vertex_capacity[i] = 65536;
+      if (!CreateHostBuffer(65536, VK_BUFFER_USAGE_INDEX_BUFFER_BIT,
+            s.index_buffer[i], s.index_memory[i], s.index_mapped[i])) {
+        Shutdown();
+        return false;
+      }
+      s.index_capacity[i] = 65536;
     }
 
     s.default_shader = CreateShader(DefaultShaderSource());
@@ -592,9 +606,27 @@ namespace Rinegine::Graphics::Vulkan {
       if (s.shaders[i].fs) vkDestroyShaderModule(s.device, s.shaders[i].fs, nullptr);
     }
     s.shaders.clear();
+    for (size_t i = 0; i < s.fonts.size(); ++i)
+      if (s.fonts[i].face) FT_Done_Face(s.fonts[i].face);
+    s.fonts.clear();
+    if (s.ft) { FT_Done_FreeType(s.ft); s.ft = nullptr; }
+    for (size_t i = 0; i < s.textures.size(); ++i) {
+      TextureRecord& t = s.textures[i];
+      if (t.sampler) vkDestroySampler(s.device, t.sampler, nullptr);
+      if (t.view) vkDestroyImageView(s.device, t.view, nullptr);
+      if (t.mapped) vkUnmapMemory(s.device, t.mem);
+      if (t.image) vkDestroyImage(s.device, t.image, nullptr);
+      if (t.mem) vkFreeMemory(s.device, t.mem, nullptr);
+    }
+    s.textures.clear();
+    for (size_t i = 0; i < s.buffers.size(); ++i)
+      DestroyHostBuffer(s.buffers[i].buf, s.buffers[i].mem, s.buffers[i].mapped);
+    s.buffers.clear();
     for (uint32_t i = 0; i < MaxFramesInFlight; ++i) {
       DestroyHostBuffer(s.vertex_buffer[i], s.vertex_memory[i], s.vertex_mapped[i]);
       s.vertex_capacity[i] = 0;
+      DestroyHostBuffer(s.index_buffer[i], s.index_memory[i], s.index_mapped[i]);
+      s.index_capacity[i] = 0;
     }
     DestroyHostBuffer(s.ubo_buffer, s.ubo_memory, s.ubo_mapped);
     if (s.desc_pool) vkDestroyDescriptorPool(s.device, s.desc_pool, nullptr);

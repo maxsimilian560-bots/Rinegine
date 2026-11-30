@@ -55,14 +55,44 @@ namespace Rinegine::Graphics::Vulkan {
   /// См. SetUniformMat4.
   void SetUniformInt(ShaderHandle sh, const char* name, int v);
 
+  // --- буферы ---
+  /// Создать host-visible буфер заданного назначения.
+  BufferHandle CreateBuffer(BufferTarget target);
+  /// Загрузить данные (memcpy в отображённую память, с ростом).
+  void BufferData(BufferHandle buf, const void* data, size_t bytes);
+  /// Привязать буфер (вершинный — к vertex input, индексный — к index buffer).
+  void BindBuffer(BufferHandle buf);
+  /// Уничтожить буфер.
+  void DestroyBuffer(BufferHandle buf);
+  /// Привязать вершинный буфер (layout фиксирован в пайплайне: Vertex).
+  void SetVertexAttributes(BufferHandle buf);
+
+  // --- текстуры ---
+  /// Создать текстуру (linear-tiling host-visible образ + сэмплер + set).
+  TextureHandle CreateTexture(const TextureDesc& desc);
+  /// Обновить область текстуры.
+  void TextureData(TextureHandle tex, int x, int y, uint32_t width, uint32_t height, const BYTE* pixels);
+  /// Привязать текстуру (descriptor set); включает сэмплирование (setTexture).
+  void BindTexture(TextureHandle tex, int unit = 0);
+  /// Уничтожить текстуру.
+  void DestroyTexture(TextureHandle tex);
+
+  // --- текст (FreeType) ---
+  /// Загрузить TTF/OTF, растр глифов в атлас R8 по требованию.
+  FontHandle LoadFont(const char* path, uint32_t pixel_height);
+  /// Освободить шрифт и атлас.
+  void DestroyFont(FontHandle font);
+  /// Отрисовка текста (базовая линия слева, scale, color); UTF-8 ядра.
+  void DrawText(const Kernel::String& text, float x, float y, float scale, Kernel::vec4<float> color);
+
   // --- отрисовка ---
   /// Отрисовка полигонов из клиентского массива вершин.
   void DrawPolygons(DrawMode mode, const Vertex* vertices, size_t count);
-  /// Отрисовка меша (вершины + опциональные индексы).
+  /// Отрисовка меша (вершины + индексы через индексный буфер).
   void DrawMesh(const Mesh& mesh);
-  /// Отрисовка из привязанного буфера (этап буферов).
+  /// Отрисовка из привязанного вершинного буфера.
   void DrawArrays(DrawMode mode, size_t first, size_t count);
-  /// Отрисовка по индексам (этап буферов).
+  /// Отрисовка по индексам из привязанного индексного буфера (uint32).
   void DrawElements(DrawMode mode, size_t count);
 
   // --- состояние ---

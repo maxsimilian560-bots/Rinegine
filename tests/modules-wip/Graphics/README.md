@@ -1,7 +1,8 @@
 # Тесты модуля Graphics (modules-wip/Graphics)
 
-Набор из **71 тест-кейса в 10 сюитах**: математический слой, бэкенды OpenGL,
-Vulkan и DirectX, платформы X11 и Wayland, текстуры и текст (FreeType).
+Набор из **80 тест-кейсов в 13 сюитах**: математический слой, бэкенды OpenGL,
+Vulkan (включая паритет: текстуры/текст/буферы) и DirectX, платформы X11 и
+Wayland, текстуры и текст (FreeType).
 Один драйвер `main.cpp` подключает тесты из `test_*.hpp`; без аргументов
 выполняются все тесты, с аргументами — выборка по сюиту/кейсу (`--list`,
 `--help`; коды 0/1/2). Харнесс — по образцу тестов Kernel (POD-регистрация,
@@ -58,6 +59,9 @@ wayland-scanner private-code /usr/share/wayland-protocols/stable/xdg-shell/xdg-s
 | `directx` | 3 | контракт заглушки на Linux (Init false, хэндлы 0, матричные слоты). Реальный D3D11 — `mingw_check.sh` (compile-тест под Windows); runtime — на Windows |
 | `x11` | 7 | создание/закрытие окна, resize-событие, close через WM_DELETE_WINDOW, key/mouse события (XSendEvent), заголовок (XFetchName), полная интеграция X11→OpenGL с readback |
 | `wayland` | 4 | создание/закрытие под headless-weston, fullscreen→configure→Resize, resize задаёт композитор (no-op клиента), заголовок + стабильность poll |
+| `vk_texture` | 4 | паритет текстур Vulkan: RGBA8/R8 (nearest), subimage, destroy (readback origin сверху-слева) |
+| `vk_text` | 3 | текст Vulkan: FreeType-атлас, UTF-8 кириллица, невалидный шрифт |
+| `vk_buffers` | 2 | буферный API Vulkan: DrawArrays через VBO, DrawElements через индексный буфер |
 
 ## Известные ограничения
 

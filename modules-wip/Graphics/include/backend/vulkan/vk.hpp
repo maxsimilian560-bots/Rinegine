@@ -38,6 +38,45 @@ namespace Rinegine::Graphics::Vulkan {
       VkPipeline pipelines[6] = {};       ///< по DrawMode (0 = не создан)
     };
 
+    /// Запись GPU-буфера.
+    struct BufferRecord {
+      VkBuffer buf = VK_NULL_HANDLE;   ///< буфер (null = запись свободна)
+      VkDeviceMemory mem = VK_NULL_HANDLE; ///< память
+      void* mapped = nullptr;          ///< отображение
+      size_t bytes = 0;                ///< размер данных
+      BufferTarget target = BufferTarget::Vertex; ///< назначение
+    };
+
+    /// Запись текстуры (linear-tiling host-visible образ + сэмплер + set).
+    struct TextureRecord {
+      VkImage image = VK_NULL_HANDLE;       ///< образ
+      VkDeviceMemory mem = VK_NULL_HANDLE;  ///< память
+      void* mapped = nullptr;               ///< отображение памяти
+      VkImageView view = VK_NULL_HANDLE;    ///< представление
+      VkSampler sampler = VK_NULL_HANDLE;   ///< сэмплер
+      VkDescriptorSet set = VK_NULL_HANDLE; ///< descriptor set (UBO+сэмплер)
+      uint32_t width = 0, height = 0;       ///< размер
+      TextureFormat format = TextureFormat::RGBA8; ///< формат
+    };
+
+    /// Растеризованный глиф в атласе шрифта.
+    struct GlyphRecord {
+      uint32_t cp = 0;               ///< кодпоинт
+      float u0 = 0, v0 = 0, u1 = 0, v1 = 0; ///< uv в атласе
+      int width = 0, height = 0;     ///< размер растра
+      int bearing_x = 0, bearing_y = 0; ///< смещения
+      float advance = 0;             ///< шаг по X
+    };
+
+    /// Запись шрифта (FreeType + атлас).
+    struct FontRecord {
+      FT_Face face = nullptr;        ///< FreeType face
+      TextureHandle atlas = 0;       ///< атлас R8
+      uint32_t pixel_height = 0;     ///< кегль
+      Kernel::Array<GlyphRecord> glyphs; ///< кэш глифов
+      int pen_x = 0, pen_y = 0, row_h = 0; ///< упаковка атласа
+    };
+
     /// Uniform-блок кадра (общий для всех шейдеров).
     struct FrameUBO {
       mat4 viewProj;   ///< clipFix * projection * view
@@ -84,7 +123,6 @@ namespace Rinegine::Graphics::Vulkan {
       VkDescriptorSetLayout desc_layout = VK_NULL_HANDLE;
       VkPipelineLayout pipeline_layout = VK_NULL_HANDLE;
       VkDescriptorPool desc_pool = VK_NULL_HANDLE;
-      VkDescriptorSet desc_set = VK_NULL_HANDLE;
       VkBuffer ubo_buffer = VK_NULL_HANDLE;
       VkDeviceMemory ubo_memory = VK_NULL_HANDLE;
       void* ubo_mapped = nullptr;
@@ -94,10 +132,22 @@ namespace Rinegine::Graphics::Vulkan {
       VkDeviceMemory vertex_memory[MaxFramesInFlight] = {};
       void* vertex_mapped[MaxFramesInFlight] = {};
       size_t vertex_capacity[MaxFramesInFlight] = {}; ///< байт
+      /// Индексные staging-буферы (DrawMesh).
+      VkBuffer index_buffer[MaxFramesInFlight] = {};
+      VkDeviceMemory index_memory[MaxFramesInFlight] = {};
+      void* index_mapped[MaxFramesInFlight] = {};
+      size_t index_capacity[MaxFramesInFlight] = {}; ///< байт
 
       Kernel::Array<ShaderRecord> shaders; ///< хэндл = индекс+1
+      Kernel::Array<BufferRecord> buffers; ///< хэндл = индекс+1
+      Kernel::Array<TextureRecord> textures; ///< хэндл = индекс+1
+      Kernel::Array<FontRecord> fonts;   ///< хэндл = индекс+1
+      FT_Library ft = nullptr;           ///< FreeType
+      ShaderHandle text_shader = 0;      ///< шейдер текста
       ShaderHandle current_shader = 0;
       ShaderHandle default_shader = 0;
+      VkDescriptorSet bound_set = VK_NULL_HANDLE; ///< активный set (текстура)
+      TextureHandle dummy_texture = 0;   ///< белая 1×1 для set по умолчанию
 
       mat4 model;
       mat4 view;
@@ -141,8 +191,18 @@ namespace Rinegine::Graphics::Vulkan {
     ShaderHandle ActiveShader();
     /// Записать вершины в staging-буфер (с ростом) и привязать.
     void UploadVertices(const Vertex* verts, size_t count);
-    /// GLenum-аналог: топология из DrawMode.
+    /// Записать индексы в staging-буфер кадра и привязать.
+    void UploadIndices(const uint32_t* indices, size_t count);
+    /// Топология D3D11-аналог: VkPrimitiveTopology из DrawMode.
     VkPrimitiveTopology ToTopology(DrawMode mode);
+    /// Барьер layout образа (one-time submit).
+    void TransitionImage(VkImage image, VkImageLayout oldL, VkImageLayout newL,
+                         VkAccessFlags srcAccess, VkAccessFlags dstAccess,
+                         VkPipelineStageFlags srcStage, VkPipelineStageFlags dstStage);
+    /// VkFormat из формата текстуры.
+    VkFormat ToVkFormat(TextureFormat fmt);
+    /// Привязать активный descriptor set к кадру.
+    void BindCurrentSet();
     /// Завершить и отправить текущий кадр (без present).
     void FlushFrame();
 

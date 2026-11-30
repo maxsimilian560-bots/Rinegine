@@ -253,5 +253,62 @@ namespace Rinegine::Graphics::Vulkan {
       vkCmdBindVertexBuffers(s.cmd_buffers[s.current_image], 0, 1, &s.vertex_buffer[fi], &offset);
     }
 
+    void UploadIndices(const uint32_t* indices, size_t count) {
+      State& s = GetState();
+      const uint32_t fi = static_cast<uint32_t>(s.frame_count % MaxFramesInFlight);
+      const size_t needed = count * sizeof(uint32_t);
+      if (needed > s.index_capacity[fi]) {
+        DestroyHostBuffer(s.index_buffer[fi], s.index_memory[fi], s.index_mapped[fi]);
+        size_t cap = s.index_capacity[fi] ? s.index_capacity[fi] : 65536;
+        while (cap < needed) cap *= 2;
+        if (!CreateHostBuffer(cap, VK_BUFFER_USAGE_INDEX_BUFFER_BIT,
+              s.index_buffer[fi], s.index_memory[fi], s.index_mapped[fi])) {
+          s.index_capacity[fi] = 0;
+          return;
+        }
+        s.index_capacity[fi] = cap;
+      }
+      __builtin_memcpy(s.index_mapped[fi], indices, needed);
+      vkCmdBindIndexBuffer(s.cmd_buffers[s.current_image], s.index_buffer[fi], 0, VK_INDEX_TYPE_UINT32);
+    }
+
+    void TransitionImage(VkImage image, VkImageLayout oldL, VkImageLayout newL,
+                         VkAccessFlags srcAccess, VkAccessFlags dstAccess,
+                         VkPipelineStageFlags srcStage, VkPipelineStageFlags dstStage) {
+      State& s = GetState();
+      VkCommandBufferAllocateInfo ai{};
+      ai.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
+      ai.commandPool = s.cmd_pool;
+      ai.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
+      ai.commandBufferCount = 1;
+      VkCommandBuffer cmd = VK_NULL_HANDLE;
+      vkAllocateCommandBuffers(s.device, &ai, &cmd);
+      VkCommandBufferBeginInfo bi{};
+      bi.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+      bi.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
+      vkBeginCommandBuffer(cmd, &bi);
+      VkImageMemoryBarrier barrier{};
+      barrier.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
+      barrier.srcAccessMask = srcAccess;
+      barrier.dstAccessMask = dstAccess;
+      barrier.oldLayout = oldL;
+      barrier.newLayout = newL;
+      barrier.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+      barrier.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+      barrier.image = image;
+      barrier.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+      barrier.subresourceRange.levelCount = 1;
+      barrier.subresourceRange.layerCount = 1;
+      vkCmdPipelineBarrier(cmd, srcStage, dstStage, 0, 0, nullptr, 0, nullptr, 1, &barrier);
+      vkEndCommandBuffer(cmd);
+      VkSubmitInfo si{};
+      si.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
+      si.commandBufferCount = 1;
+      si.pCommandBuffers = &cmd;
+      vkQueueSubmit(s.queue, 1, &si, VK_NULL_HANDLE);
+      vkQueueWaitIdle(s.queue);
+      vkFreeCommandBuffers(s.device, s.cmd_pool, 1, &cmd);
+    }
+
   } // namespace detail
 } // namespace Rinegine::Graphics::Vulkan

@@ -14,8 +14,11 @@
 #include "helpers.hpp"
 #include "shader.hpp"
 #include "context.hpp"
+#include "buffer.hpp"
 #include "state.hpp"
 #include "draw.hpp"
+#include "texture.hpp"
+#include "text.hpp"
 #else
 #include "stub.hpp"
 #endif

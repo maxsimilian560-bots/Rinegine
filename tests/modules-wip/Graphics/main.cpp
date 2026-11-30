@@ -34,6 +34,7 @@ namespace Graphics = Rinegine::Graphics;
 #include "test_backend_opengl.hpp"
 #include "test_backend_texture.hpp"
 #include "test_backend_vulkan.hpp"
+#include "test_vulkan_parity.hpp"
 #include "test_backend_directx.hpp"
 #include "test_platform_x11.hpp"
 #include "test_platform_wayland.hpp"

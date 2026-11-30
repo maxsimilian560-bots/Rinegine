@@ -37,11 +37,22 @@ namespace Rinegine::Graphics::Vulkan {
       "}\n";
     out.fragment =
       "#version 450\n"
+      "layout(set=0, binding=0) uniform UBO {\n"
+      "  mat4 viewProj;\n"
+      "  mat4 model;\n"
+      "  int setTexture;\n"
+      "  int ColorSet;\n"
+      "} ubo;\n"
+      "layout(set=0, binding=1) uniform sampler2D tex_2d;\n"
       "layout(location=0) in vec4 color;\n"
       "layout(location=1) in vec2 texCoord;\n"
       "layout(location=0) out vec4 Frag;\n"
       "void main() {\n"
       "  Frag = color;\n"
+      "  if (ubo.setTexture > 0) {\n"
+      "    Frag *= texture(tex_2d, texCoord);\n"
+      "    if (ubo.ColorSet == 1) Frag.rgb = color.rgb;\n"
+      "  }\n"
       "}\n";
     return out;
   }
