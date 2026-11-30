@@ -1,0 +1,21 @@
+// Пример: GUI-крепление к краям экрана (GuiLink/GuiMatrix, перенос 0.2.1).
+// Сначала собрать библиотеки (rgcmd требует путь с директорией):
+//   echo "$PWD/linux-wkernel.rgset" | ./bin/rgcmd
+//   echo "$PWD/linux-wgraphics.rgset" | ./bin/rgcmd
+// Затем из корня фреймворка:  echo "$PWD/gui_demo.rgset" | ./bin/rgcmd
+// Запуск: ./gui_demo [--frames=N] [--api=opengl|vulkan] [--check]
+set{
+  var{
+    name = gui_demo,
+    bit = 64,
+    source = "examples/gui_demo.cpp",
+    include = "-I./ -Ivendor/include -I/usr/include/freetype2",
+    link = "-lrg-wip-graphics -lrg-wip-kernel",
+    libs = "-L./ -lfreetype -lGL -lX11 -lvulkan -lshaderc_shared -lwayland-client -lxkbcommon",
+    flags = "-DRG_DEBUG -g -std=c++23",
+  },
+  mode{
+    debug,
+    console
+  }
+}

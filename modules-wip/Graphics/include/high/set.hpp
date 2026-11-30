@@ -12,6 +12,7 @@
  * @ingroup Graphics
  */
 
+#include "gui.hpp"
 #include "object.hpp"
 #include "sprite.hpp"
 #include "object3d.hpp"

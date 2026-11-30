@@ -5,6 +5,36 @@
 Ветка `main` и релизные теги не трогаются. Хеши — после чистки истории
 (старые хеши до 2026-11-28 недействительны).
 
+# [0.3.0/gui-cleanup] — 2026-11-30 (`523f711` и далее)
+
+## ADD
+
+> Graphics — GUI-крепление к краям экрана (перенос LINK_GUI_TYPE из 0.2.1)
+
+- `include/high/gui.hpp` — `enum class GuiLink` (NoLink + 9 якорей Left/Right/Center × Top/Bottom/Center; `NoLink` вместо `None` — макрос X11) и `GuiMatrix(link, width, height, scale)`: ортографическая матрица с началом координат в выбранном углу/краю/центре, единицы 2*scale на высоту экрана, aspect-коррекция X, Y вниз — семантика `rgLoadGuiMatrix` из 0.2.1. Глубина [0, 200*scale]: z=0 на ближней плоскости → GUI поверх 3D (depth LEQUAL во всех бэкендах).
+- `Object::gui_link` — якорь объекта; `Scene::gui_scale`; `Scene::Draw()` — два прохода: обычные объекты с камерой, затем GUI со своей матрицей в View-слоте (Projection единичная, как оригинал грузил в rg_viewMat).
+- `Renderer::SetSurfaceSize(w, h)` — resize поверхности: обновляет Params и viewport (GUI-матрицы следуют за размером).
+
+> Examples
+
+- `examples/gui_demo.cpp` + `gui_demo.rgset` — 3D-чайник + GUI-спрайты в четырёх углах + текст-лейбл CenterTop; `--api=opengl|vulkan`, `--check` — readback угла и центра по кадрам (Vulkan ReadPixels завершает кадр). Проверено под Xvfb в обоих API: corner=255,60,60 (LeftTop), center=191,187,171 (чайник).
+
+> Tests
+
+- Сюит `gui` (6): математика якорей GuiMatrix (включая aspect/scale/height=0), SetSurfaceSize, спрайт CenterCenter в GL↔VK, угловые якоря readback с учётом origin (GL снизу-слева / VK сверху-слева), текст CenterTop, GUI-проход поверх 3D. Всего Graphics: 100 кейсов, 16 сюитов (100/100 SSE2 и AVX).
+
+## CHORE
+
+> Чистка rg-имён (по запросу пользователя; rg_cout/rg_cin/rg_main и RG_ макросы сохранены)
+
+- Удалены устаревшие алиасы `rg_string`/`rg_to_string`/`rg_to_string_`/`rg_char`/`rg_ostrem` (определения в general.hpp/setup.hpp/src/define.hpp, обе ветки RG_UTF); использования переведены на `Kernel::String`/`to_string`/`char`; Win32 `GetLastErrorString` — конвертация через `Converter::wide_char_to_multi_byte` вместо несуществовавшего rg_to_string (std::wstring убран).
+- `rg_min`/`rg_max` → `Kernel::Min/Max` (constexpr-шаблоны в general.hpp, namespace вместо глобальных); макросы-дубли из src/define.hpp удалены; использования в allocator/kernel/тестах обновлены.
+- `rg_count`/`rg_count_clear`/`rg_count_deb`/`rg_count_deb_clear` → макросы `RG_COUNT*`; глобальные счётчики `rg_count_temp*` → статики класса `Kernel::DebugCount` (Temp/TempDeb).
+- OpenGL-загрузчик: указатели `rg_gl*` → `gl*` (внутри `OpenGL::detail`, без rg-префикса); GLSL-атрибуты `rg_Vertex/rg_Color/rg_TextureCoord` → `inVertex/inColor/inTexCoord` (OpenGL и Vulkan).
+- Удалены мёртвые файлы `Kernel/src/defined-old.hpp` и `WIP/src/allocator/allocator_old.h` (нигде не подключались, содержали устаревшие имена).
+- Проверено: grep `rg_` в modules-wip → только rg_cout/rg_cin/rg_main/rg_mod_* (C-ABI модов); Kernel 267/267, Graphics 100/100 (SSE2+AVX), MinGW compile-тест OK, все 7 примеров rgcmd rc=0.
+- Docs: GUI-секция в objects.html, gui_demo в каталоге примеров, util.html (Min/Max), opengl.html (атрибуты), числа тестов обновлены (100/16), README Graphics дополнен сюитом gui.
+
 # [0.3.0/graphics-objects] — 2026-11-30 (`5f09280`, `0fd48e9` и далее)
 
 ## ADD

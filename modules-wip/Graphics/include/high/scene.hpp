@@ -20,6 +20,7 @@ namespace Rinegine::Graphics {
   class Scene {
   public:
     Camera camera; ///< камера сцены
+    float gui_scale = 1.0f; ///< масштаб GUI-единиц (2*gui_scale на высоту экрана)
 
     Scene() = default;
     Scene(const Scene&) = delete;
@@ -53,12 +54,25 @@ namespace Rinegine::Graphics {
     size_t Count() const { return m_objects.size(); }
     Object* At(size_t i) { return m_objects[i]; }
 
-    /// Применить камеру и отрисовать все видимые объекты.
+    /// Применить камеру и отрисовать все видимые объекты: сначала обычные
+    /// (3D/2D с камерой), затем GUI-проход — объекты с gui_link != None
+    /// со своей орто-матрицей крепления (View-слот, Projection единичная).
     void Draw() {
+      Renderer& r = GetRenderer();
       camera.Apply();
       for (size_t i = 0; i < m_objects.size(); ++i)
-        if (m_objects[i]->visible)
+        if (m_objects[i]->visible && m_objects[i]->gui_link == GuiLink::NoLink)
           m_objects[i]->Draw();
+      for (size_t i = 0; i < m_objects.size(); ++i) {
+        Object* obj = m_objects[i];
+        if (!obj->visible || obj->gui_link == GuiLink::NoLink)
+          continue;
+        r.SetMatrixMode(MatrixMode::View);
+        r.LoadMatrixf(GuiMatrix(obj->gui_link, r.Params().width, r.Params().height, gui_scale));
+        r.SetMatrixMode(MatrixMode::Projection);
+        r.LoadIdentity();
+        obj->Draw();
+      }
     }
 
     /// Сообщить объектам о смене бэкенда (хэндлы обнуляются).

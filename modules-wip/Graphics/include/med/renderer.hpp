@@ -94,6 +94,14 @@ namespace Rinegine::Graphics {
     const BackendInitParams& Params() const { return m_params; }
     BackendInfo GetInfo() { return m_table ? m_table->GetInfo() : BackendInfo(); }
 
+    /// Обновить размер поверхности (resize окна): GUI-матрицы и viewport.
+    void SetSurfaceSize(uint32_t width, uint32_t height) {
+      m_params.width = width;
+      m_params.height = height;
+      if (m_init)
+        DispatchIf::SetViewport(m_api, 0, 0, width, height);
+    }
+
     /// Открыть кадр (отрисовка между BeginFrame и EndFrame).
     bool BeginFrame() {
       if (!m_init || m_frame)

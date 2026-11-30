@@ -40,8 +40,8 @@ Flags::has(T value, FlagT flag) -> bool;
 Flags::clear(T& value, FlagT flag);
 // работает с целочисленными value и enum-флагами (STREAM_*, MEM_FLAG через uint32_t)</span>
 
-  <h2>Макросы general.hpp</h2>
-  <span class="sig">rg_min(a, b) / rg_max(a, b)
+  <h2>Min/Max и макросы general.hpp</h2>
+  <span class="sig">Kernel::Min(a, b) / Kernel::Max(a, b)   // constexpr (заменили rg_min/rg_max)
 RG_FOR_CYCLEi(n)            // for (size_t i = 0; i &lt; n; ++i)
 RG_FOR_CYCLE(name, n)
 RG_RevFOR_CYCLEi(n)         // обратный

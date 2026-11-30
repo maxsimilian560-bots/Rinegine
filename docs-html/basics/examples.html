@@ -38,6 +38,7 @@ echo "$PWD/linux-wgraphics.rgset" | ./bin/rgcmd    # librg-wip-graphics.a (дл�
     <tr><td><code>graphics_teapot.rgset</code></td><td>вращающийся чайник через <b>MeshObject + Scene + Camera</b>: процедурная геометрия (Chaikin-профили + трубки), нормали, Lambert; <code>--check</code> — readback центрального пикселя</td><td><code>./graphics_teapot [--frames=N] [--check]</code></td></tr>
     <tr><td><code>graphics_effects.rgset</code></td><td>эффекты через объекты: plasma (<b>Sprite</b> с динамической текстурой, UpdateFramePixels) и stars (<b>Object3D</b> с перестраиваемой геометрией, 220 частиц)</td><td><code>./graphics_effects [--frames=N] [--effect=plasma|stars]</code></td></tr>
     <tr><td><code>scene_demo.rgset</code></td><td>сцена объектов (фон + чайник + спрайт + текст-лейбл) и <b>runtime-переключение OpenGL↔Vulkan</b> каждые 30 кадров с авто-пересозданием ресурсов; <code>--check</code> — readback после каждого переключения</td><td><code>./scene_demo [--frames=N] [--check]</code></td></tr>
+    <tr><td><code>gui_demo.rgset</code></td><td>GUI-крепление к краям экрана (перенос LINK_GUI_TYPE из 0.2.1): 3D-чайник + GUI-спрайты в четырёх углах + текст-лейбл; <code>--api=vulkan</code>, <code>--check</code> — readback угла и центра</td><td><code>./gui_demo [--frames=N] [--api=opengl|vulkan] [--check]</code></td></tr>
     <tr><td><code>cursor_position.rgset</code></td><td>системный: глобальная позиция курсора (X11::Window::cursor_position / XQueryPointer) + события мыши</td><td><code>./cursor_position [--frames=N]</code></td></tr>
   </table>
 

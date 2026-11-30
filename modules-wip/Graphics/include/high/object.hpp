@@ -30,6 +30,7 @@ namespace Rinegine::Graphics {
     Kernel::vec3<float> scale{ 1, 1, 1 };     ///< масштаб
     Kernel::vec4<float> color{ 1, 1, 1, 1 };  ///< цвет/тинт rgba [0,1]
     bool visible = true;                      ///< рисуется ли объект
+    GuiLink gui_link = GuiLink::NoLink;         ///< якорь GUI (None = обычный 3D/2D объект)
     Kernel::String name;                      ///< имя для отладки/логов
 
     virtual ~Object() = default;

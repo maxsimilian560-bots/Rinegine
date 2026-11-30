@@ -25,7 +25,7 @@
   <table class="params">
     <tr><th>Тема</th><th>Поведение</th></tr>
     <tr><td>Визуал окна</td><td><code>ChooseVisual(display, msaa)</code> — окно X11 создаётся с этим визуалом (см. <a href="platforms.html">платформы</a>).</td></tr>
-    <tr><td>Шейдеры</td><td>GLSL; встроенные исходники по профилям (мотивы старых <code>shgl120/330/460</code>); атрибуты location 0/1/2 = rg_Vertex/rg_Color/rg_TextureCoord; uniform'ы projMat/viewMat/modelMat/tex_2d/setTexture/ColorSet.</td></tr>
+    <tr><td>Шейдеры</td><td>GLSL; встроенные исходники по профилям (мотивы старых <code>shgl120/330/460</code>); атрибуты location 0/1/2 = inVertex/inColor/inTexCoord; uniform'ы projMat/viewMat/modelMat/tex_2d/setTexture/ColorSet.</td></tr>
     <tr><td>Матрицы</td><td>слоты model/view/projection; в 2.0 синхронизируются с fixed-function стеком, в 3.3+ загружаются в uniform'ы при draw.</td></tr>
     <tr><td>Отрисовка</td><td>2.0 — glBegin/glEnd + клиентские массивы (<code>VertexPointer/ColorPointer/TexCoordPointer/EnableClientState</code> — имена старого API); 3.3+ — scratch VAO/VBO.</td></tr>
     <tr><td>Текстуры</td><td>R8 в 2.0 → GL_LUMINANCE; <code>BindTexture</code> включает сэмплирование; <code>TextureData</code> сохраняет привязку.</td></tr>

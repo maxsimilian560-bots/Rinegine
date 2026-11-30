@@ -1,6 +1,6 @@
 # Тесты модуля Graphics (modules-wip/Graphics)
 
-Набор из **94 тест-кейсов в 15 сюитах**: математический слой, бэкенды OpenGL,
+Набор из **100 тест-кейсов в 16 сюитах**: математический слой, бэкенды OpenGL,
 Vulkan (включая паритет: текстуры/текст/буферы) и DirectX, платформы X11 и
 Wayland, текстуры и текст (FreeType), диспетчеризация бэкендов и объектный
 слой (Object/Scene/Camera, runtime-переключение API).
@@ -64,6 +64,7 @@ wayland-scanner private-code /usr/share/wayland-protocols/stable/xdg-shell/xdg-s
 | `vk_text` | 3 | текст Vulkan: FreeType-атлас, UTF-8 кириллица, невалидный шрифт |
 | `vk_buffers` | 2 | буферный API Vulkan: DrawArrays через VBO, DrawElements через индексный буфер |
 | `dispatch` | 5 | таблица BackendApi + заглушки DirectX, lifecycle кадра Renderer, отказ переключения mid-frame, переключение GL↔VK с readback центра, микробенчмарк if vs указатели (нс/вызов в выводе) |
+| `gui` | 6 | математика якорей GuiMatrix, SetSurfaceSize, спрайт CenterCenter в GL↔VK, угловые якоря readback (GL/VK origin), текст CenterTop, GUI-проход поверх 3D |
 | `objects` | 8 | Object::ApplyTransform, анимация Sprite, MeshObject, рендер сцены с readback, Text, авто-пересоздание ресурсов при GL↔VK, регрессия мульти-draw кадра Vulkan (UBO-кольцо/staging/утечка DrawText), Remove/Clear |
 
 ## Известные ограничения

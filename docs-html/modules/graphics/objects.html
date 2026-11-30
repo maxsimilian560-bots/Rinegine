@@ -131,11 +131,42 @@ while (!win.should_close()) {
   // scene.SwitchBackend(Api::Vulkan);
 }<span class="click-tooltip">Нажмите для копирования</span></code>
 
+  <h2>GUI-крепление к краям экрана (перенос 0.2.1)</h2>
+  <p>Референс — <code>LINK_GUI_TYPE</code> + <code>rgLoadGuiMatrix</code> из
+  0.2.1: отдельная ортографическая матрица для GUI с началом координат в
+  выбранном углу/краю/центре экрана. Единицы — <code>2*scale</code> на
+  высоту экрана, X корректируется аспектом, Y направлен вниз (top-якоря:
+  y=0 сверху, вниз — отрицательные; bottom-якоря: y=0 снизу, вверх —
+  положительные). Матрица грузится в <b>View-слот</b>, Projection остаётся
+  единичной — как оригинал грузил в <code>rg_viewMat</code>.</p>
+  <span class="sig">enum class GuiLink { NoLink, LeftTop, LeftBottom, LeftCenter,
+                     RightTop, RightBottom, RightCenter,
+                     CenterTop, CenterBottom, CenterCenter };
+mat4 GuiMatrix(GuiLink link, uint32_t width, uint32_t height, float scale = 1);
+// Object::gui_link — якорь объекта (NoLink = обычный объект сцены)
+// Scene::gui_scale — масштаб GUI-единиц
+// Renderer::SetSurfaceSize(w, h) — resize: GUI-матрицы и viewport</span>
+  <p><code>Scene::Draw()</code> рисует в два прохода: сначала обычные
+  объекты с камерой, затем GUI-объекты (<code>gui_link != NoLink</code>)
+  со своей матрицей крепления. Глубина GUI: [0, 200*scale] — z=0 на
+  ближней плоскости, GUI всегда поверх 3D (depth LEQUAL, порядок —
+  порядок добавления). <code>NoLink</code> вместо <code>None</code>:
+  <code>None</code> — макрос X11. Имя <code>GuiLink</code> вместо
+  <code>LINK_GUI_TYPE</code> — новый стиль (CamelCase + namespace).</p>
+  <code class="clickable-code" onclick="copyClickableText(this)">Sprite* badge = new Sprite();
+badge-&gt;gui_link = GuiLink::RightTop;      // правый верхний угол
+badge-&gt;position = { -0.2f, -0.2f, 0 };    // GUI-единицы от угла
+badge-&gt;size = { 0.3f, 0.3f };
+scene.Add(badge);   // отрисуется в GUI-проходе поверх 3D<span class="click-tooltip">Нажмите для копирования</span></code>
+  <p>Пример: <code>examples/gui_demo.cpp</code> — чайник + спрайты в четырёх
+  углах + лейбл; <code>--check</code> подтверждает якоря readback'ом в
+  OpenGL и Vulkan (с учётом разного origin).</p>
+
   <h2>Тесты</h2>
   <p><code>test_dispatch.hpp</code> — сюит <code>dispatch</code> (5):
   таблица/заглушки, lifecycle кадра, отказ mid-frame, переключение
   GL↔VK с readback, бенчмарк. <code>test_objects.hpp</code> — сюит
-  <code>objects</code> (8): transform, анимация спрайта, геометрия
+  <code>objects</code> (8) и <code>gui</code> (6): transform, анимация спрайта, геометрия
   MeshObject, рендер сцены, текст, пересоздание ресурсов при переключении,
   регрессия мульти-draw кадра Vulkan (общий UBO/staging, утечка состояния
   DrawText), Remove/Clear.</p>
