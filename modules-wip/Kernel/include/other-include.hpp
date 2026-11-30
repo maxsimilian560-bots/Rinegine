@@ -47,6 +47,8 @@
 #include "kernel.hpp"
 #include "console.hpp"
 #include "files.hpp"
+#include "meta/set.hpp"
+#include "mod.hpp"
 #include "matrix.hpp"
 
 #include "other_define.hpp"

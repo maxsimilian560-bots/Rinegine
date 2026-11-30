@@ -41,20 +41,23 @@ sanitize() {
   fi
 }
 
-echo "[1/4] kernel library (modules-wip/Kernel/Kernel.cpp) with $CXX"
+echo "[1/5] kernel library (modules-wip/Kernel/Kernel.cpp) with $CXX"
 $CXX $STD $FLAGS $EXTRA -S modules-wip/Kernel/Kernel.cpp -o "$OUT/kernel.s"
 sanitize "$OUT/kernel.s"
 $CXX -c "$OUT/kernel.s" -o "$OUT/kernel.o"
 ar rcs "$OUT/librg-wip-kernel.a" "$OUT/kernel.o"
 
-echo "[2/4] test driver (tests/modules-wip/Kernel/main.cpp)"
+echo "[2/5] test driver (tests/modules-wip/Kernel/main.cpp)"
 $CXX $STD $FLAGS -DRG_WIP $EXTRA -I./ -S tests/modules-wip/Kernel/main.cpp -o "$OUT/kernel_tests.s"
 sanitize "$OUT/kernel_tests.s"
 
-echo "[3/4] link"
-$CXX "$OUT/kernel_tests.s" -L"$OUT" -lrg-wip-kernel -o "$OUT/kernel_tests"
+echo "[3/5] link"
+$CXX "$OUT/kernel_tests.s" -L"$OUT" -lrg-wip-kernel -ldl -o "$OUT/kernel_tests"
 
-echo "[4/4] done: $OUT/kernel_tests"
+echo "[4/5] example mod shared library (examples/mods/hello_mod.cpp)"
+$CXX $STD -O2 -shared -fPIC examples/mods/hello_mod.cpp -o "$OUT/libhello_mod.so"
+
+echo "[5/5] done: $OUT/kernel_tests"
 echo "Run: $OUT/kernel_tests            (all tests)"
 echo "     $OUT/kernel_tests array      (one suite)"
 echo "     $OUT/kernel_tests --list     (list cases)"
