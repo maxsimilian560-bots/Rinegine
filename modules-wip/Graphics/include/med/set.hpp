@@ -1,10 +1,11 @@
 #pragma once
 /**
  * @file
- * @brief TODO1 BRIEF
- * @author Maximilian Panteleev
+ * @brief Средний уровень WIP Graphics: диспетчеризация бэкендов + Renderer.
+ * @author qwen4-max
  * @copyright Managed under the Rinemest License (see LICENSE file).
- * @ingroup TODO1 MODULE
+ * @ingroup Graphics
  */
 
-
+#include "backend_dispatch.hpp"
+#include "renderer.hpp"

@@ -16,8 +16,9 @@
  *    Реализация (STB_*_IMPLEMENTATION) компилируется только в TU библиотеки
  *    (определён RinegineLib), пользовательские TU получают декларации.
  *
- * Старый GLFW-слой (low/) подключается только при RG_GRAPHICS_LEGACY_GLFW
- * и требует вендорных glad/GLFW (в новой системе не используются).
+ * Старый GLFW-слой (low/) удалён: его заменяют backend/ (собственный
+ * загрузчик GL) и platform/ (X11/Wayland/Android). Вендор glfw остаётся
+ * в vendor/ для возможных будущих нужд.
  *
  * @author qwen4-max
  * @copyright Managed under the Rinemest License (see LICENSE file).
@@ -39,11 +40,3 @@
 #endif
 #include "stb/stb_image.h"
 #include "stb/stb_image_write.h"
-
-#ifdef RG_GRAPHICS_LEGACY_GLFW
-  #include <glad/gl.h>
-  #include <GLFW/glfw3.h>
-  #if defined(GLFW_EXPOSE_NATIVE_WIN32)
-    #include <GLFW/glfw3native.h>
-  #endif
-#endif

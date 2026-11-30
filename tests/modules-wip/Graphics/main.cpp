@@ -38,6 +38,8 @@ namespace Graphics = Rinegine::Graphics;
 #include "test_backend_directx.hpp"
 #include "test_platform_x11.hpp"
 #include "test_platform_wayland.hpp"
+#include "test_dispatch.hpp"
+#include "test_objects.hpp"
 
 // Initialize the kernel Allocator before main() with stdout muted (same
 // pattern as the Kernel tests).
