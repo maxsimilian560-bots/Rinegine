@@ -45,7 +45,8 @@
 
 ## CHORE
 
-- Проверено: Kernel 245/245 (clang), MinGW/NDK compile-тесты модов OK.
+- Проверено: Kernel 245/245 (clang build.sh и GCC-fallback), rgcmd-сборка `linux-wkernel.rgset`/`kernel_tests.rgset`/`kernel_tools.rgset` (в rgset мейнтейнера `-march=native` — runtime таких бинарников только на CPU мейнтейнера, на этой машине SIGILL; локальный runtime — через build.sh), Graphics 80/80 (clang SSE2 + AVX) с новым ядром, MinGW compile-тест DLL-пути (LoadLibraryA) и NDK compile-тест Android-пути (dlopen), doxygen без ошибок, docs-html 0 битых ссылок.
+- Особенность rgcmd 0.2.2: путь к rgset должен содержать директорию (абсолютный или `tests/...`); голое имя файла в корне роняет rgcmd (`basic_string::erase` npos) — обход: абсолютный путь.
 
 # [0.3.0/graphics] — 2026-11-29 (`f88a9ea` и далее)
 
