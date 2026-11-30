@@ -32,6 +32,9 @@
         { title: "SysTime", href: "modules/kernel/systime.html" },
         { title: "Util / Flags", href: "modules/kernel/util.html" },
         { title: "CharTraits / SourceLocation", href: "modules/kernel/char_traits.html" },
+        { title: "Algo — алгоритмы", href: "modules/kernel/algo.html" },
+        { title: "Meta / Meta_Parser", href: "modules/kernel/meta.html" },
+        { title: "Моды", href: "modules/kernel/mods.html" },
         { title: "Сервисы ядра", href: "modules/kernel/services.html" }
       ]},
       { title: "Graphics", href: "modules/graphics/index.html", children: [

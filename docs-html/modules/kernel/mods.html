@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Моды — Kernel — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Моды — динамические библиотеки
+  </div><br>
+  <p>Система модов ядра (<code>include/mod.hpp</code>,
+  <code>Rinegine::Kernel::Mod</code> / <code>ModManager</code>) — развитие
+  addon-системы 0.2.x, где DLL подключались через конфиг. Теперь конфиг
+  разбирает <a href="meta.html">Meta_Parser</a>, а библиотеки грузятся на
+  всех платформах:</p>
+  <table class="params">
+    <tr><th>Платформа</th><th>Механизм</th><th>Формат</th></tr>
+    <tr><td>Linux</td><td><code>dlopen / dlsym / dlclose</code> (RTLD_NOW | RTLD_LOCAL)</td><td>.so</td></tr>
+    <tr><td>Android</td><td>тот же <code>&lt;dlfcn.h&gt;</code> (NDK)</td><td>.so</td></tr>
+    <tr><td>Windows</td><td><code>LoadLibraryA / GetProcAddress / FreeLibrary</code></td><td>.dll</td></tr>
+  </table>
+
+  <h2>Точки входа мода</h2>
+  <span class="sig">extern "C" int         rg_mod_init();      // опционально; ненулевой возврат отменяет загрузку
+extern "C" const char* rg_mod_name();      // опционально; имя для логов (иначе путь)
+extern "C" void        rg_mod_shutdown();  // опционально; вызывается при выгрузке</span>
+
+  <h2>Конфиг</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)"># mods.ini — одна секция [mod.&lt;id&gt;] на мод
+[mod.hello]
+path = mods/libhello.so   # .dll на Windows
+enabled = true            # опционально, по умолчанию true
+
+[mod.disabled]
+path = mods/other.so
+enabled = false<span class="click-tooltip">Нажмите для копирования</span></code>
+
+  <h2>API</h2>
+  <span class="sig">class Mod {                    // некопируем; деструктор выгружает
+  bool load(const String&amp; path);   // открыть + rg_mod_init
+  void unload();                   // rg_mod_shutdown + закрыть
+  void* symbol(const String&amp; name);
+  bool loaded() const;
+  const String&amp; path() const; const String&amp; name() const;
+};
+class ModManager {               // владеет модами; деструктор выгружает
+  size_t load_config(const String&amp; config_path); // число загруженных
+  bool load(const String&amp; path);                 // напрямую, без конфига
+  void unload_all();               // shutdown в обратном порядке загрузки
+  size_t count() const;
+  Mod&amp; at(size_t index);
+};</span>
+  <p>Ошибки (нет файла, провал init, битый конфиг) логируются через
+  <a href="logpost.html">LogPost</a> (<code>RG_LOGPOST_WARN_SILENT</code>) и
+  пропускаются — остальные моды грузятся. Сборка примера:
+  <code>clang++ -std=c++23 -O2 -shared -fPIC examples/mods/hello_mod.cpp -o libhello_mod.so</code>.</p>
+
+  <h2>Пример</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">using namespace Rinegine::Kernel;
+
+ModManager mgr;
+mgr.load_config(String("mods.ini"));
+for (size_t i = 0; i &lt; mgr.count(); ++i)
+  rg_cout &lt;&lt; mgr.at(i).name().c_str() &lt;&lt; "\n";
+
+using AddFn = int (*)(int, int);
+auto add = reinterpret_cast&lt;AddFn&gt;(mgr.at(0).symbol("rg_mod_add"));
+int five = add(2, 3);
+
+Mod direct;
+direct.load(String("mods/libhello.so"));
+direct.unload();<span class="click-tooltip">Нажмите для копирования</span></code>
+
+  <h2>Тесты и кросс-проверки</h2>
+  <p><code>tests/modules-wip/Kernel/test_mods.hpp</code> — сюит <code>mods</code>
+  (6 кейсов): прямая загрузка .so, символы, init/shutdown-хуки, конфиг с
+  enabled/disabled/битыми записями, ошибки. Пример мода собирается в
+  <code>build.sh</code> (шаг 4). Win32 DLL-путь и Android .so-путь
+  compile-тестируются: <code>tests/modules-wip/Kernel/mod_cross_check.sh</code>
+  (MinGW + NDK; runtime DLL — на Windows).</p>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

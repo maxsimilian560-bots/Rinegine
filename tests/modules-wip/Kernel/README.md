@@ -1,6 +1,6 @@
 # Тесты инструментов ядра (modules-wip/Kernel)
 
-Набор из **204 тест-кейсов в 22 сюитах**, покрывающий все реализованные
+Набор из **245 тест-кейсов в 29 сюитах**, покрывающий все реализованные
 инструменты WIP-ядра. Один драйвер `main.cpp` подключает тесты из
 `test_*.hpp` в этой же папке; без аргументов выполняются все тесты,
 с аргументами — только выбранные.
@@ -83,6 +83,19 @@ echo tests/modules-wip/Kernel/kernel_tests.rgset | ./bin/rgcmd  # kernel_tests
 | `frontend` | `.hpp`-алиасы входов, алиасы `rg`/`RG`/`K`, `RG_MAIN`, новый API (`find/substr/starts_with`, симметричные операторы, `to_string` дробных, `array_reserve`, `insert/erase`, `List`) | `Rinegine/*.hpp`, `Rinegine/WIP/Shorts`, `include/interPoint.hpp`, `include/string.hpp`, `include/array.hpp` |
 | `char_traits` | `CharTraits<char/wchar_t/char16_t/char32_t>` (constexpr static_assert + runtime), алиасы типов, `MbState`, `SourceLocation` | `include/char_traits.hpp` |
 | `logpost` | `LogPost`: буфер/рост/очистка, формат и лейблы (авто из `SourceLocation`), фильтрация уровней, печать, статический пост в классе, макросы `RG_LOGPOST_*`, некопируемость | `include/logpost.hpp` |
+| `algo_copy` | `Algo::swap/move/copy/copy_backward/move_backward/fill/fill_n/reverse/equal/destroy`, constexpr-пути | `include/algo/copy.hpp` |
+| `algo_search` | `Algo::find/find_if/count/count_if/search/lower_bound/binary_search`, `String::find` поверх Algo | `include/algo/search.hpp` |
+| `algo_sort` | `Algo::sort/is_sorted/insertion_sort`: малые/большие/дубликаты/компаратор/строки, constexpr | `include/algo/sort.hpp` |
+| `algo_hash` | FNV-1a 64: стандартные test vectors, bytes/range/C-строка, совместимость `Util::Hash` | `include/algo/hash.hpp` |
+| `meta_lexer` | `Meta::Lexer`: пунктуация, строки с escape, числа, пути, комментарии, позиции, ошибки | `include/meta/lexer.hpp` |
+| `meta_parser` | `Meta::Meta_Parser`: секции, виды значений, bool-слова, формы чисел, ошибки, `parse_file` | `include/meta/parser.hpp` |
+| `mods` | `Mod`/`ModManager`: загрузка .so, символы, init/shutdown-хуки, конфиг (enabled/disabled/битые), ошибки | `include/mod.hpp`, `examples/mods/hello_mod.cpp` |
+
+Сюит `mods` требует пример мода `build/libhello_mod.so` — его собирает
+`build.sh` (шаг 4) из `examples/mods/hello_mod.cpp`. Запускать тесты из
+корня фреймворка (пути в конфигах относительные). Win32 DLL-путь и
+Android .so-путь compile-тестируются отдельно:
+`./tests/modules-wip/Kernel/mod_cross_check.sh` (MinGW + NDK, если есть).
 
 Новые возможности фронтенда также покрыты кейсами внутри профильных сюитов:
 `string.empty_const/find/substr/starts_with_contains/symmetric_operators/not_equal/to_string_float`,

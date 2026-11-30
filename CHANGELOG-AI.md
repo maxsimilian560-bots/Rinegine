@@ -5,6 +5,48 @@
 Ветка `main` и релизные теги не трогаются. Хеши — после чистки истории
 (старые хеши до 2026-11-28 недействительны).
 
+# [0.3.0/kernel-algo-mods] — 2026-11-30 (`7327c2c`, `ccffa79` и далее)
+
+## ADD
+
+> Kernel — библиотека алгоритмов (`include/algo/`)
+
+- Частоиспользуемые алгоритмы вынесены из ручных циклов в отдельные файлы, пространство `Rinegine::Kernel::Algo`, без std, все функции constexpr:
+  - `algo/copy.hpp` — swap, move (значение и диапазон), copy/copy_backward (memmove-путь для trivially-copyable в runtime), move_backward, fill/fill_n, reverse, equal, destroy (no-op для trivial).
+  - `algo/search.hpp` — find, find_if, count, count_if, search (поддиапазон), Less, lower_bound, binary_search.
+  - `algo/sort.hpp` — sort (quicksort median-of-three + insertion cutoff 16), insertion_sort, is_sorted.
+  - `algo/hash.hpp` — FNV-1a 64 (fnv1a_bytes/fnv1a_range/fnv1a), самодостаточен; единый источник вместо двух дублей в `Util::Hash`.
+- Дедупликация: `Util::Hash<string_view/u32string_view>` → `Algo::fnv1a_range` (поведение байт-в-байт сохранено); `Array::insert/erase/operator==` → `Algo::move_backward/move/equal`; `String::find` (строка и символ) → `Algo::search/find`; разворот в `to_string` целых → `Algo::reverse`.
+
+> Kernel — конфиги (`include/meta/`)
+
+- `meta/lexer.hpp` — `Meta::Lexer`/`Token`/`TokenType`: комментарии `#`/`;`, пунктуация `[ ] = ,`, значимые переводы строки, quoted-строки с escape (`\" \\ \n \t \r`), числа (знак/дробь/экспонента), идентификаторы-пути (`_ . / \ - + : @`), позиции line/column, ошибки как `Invalid`-токены.
+- `meta/parser.hpp` — `Meta::Meta_Parser` + `Config/Section/Entry/Value` (String/Number/Bool/List): корневая секция, `[секции]`, `key = value`, списки `[a, "b c", 3]`, bool-слова true/false/yes/no/on/off (любой регистр), ручной разбор чисел (без strtod), `parse_file` через FileLoad/RG_IsFile; ошибки «line N: причина», дубликаты секций/ключей запрещены. Исторический Meta_Parser 0.2.x в очищенной истории wip отсутствует — свежая реализация той же роли (задокументировано).
+
+> Kernel — система модов (`include/mod.hpp`)
+
+- `Mod`/`ModManager`: загрузка динамических библиотек через конфиг Meta_Parser — развитие addon-системы 0.2.x (DLL через конфиг). Linux и Android — `dlopen/dlsym/dlclose` (RTLD_NOW|RTLD_LOCAL), Windows — `LoadLibraryA/GetProcAddress/FreeLibrary` (compile-тест MinGW). Точки входа мода (extern "C", опциональны): `rg_mod_init` (ненулевой возврат отменяет загрузку), `rg_mod_name`, `rg_mod_shutdown` (при выгрузке, обратный порядок).
+- Конфиг: секции `[mod.<id>]` с `path` и `enabled` (по умолчанию true); ошибки логируются через LogPost (`RG_LOGPOST_*_SILENT`, пост `RG_HIDDEN_LOGPOST`) и пропускаются. `ModManager::load_config/load/unload_all/count/at`, прямая загрузка `Mod::load/symbol/unload`.
+
+> Examples
+
+- `examples/mods/hello_mod.cpp` — пример мода: точки входа + `rg_mod_add` + счётчики init/shutdown для тестов; собирается в `libhello_mod.so` шагом 4 `build.sh`.
+
+> Tests
+
+- `test_algo.hpp` — сюиты `algo_copy` (7), `algo_search` (6), `algo_sort` (6), `algo_hash` (4): constexpr static_assert, FNV-1a test vectors, совместимость Util::Hash.
+- `test_meta.hpp` — `meta_lexer` (5), `meta_parser` (7): токены/escape/позиции/ошибки, виды значений, bool-слова, формы чисел, файловый roundtrip.
+- `test_mods.hpp` — `mods` (6): прямая загрузка .so, символы, init/shutdown-хуки (второй хэндл держит библиотеку mapped), конфиг enabled/disabled/битые записи, ошибки. Всего 245 кейсов, 29 сюитов.
+- `mod_cross_check.sh` — compile-проверки Win32 DLL-пути (MinGW, символ LoadLibraryA) и Android .so-пути (NDK aarch64-linux-android21, символ dlopen).
+
+> Docs
+
+- `docs-html/modules/kernel/`: новые страницы algo, meta, mods (стиль сниппета мейнтейнера); навигация nav.js дополнена; карточки Kernel обновлены (23 инструмента, 245 тестов). README тестов дополнен картой новых сюитов.
+
+## CHORE
+
+- Проверено: Kernel 245/245 (clang), MinGW/NDK compile-тесты модов OK.
+
 # [0.3.0/graphics] — 2026-11-29 (`f88a9ea` и далее)
 
 ## ADD

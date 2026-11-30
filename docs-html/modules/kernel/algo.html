@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo — Kernel — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Algo — алгоритмы
+  </div><br>
+  <p>Частоиспользуемые алгоритмы ядра, вынесенные в отдельные файлы
+  <code>include/algo/</code> (пространство <code>Rinegine::Kernel::Algo</code>).
+  Без std; все функции constexpr, работают на полуоткрытых диапазонах
+  итераторов. Раньше эти циклы были размазаны по Array/String/Util —
+  теперь один источник.</p>
+
+  <h2>Файлы</h2>
+  <table class="params">
+    <tr><th>Файл</th><th>Содержимое</th></tr>
+    <tr><td><code>algo/copy.hpp</code></td><td>swap, move, copy, copy_backward, move (диапазон), move_backward, fill, fill_n, reverse, equal, destroy</td></tr>
+    <tr><td><code>algo/search.hpp</code></td><td>find, find_if, count, count_if, search (поддиапазон), Less, lower_bound, binary_search</td></tr>
+    <tr><td><code>algo/sort.hpp</code></td><td>sort (quicksort median-of-three + insertion cutoff 16), insertion_sort, is_sorted</td></tr>
+    <tr><td><code>algo/hash.hpp</code></td><td>FNV-1a 64: fnv1a_bytes, fnv1a_range, fnv1a (C-строка); самодостаточен, подключается из util.hpp</td></tr>
+    <tr><td><code>algo/set.hpp</code></td><td>зонтик (в цепочке ядра после util.hpp)</td></tr>
+  </table>
+
+  <h2>Сигнатуры</h2>
+  <span class="sig">template&lt;class T&gt; constexpr void swap(T&amp; a, T&amp; b);
+template&lt;class T&gt; constexpr remove_reference_t&lt;T&gt;&amp;&amp; move(T&amp;&amp; t);
+template&lt;class It, class Out&gt; constexpr Out copy(It first, It last, Out out);
+template&lt;class It, class Out&gt; constexpr Out copy_backward(It first, It last, Out out_end);
+template&lt;class It, class Out&gt; constexpr Out move(It first, It last, Out out);
+template&lt;class It, class Out&gt; constexpr Out move_backward(It first, It last, Out out_end);
+template&lt;class It, class T&gt; constexpr void fill(It first, It last, const T&amp; value);
+template&lt;class It&gt; constexpr void reverse(It first, It last);
+template&lt;class ItA, class ItB&gt; constexpr bool equal(ItA a_first, ItA a_last, ItB b_first);
+template&lt;class It&gt; constexpr void destroy(It first, It last);   // no-op для trivial
+
+template&lt;class It, class T&gt; constexpr It find(It first, It last, const T&amp; value);
+template&lt;class It, class Pred&gt; constexpr It find_if(It first, It last, Pred pred);
+template&lt;class It, class T&gt; constexpr size_t count(It first, It last, const T&amp; value);
+template&lt;class It, class NeedleIt&gt; constexpr It search(It first, It last, NeedleIt s_first, NeedleIt s_last);
+template&lt;class It, class T, class Comp = Less&gt; constexpr It lower_bound(It first, It last, const T&amp; value, Comp comp = {});
+template&lt;class It, class T, class Comp = Less&gt; constexpr bool binary_search(It first, It last, const T&amp; value, Comp comp = {});
+
+template&lt;class It, class Comp = Less&gt; constexpr void sort(It first, It last, Comp comp = {});
+template&lt;class It, class Comp = Less&gt; constexpr bool is_sorted(It first, It last, Comp comp = {});
+
+constexpr unsigned long long fnv1a_bytes(const void* data, unsigned long long n);
+template&lt;class It&gt; constexpr unsigned long long fnv1a_range(It first, It last);
+constexpr unsigned long long fnv1a(const char* s);</span>
+
+  <p><code>copy</code>/<code>copy_backward</code> для trivially-copyable типов и
+  указателей берут <code>__builtin_memmove</code> в runtime (constexpr-путь —
+  поэлементный). <code>fnv1a_range</code> однобайтовые элементы расширяет через
+  <code>unsigned char</code> — поведение исторических <code>Util::Hash</code>
+  специализаций сохранено байт-в-байт.</p>
+
+  <h2>Пример</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">using namespace Rinegine::Kernel;
+
+int a[5] = { 5, 3, 1, 4, 2 };
+Algo::sort(a, a + 5);                    // 1 2 3 4 5
+bool has = Algo::binary_search(a, a + 5, 3); // true
+int* it = Algo::find(a, a + 5, 3);       // a + 2
+Algo::reverse(a, a + 5);                 // 5 4 3 2 1
+
+String s = "abcabc";
+size_t pos = s.find("cab");              // 2 — String::find теперь на Algo::search
+
+unsigned long long h = Algo::fnv1a("hello"); // 0xa430d84680aabd0b<span class="click-tooltip">Нажмите для копирования</span></code>
+
+  <h2>Тесты</h2>
+  <p><code>tests/modules-wip/Kernel/test_algo.hpp</code> — сюиты
+  <code>algo_copy</code> (7), <code>algo_search</code> (6), <code>algo_sort</code> (6),
+  <code>algo_hash</code> (4), включая constexpr-проверки и стандартные
+  FNV-1a test vectors.</p>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

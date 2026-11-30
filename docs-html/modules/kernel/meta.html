@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meta / Meta_Parser — Kernel — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Meta — лексер и Meta_Parser
+  </div><br>
+  <p>Подсистема конфигов ядра: <code>include/meta/lexer.hpp</code> +
+  <code>include/meta/parser.hpp</code> (пространство
+  <code>Rinegine::Kernel::Meta</code>). Исторический Meta_Parser 0.2.x в
+  очищенной истории wip не сохранился — это свежая реализация той же роли:
+  конфиги для системы модов и любых настроек фреймворка.</p>
+
+  <h2>Формат конфига</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)"># комментарий (; тоже работает)
+title = demo              # корневая секция (имя "")
+[mods]
+path = mods/libhello.so   # bare-слова и пути без кавычек
+name = "Hello mod"        # кавычки + escape \" \\ \n \t \r
+enabled = true            # true/false/yes/no/on/off, любой регистр
+count = 42                # целые, десятичные, экспонента: -3.5, 2e-3
+args = [a, "b c", 3]      # список скаляров<span class="click-tooltip">Нажмите для копирования</span></code>
+  <p>Записи разделяются переводами строки; дубликаты секций и ключей —
+  ошибка. Первая ошибка останавливает разбор: <code>parse()</code> →
+  <code>false</code>, <code>error()</code> → <code>"line N: причина"</code>.</p>
+
+  <h2>Лексер</h2>
+  <span class="sig">enum class TokenType { End, Invalid, Newline, LBracket, RBracket,
+                       Equal, Comma, Identifier, String, Number };
+struct Token { TokenType type; String text; size_t line, column; }; // 1-based
+class Lexer {
+  explicit Lexer(const String&amp; source);
+  void reset(const String&amp; source);
+  Token next();   // пробелы/\t/\r и комментарии пропускаются
+};</span>
+
+  <h2>Парсер</h2>
+  <span class="sig">struct Value { enum class Kind { String, Number, Bool, List };
+               Kind kind; String text; double number; bool flag;
+               Array&lt;String&gt; items; };
+struct Entry { String key; Value value; };
+struct Section { String name; Array&lt;Entry&gt; entries;
+                 const Value* find(const String&amp; key) const; };
+struct Config {
+  Array&lt;Section&gt; sections;   // [0] — корневая секция ""
+  const Section* section(const String&amp; name) const;
+  const Value* find(const String&amp; section, const String&amp; key) const;
+  String get_string(const String&amp; section, const String&amp; key, const String&amp; def = {}) const;
+  bool   get_bool(const String&amp; section, const String&amp; key, bool def = false) const;
+  double get_number(const String&amp; section, const String&amp; key, double def = 0) const;
+};
+class Meta_Parser {
+  bool parse(const String&amp; source);
+  bool parse_file(const String&amp; path);   // FileLoad + RG_IsFile
+  const Config&amp; config() const;
+  const String&amp; error() const;
+  bool ok() const;
+};</span>
+  <p>Числа разбираются вручную (в ядре нет strtod): знак, целая часть,
+  дробь, экспонента. Идентификаторы включают <code>_ . / \ - + : @</code> —
+  нераскавыченные пути Linux и Windows лексятся одним токеном.</p>
+
+  <h2>Пример</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">using namespace Rinegine::Kernel;
+
+Meta::Meta_Parser p;
+if (p.parse_file(String("game.ini"))) {
+  const Meta::Config&amp; c = p.config();
+  String title = c.get_string("", "title", "untitled");
+  bool full = c.get_bool("video", "fullscreen");
+  double vol = c.get_number("audio", "volume", 1.0);
+} else {
+  rg_cout &lt;&lt; p.error().c_str();   // line 7: expected '=' after key
+}<span class="click-tooltip">Нажмите для копирования</span></code>
+
+  <h2>Тесты</h2>
+  <p><code>tests/modules-wip/Kernel/test_meta.hpp</code> — сюиты
+  <code>meta_lexer</code> (5) и <code>meta_parser</code> (7): токены, escape,
+  позиции, все виды значений, bool-слова, формы чисел, ошибки, файловый
+  roundtrip.</p>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>
