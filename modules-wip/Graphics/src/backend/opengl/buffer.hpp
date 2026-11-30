@@ -26,9 +26,9 @@ namespace Rinegine::Graphics::OpenGL {
   BufferHandle CreateBuffer(BufferTarget target) {
     using namespace detail;
     State& s = GetState();
-    if (!rg_glGenBuffers) return 0;
+    if (!glGenBuffers) return 0;
     GLuint id = 0;
-    rg_glGenBuffers(1, &id);
+    glGenBuffers(1, &id);
     if (!id) return 0;
     BufferRecord rec;
     rec.id = id;
@@ -42,8 +42,8 @@ namespace Rinegine::Graphics::OpenGL {
     detail::BufferRecord& rec = detail::BufferByHandle(buf);
     if (!rec.id) return;
     const GLenum t = detail::ToGLTarget(rec.target);
-    rg_glBindBuffer(t, rec.id);
-    rg_glBufferData(t, static_cast<GLsizeiptr>(bytes), data, GL_DYNAMIC_DRAW);
+    glBindBuffer(t, rec.id);
+    glBufferData(t, static_cast<GLsizeiptr>(bytes), data, GL_DYNAMIC_DRAW);
     rec.bytes = bytes;
   }
 
@@ -51,14 +51,14 @@ namespace Rinegine::Graphics::OpenGL {
     using namespace detail;
     detail::BufferRecord& rec = detail::BufferByHandle(buf);
     if (!rec.id) return;
-    rg_glBindBuffer(detail::ToGLTarget(rec.target), rec.id);
+    glBindBuffer(detail::ToGLTarget(rec.target), rec.id);
   }
 
   void DestroyBuffer(BufferHandle buf) {
     using namespace detail;
     detail::BufferRecord& rec = detail::BufferByHandle(buf);
     if (!rec.id) return;
-    rg_glDeleteBuffers(1, &rec.id);
+    glDeleteBuffers(1, &rec.id);
     rec.id = 0;
     rec.bytes = 0;
   }

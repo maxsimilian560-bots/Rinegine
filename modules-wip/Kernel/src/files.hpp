@@ -89,7 +89,7 @@ namespace Rinegine::Kernel {
 	//[TODO this is probably doesn't work]
 	bool FileFinder::eof() { return _eof; }
 
-	FileFindType* FileFinder::init(const rg_string& path) {
+	FileFindType* FileFinder::init(const String& path) {
 		if (!_init) {
 			hFindFile = FindFirstFile(path.c_str(), &findFileData);
 			if (hFindFile == INVALID_HANDLE_VALUE) {

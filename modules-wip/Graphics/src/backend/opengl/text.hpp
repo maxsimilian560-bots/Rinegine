@@ -213,7 +213,7 @@ namespace Rinegine::Graphics::OpenGL {
     if (verts.empty()) return;
 
     if (s.version < 330) {
-      if (rg_glUseProgram) rg_glUseProgram(0); // fixed-function путь
+      if (glUseProgram) glUseProgram(0); // fixed-function путь
       SyncFixedFunctionMatrices();
       BindTexture(f.atlas, 0);
       glBegin(GL_TRIANGLES);
@@ -233,13 +233,13 @@ namespace Rinegine::Graphics::OpenGL {
     SetUniformVec4(s.text_shader, "u_color", color);
     BindTexture(f.atlas, 0);
     UploadMatrices();
-    rg_glBindVertexArray(s.scratch_vao);
-    rg_glBindBuffer(GL_ARRAY_BUFFER, s.scratch_vbo);
-    rg_glBufferData(GL_ARRAY_BUFFER,
+    glBindVertexArray(s.scratch_vao);
+    glBindBuffer(GL_ARRAY_BUFFER, s.scratch_vbo);
+    glBufferData(GL_ARRAY_BUFFER,
       static_cast<GLsizeiptr>(verts.size() * sizeof(Vertex)), verts.data(), GL_DYNAMIC_DRAW);
     SetupVertexAttributes();
     glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(verts.size()));
-    rg_glBindVertexArray(0);
+    glBindVertexArray(0);
     UseShader(prev);
   }
 

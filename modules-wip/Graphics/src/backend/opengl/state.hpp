@@ -40,13 +40,13 @@ namespace Rinegine::Graphics::OpenGL {
       ShaderRecord& rec = ShaderByHandle(ActiveShader());
       if (!rec.prog) return;
       // Программа должна быть активна до записи uniform'ов (core profile).
-      rg_glUseProgram(rec.prog);
+      glUseProgram(rec.prog);
       if (rec.loc_proj >= 0)
-        rg_glUniformMatrix4fv(rec.loc_proj, 1, GL_FALSE, s.projection.ptr());
+        glUniformMatrix4fv(rec.loc_proj, 1, GL_FALSE, s.projection.ptr());
       if (rec.loc_view >= 0)
-        rg_glUniformMatrix4fv(rec.loc_view, 1, GL_FALSE, s.view.ptr());
+        glUniformMatrix4fv(rec.loc_view, 1, GL_FALSE, s.view.ptr());
       if (rec.loc_model >= 0)
-        rg_glUniformMatrix4fv(rec.loc_model, 1, GL_FALSE, s.model.ptr());
+        glUniformMatrix4fv(rec.loc_model, 1, GL_FALSE, s.model.ptr());
     }
 
     GLenum ToGLMode(DrawMode mode) {

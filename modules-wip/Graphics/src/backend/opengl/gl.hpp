@@ -17,13 +17,13 @@ namespace Rinegine::Graphics::OpenGL {
       RG_GL_FUNCS(RG_GL_LOAD)
       #undef RG_GL_LOAD
 
-      rg_glXCreateContextAttribsARB =
+      glXCreateContextAttribsARB =
         reinterpret_cast<PFNGLXCREATECONTEXTATTRIBSARBPROC>(
           glXGetProcAddressARB(reinterpret_cast<const GLubyte*>("glXCreateContextAttribsARB")));
-      rg_glXSwapIntervalEXT =
+      glXSwapIntervalEXT =
         reinterpret_cast<PFNGLXSWAPINTERVALEXTPROC>(
           glXGetProcAddressARB(reinterpret_cast<const GLubyte*>("glXSwapIntervalEXT")));
-      rg_glXSwapIntervalSGI =
+      glXSwapIntervalSGI =
         reinterpret_cast<PFNGLXSWAPINTERVALSGIPROC>(
           glXGetProcAddressARB(reinterpret_cast<const GLubyte*>("glXSwapIntervalSGI")));
     }

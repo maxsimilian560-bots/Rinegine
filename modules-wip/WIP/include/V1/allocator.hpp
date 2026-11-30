@@ -117,7 +117,7 @@ namespace Rinegine {
     int temp_size = (int)s_get_size(in);
     for (int i = 0; i < temp_size; i++) {
       rg_cout << "\"";
-      rg_cout << rg_to_string(in[i]);
+      rg_cout << Rinegine::Kernel::to_string(in[i]);
       rg_cout << "\"\n";
     }
     return '\0';
@@ -125,7 +125,7 @@ namespace Rinegine {
   char WIP::Lock::s_print(to_rrvalue(std::wstring*) in) {
     int temp_size = (int)s_get_size(in);
     for (int i = 0; i < temp_size; i++) {
-      rg_cout << rg_to_string(in[i]) << ", ";
+      rg_cout << Rinegine::Kernel::to_string(in[i]) << ", ";
     }
     return '\0';
   }
@@ -134,7 +134,7 @@ namespace Rinegine {
     int temp_size = (int)s_get_size(in);
     for (int i = 0; i < temp_size; i++) {
       rg_cout << "\"";
-      rg_cout << rg_to_string(in[i]);
+      rg_cout << Rinegine::Kernel::to_string(in[i]);
       rg_cout << "\"\n";
     }
     return '\0';
@@ -142,7 +142,7 @@ namespace Rinegine {
   char WIP::Lock::s_print(std::wstring* in) {
     int temp_size = (int)s_get_size(in);
     for (int i = 0; i < temp_size; i++) {
-      rg_cout << rg_to_string(in[i]) << ", ";
+      rg_cout << Rinegine::Kernel::to_string(in[i]) << ", ";
     }
     return '\0';
   }

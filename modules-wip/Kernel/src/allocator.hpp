@@ -50,7 +50,7 @@ namespace Rinegine::Kernel {
   }
   bool Allocator::init() {
     if (heap.ptr != nullptr)return 1;
-    size_of_allocate = rg_min(Allocator::max_alloc_page_size, Allocator::page_size() * Allocator::base_alloc_page_count * ((size_of_allocate / 2) + 1));
+    size_of_allocate = Min(Allocator::max_alloc_page_size, Allocator::page_size() * Allocator::base_alloc_page_count * ((size_of_allocate / 2) + 1));
     heap.ptr = SYS_GET_RAW_MEM(size_of_allocate);
     ((ChainNode*)heap.ptr)->next = nullptr;
     ((ChainNode*)heap.ptr)->prev = nullptr;
@@ -67,7 +67,7 @@ namespace Rinegine::Kernel {
   // }
   BYTE* Allocator::allocate(size_t in) {
     if (heap.next + in >= heap.end) [[unlikely]] {
-      size_of_allocate = rg_max(rg_min(Allocator::max_alloc_page_size, Allocator::page_size() * Allocator::base_alloc_page_count * ((size_of_allocate / 2) + 1)), /*Rinegine::Kernel::low_level::align_to_cache_line(in)*/ in + low_level::CACHE_LINE_SIZE);
+      size_of_allocate = Max(Min(Allocator::max_alloc_page_size, Allocator::page_size() * Allocator::base_alloc_page_count * ((size_of_allocate / 2) + 1)), /*Rinegine::Kernel::low_level::align_to_cache_line(in)*/ in + low_level::CACHE_LINE_SIZE);
       BYTE* next_pool = SYS_GET_RAW_MEM(size_of_allocate);
       ((ChainNode*)heap.ptr)->next = next_pool;
       ((ChainNode*)next_pool)->next = nullptr;

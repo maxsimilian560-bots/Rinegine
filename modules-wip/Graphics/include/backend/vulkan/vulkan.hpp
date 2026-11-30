@@ -11,7 +11,7 @@
  * Матрицы принимаются в GL-конвенции и приводятся к Vulkan автоматически
  * (Y-flip + z ∈ [0,1]). Шейдеры пишутся на GLSL 450 с UBO
  * (set=0, binding=0: viewProj/model/setTexture/ColorSet); атрибуты
- * location 0/1/2 = rg_Vertex/rg_Color/rg_TextureCoord (как в OpenGL).
+ * location 0/1/2 = inVertex/inColor/inTexCoord (как в OpenGL).
  *
  * @author qwen4-max
  * @copyright Managed under the Rinemest License (see LICENSE file).

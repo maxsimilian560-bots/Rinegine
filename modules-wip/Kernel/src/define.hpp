@@ -15,9 +15,6 @@
 #define UINT_MAX 4294967295
 #endif
 
-#define rg_min(num1, num2) (num1 < num2 ? num1 : num2)
-#define rg_max(num1, num2) (num1 > num2 ? num1 : num2)
-
 #define RG_FOR_CYCLEi(count) for (int i = 0; i < count; i++)
 #define RG_FOR_CYCLEj(count) for (int j = 0; j < count; j++)
 #define RG_FOR_CYCLEk(count) for (int k = 0; k < count; k++)
@@ -40,26 +37,19 @@
 #ifdef RG_UTF
 
 #define rg_cout std::wcout
-#define rg_ostrem std::wostream
 
 #define rg_cin std::wcin
-#define rg_string std::wstring
-#define rg_char wchar_t
 
 #define RG_L L""
 #else
 
 #define rg_cout std::cout
-#define rg_ostrem std::ostream
 
 #define rg_cin std::cin
-#define rg_string Rinegine::Kernel::String
-#define rg_char char
 
 #define RG_L
 #endif
 
-static uint rg_count_temp = 0; // todo
 
 
 

@@ -15,7 +15,7 @@
 #define RGLOCK_DEBUG_INLINE RG_HERE_FILE_NAME, -1
 #endif
 
-constexpr const rg_char* const RG_TYPE_DEBUG_STRING[]{ RG_L "Critical Error", RG_L "Error",
+constexpr const char* const RG_TYPE_DEBUG_STRING[]{ RG_L "Critical Error", RG_L "Error",
                                        RG_L "Warning",        RG_L "Info",
                                        RG_L "Debug",          RG_L "Memory" };
 
@@ -52,7 +52,7 @@ namespace Rinegine::Kernel {
 
 
   Debug::Debug() { init("Logs"); }
-  Debug::Debug(rg_string pat) { init(pat); }
+  Debug::Debug(String pat) { init(pat); }
   // init
   void Debug::init() {
 
@@ -60,13 +60,13 @@ namespace Rinegine::Kernel {
       return;
     init(RG_L "Logs");
   }
-  void Debug::init(rg_string pat) {
+  void Debug::init(String pat) {
     if (DebugVars_safe_get().INIT)
       return;
     DebugVars_safe_get().INIT = true;
     DebugVars_safe_get().Buffer.reserve(256);
     DebugVars_safe_get().BufferFile.reserve(256);
-    rg_string pathFol = Main::Folder + pat;
+    String pathFol = Main::Folder + pat;
     if (!CreateFolder(pathFol)) {
 
       RG_LOG_WARNING("Log folder missing, folder creation error");
@@ -98,7 +98,7 @@ namespace Rinegine::Kernel {
   }
   void Debug::open_shell(bool i) { DebugVars_safe_get().OPEN_SHELL = i; }
 
-  rg_string Debug::log_path() { return DebugVars_safe_get().path; }
+  String Debug::log_path() { return DebugVars_safe_get().path; }
 
   void Debug::update() {
     if (DebugVars_safe_get().textErr.empty())
@@ -151,7 +151,7 @@ namespace Rinegine::Kernel {
     }
     if (type > Log_Level)
       return;
-    rg_string text;
+    String text;
     if (DebugVars_safe_get().oldType != type)
       text += '\n';
     DebugVars_safe_get().oldType = type;
@@ -410,9 +410,9 @@ namespace Rinegine::Kernel {
 
 
 #ifdef RG_SYS_WINDOWS
-  rg_string GetLastErrorString(DWORD errorCode) {
+  String GetLastErrorString(DWORD errorCode) {
     if (errorCode == 0)
-      return rg_to_string(L"Нет ошибки");
+      return "Нет ошибки";
 
     LPWSTR buffer = nullptr;
     FormatMessageW(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM |
@@ -420,12 +420,15 @@ namespace Rinegine::Kernel {
       nullptr, errorCode, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
       (LPWSTR)&buffer, 0, nullptr);
 
-    std::wstring result = buffer ? buffer : L"Неизвестная ошибка";
-    LocalFree(buffer);
-    return rg_to_string(result);
+    const wchar_t* wresult = buffer ? buffer : L"Неизвестная ошибка";
+    char mb[1024];
+    int n = Converter::wide_char_to_multi_byte(CP_UTF8, 0,
+      reinterpret_cast<const char16_t*>(wresult), -1, mb, sizeof(mb), nullptr, nullptr);
+    if (buffer) LocalFree(buffer);
+    return n > 0 ? String(mb) : String("Неизвестная ошибка");
   }
 #else
-  rg_string GetLastErrorString(DWORD errorCode) {
+  String GetLastErrorString(DWORD errorCode) {
     if (errorCode == 0)
       return "No error";
 

@@ -18,21 +18,21 @@ namespace Rinegine::Graphics::OpenGL {
 
     void SetupVertexAttributes() {
       // scratch VBO уже привязан и содержит Vertex[]
-      rg_glEnableVertexAttribArray(0);
-      rg_glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex),
+      glEnableVertexAttribArray(0);
+      glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex),
         reinterpret_cast<const void*>(static_cast<uintptr_t>(0)));
-      rg_glEnableVertexAttribArray(1);
-      rg_glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, sizeof(Vertex),
+      glEnableVertexAttribArray(1);
+      glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, sizeof(Vertex),
         reinterpret_cast<const void*>(static_cast<uintptr_t>(12)));
-      rg_glEnableVertexAttribArray(2);
-      rg_glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex),
+      glEnableVertexAttribArray(2);
+      glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex),
         reinterpret_cast<const void*>(static_cast<uintptr_t>(28)));
     }
 
     /// Отрисовка клиентского массива через fixed-function (2.0).
     static void DrawClientFixed(DrawMode mode, const Vertex* vertices, size_t count) {
       // Fixed-function требует отсутствие активной shader-программы.
-      if (rg_glUseProgram) rg_glUseProgram(0);
+      if (glUseProgram) glUseProgram(0);
       SyncFixedFunctionMatrices();
       glBegin(ToGLMode(mode));
       for (size_t i = 0; i < count; ++i) {
@@ -52,8 +52,8 @@ namespace Rinegine::Graphics::OpenGL {
     if (s.version < 330 || !buf) return;
     BufferRecord& rec = BufferByHandle(buf);
     if (!rec.id || rec.target != BufferTarget::Vertex) return;
-    rg_glBindVertexArray(s.scratch_vao);
-    rg_glBindBuffer(GL_ARRAY_BUFFER, rec.id);
+    glBindVertexArray(s.scratch_vao);
+    glBindBuffer(GL_ARRAY_BUFFER, rec.id);
     SetupVertexAttributes();
   }
 
@@ -66,13 +66,13 @@ namespace Rinegine::Graphics::OpenGL {
       return;
     }
     UploadMatrices();
-    rg_glBindVertexArray(s.scratch_vao);
-    rg_glBindBuffer(GL_ARRAY_BUFFER, s.scratch_vbo);
-    rg_glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(count * sizeof(Vertex)),
+    glBindVertexArray(s.scratch_vao);
+    glBindBuffer(GL_ARRAY_BUFFER, s.scratch_vbo);
+    glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(count * sizeof(Vertex)),
       vertices, GL_DYNAMIC_DRAW);
     SetupVertexAttributes();
     glDrawArrays(ToGLMode(mode), 0, static_cast<GLsizei>(count));
-    rg_glBindVertexArray(0);
+    glBindVertexArray(0);
   }
 
   void DrawMesh(const Mesh& mesh) {
@@ -86,7 +86,7 @@ namespace Rinegine::Graphics::OpenGL {
         DrawClientFixed(DrawMode::Triangles, verts, count);
       }
       else {
-        if (rg_glUseProgram) rg_glUseProgram(0); // fixed-function путь
+        if (glUseProgram) glUseProgram(0); // fixed-function путь
         SyncFixedFunctionMatrices();
         glBegin(GL_TRIANGLES);
         for (size_t i = 0; i < mesh.indices.size(); ++i) {
@@ -100,23 +100,23 @@ namespace Rinegine::Graphics::OpenGL {
       return;
     }
     UploadMatrices();
-    rg_glBindVertexArray(s.scratch_vao);
-    rg_glBindBuffer(GL_ARRAY_BUFFER, s.scratch_vbo);
-    rg_glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(count * sizeof(Vertex)),
+    glBindVertexArray(s.scratch_vao);
+    glBindBuffer(GL_ARRAY_BUFFER, s.scratch_vbo);
+    glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(count * sizeof(Vertex)),
       verts, GL_DYNAMIC_DRAW);
     SetupVertexAttributes();
     if (mesh.indices.empty()) {
       glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(count));
     }
     else {
-      rg_glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, s.scratch_ebo);
-      rg_glBufferData(GL_ELEMENT_ARRAY_BUFFER,
+      glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, s.scratch_ebo);
+      glBufferData(GL_ELEMENT_ARRAY_BUFFER,
         static_cast<GLsizeiptr>(mesh.indices.size() * sizeof(uint32_t)),
         mesh.indices.data(), GL_DYNAMIC_DRAW);
       glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(mesh.indices.size()),
         GL_UNSIGNED_INT, nullptr);
     }
-    rg_glBindVertexArray(0);
+    glBindVertexArray(0);
   }
 
   void DrawArrays(DrawMode mode, size_t first, size_t count) {

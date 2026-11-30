@@ -104,8 +104,8 @@ namespace Rinegine::Graphics::OpenGL {
     State& s = GetState();
     TextureRecord& rec = TextureByHandle(tex);
     if (unit < 0) return;
-    if (rg_glActiveTexture)
-      rg_glActiveTexture(static_cast<GLenum>(GL_TEXTURE0 + unit));
+    if (glActiveTexture)
+      glActiveTexture(static_cast<GLenum>(GL_TEXTURE0 + unit));
     glBindTexture(GL_TEXTURE_2D, rec.id);
     if (s.version < 330) {
       if (rec.id) glEnable(GL_TEXTURE_2D);

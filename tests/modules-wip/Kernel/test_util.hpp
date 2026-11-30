@@ -2,7 +2,7 @@
 /**
  * @file
  * @brief Tests for Util traits/Hash (include/util.hpp), Flags
- * (include/general.hpp), rg_min/rg_max and loop macros.
+ * (include/general.hpp), Min/Max and loop macros.
  */
 
 RGT_CASE(util, type_traits) {
@@ -95,11 +95,11 @@ RGT_CASE(util, flags) {
 }
 
 RGT_CASE(util, min_max) {
-  RGT_CHECK(rg_min(3, 7) == 3);
-  RGT_CHECK(rg_max(3, 7) == 7);
-  RGT_CHECK(rg_min(-5, 2) == -5);
-  RGT_CHECK(rg_max(2.5, 1.5) == 2.5);
-  RGT_CHECK(rg_min(4, 4) == 4);
+  RGT_CHECK(Min(3, 7) == 3);
+  RGT_CHECK(Max(3, 7) == 7);
+  RGT_CHECK(Min(-5, 2) == -5);
+  RGT_CHECK(Max(2.5, 1.5) == 2.5);
+  RGT_CHECK(Min(4, 4) == 4);
 }
 
 RGT_CASE(util, loop_macros) {

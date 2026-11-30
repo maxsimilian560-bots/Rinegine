@@ -5,12 +5,12 @@
  * uniform'ы, встроенные исходники (идеи и имена из старых shgl120/330/460).
  *
  * Атрибуты фиксированы (порядок старого Shader::ATTRIB_CONST):
- *   location 0 = rg_Vertex (vec3), 1 = rg_Color (vec4), 2 = rg_TextureCoord (vec2).
+ *   location 0 = inVertex (vec3), 1 = inColor (vec4), 2 = inTexCoord (vec2).
  * Uniform'ы встроенных шейдеров: projMat, viewMat, modelMat (mat4),
  * tex_2d (sampler2D), setTexture (int), ColorSet (int).
  *
  * Математика исправлена относительно старых shgl*:
- *   gl_Position = projMat * viewMat * modelMat * vec4(rg_Vertex, 1)
+ *   gl_Position = projMat * viewMat * modelMat * vec4(inVertex, 1)
  * (column-major, стандартная конвенция; в старом 330 был row-vector обход).
  *
  * @author qwen4-max
@@ -23,17 +23,17 @@ namespace Rinegine::Graphics::OpenGL {
 
     /// Скомпилировать один шейдер; 0 при ошибке (лог пишется в Debug).
     static GLuint CompileStage(GLenum type, const char* src, const char* label) {
-      GLuint sh = rg_glCreateShader(type);
-      rg_glShaderSource(sh, 1, &src, nullptr);
-      rg_glCompileShader(sh);
+      GLuint sh = glCreateShader(type);
+      glShaderSource(sh, 1, &src, nullptr);
+      glCompileShader(sh);
       GLint ok = 0;
-      rg_glGetShaderiv(sh, GL_COMPILE_STATUS, &ok);
+      glGetShaderiv(sh, GL_COMPILE_STATUS, &ok);
       if (!ok) {
         char log[2048];
         GLsizei len = 0;
-        rg_glGetShaderInfoLog(sh, sizeof(log), &len, log);
+        glGetShaderInfoLog(sh, sizeof(log), &len, log);
         RG_LOGPOST_ERROR(Kernel::String(Kernel::String("OpenGL shader compile failed (") + label + "): " + log).c_str());
-        rg_glDeleteShader(sh);
+        glDeleteShader(sh);
         return 0;
       }
       return sh;
@@ -41,21 +41,21 @@ namespace Rinegine::Graphics::OpenGL {
 
     /// Слинковать программу из двух стадий; 0 при ошибке.
     static GLuint LinkProgram(GLuint vs, GLuint fs) {
-      GLuint prog = rg_glCreateProgram();
-      rg_glAttachShader(prog, vs);
-      rg_glAttachShader(prog, fs);
-      rg_glBindAttribLocation(prog, 0, "rg_Vertex");
-      rg_glBindAttribLocation(prog, 1, "rg_Color");
-      rg_glBindAttribLocation(prog, 2, "rg_TextureCoord");
-      rg_glLinkProgram(prog);
+      GLuint prog = glCreateProgram();
+      glAttachShader(prog, vs);
+      glAttachShader(prog, fs);
+      glBindAttribLocation(prog, 0, "inVertex");
+      glBindAttribLocation(prog, 1, "inColor");
+      glBindAttribLocation(prog, 2, "inTexCoord");
+      glLinkProgram(prog);
       GLint ok = 0;
-      rg_glGetProgramiv(prog, GL_LINK_STATUS, &ok);
+      glGetProgramiv(prog, GL_LINK_STATUS, &ok);
       if (!ok) {
         char log[2048];
         GLsizei len = 0;
-        rg_glGetProgramInfoLog(prog, sizeof(log), &len, log);
+        glGetProgramInfoLog(prog, sizeof(log), &len, log);
         RG_LOGPOST_ERROR(Kernel::String(Kernel::String("OpenGL program link failed: ") + log).c_str());
-        rg_glDeleteProgram(prog);
+        glDeleteProgram(prog);
         return 0;
       }
       return prog;
@@ -63,9 +63,9 @@ namespace Rinegine::Graphics::OpenGL {
 
     /// Кэш локаций uniform'ов матриц.
     static void CacheMatrixLocations(ShaderRecord& rec) {
-      rec.loc_proj = rg_glGetUniformLocation(rec.prog, "projMat");
-      rec.loc_view = rg_glGetUniformLocation(rec.prog, "viewMat");
-      rec.loc_model = rg_glGetUniformLocation(rec.prog, "modelMat");
+      rec.loc_proj = glGetUniformLocation(rec.prog, "projMat");
+      rec.loc_view = glGetUniformLocation(rec.prog, "viewMat");
+      rec.loc_model = glGetUniformLocation(rec.prog, "modelMat");
     }
 
     static ShaderRecord& ShaderByHandle(ShaderHandle h) {
@@ -83,15 +83,15 @@ namespace Rinegine::Graphics::OpenGL {
       out.vertex =
         "#version 120\n"
         "uniform mat4 projMat, viewMat, modelMat;\n"
-        "attribute vec3 rg_Vertex;\n"
-        "attribute vec4 rg_Color;\n"
-        "attribute vec2 rg_TextureCoord;\n"
+        "attribute vec3 inVertex;\n"
+        "attribute vec4 inColor;\n"
+        "attribute vec2 inTexCoord;\n"
         "varying vec4 color;\n"
         "varying vec2 texCoord;\n"
         "void main() {\n"
-        "  color = rg_Color;\n"
-        "  texCoord = rg_TextureCoord;\n"
-        "  gl_Position = projMat * viewMat * modelMat * vec4(rg_Vertex, 1.0);\n"
+        "  color = inColor;\n"
+        "  texCoord = inTexCoord;\n"
+        "  gl_Position = projMat * viewMat * modelMat * vec4(inVertex, 1.0);\n"
         "}\n";
       out.fragment =
         "#version 120\n"
@@ -115,15 +115,15 @@ namespace Rinegine::Graphics::OpenGL {
         "uniform mat4 projMat;\n"
         "uniform mat4 viewMat;\n"
         "uniform mat4 modelMat;\n"
-        "in vec3 rg_Vertex;\n"
-        "in vec4 rg_Color;\n"
-        "in vec2 rg_TextureCoord;\n"
+        "in vec3 inVertex;\n"
+        "in vec4 inColor;\n"
+        "in vec2 inTexCoord;\n"
         "out vec4 color;\n"
         "out vec2 texCoord;\n"
         "void main() {\n"
-        "  color = rg_Color;\n"
-        "  texCoord = rg_TextureCoord;\n"
-        "  gl_Position = projMat * viewMat * modelMat * vec4(rg_Vertex, 1.0);\n"
+        "  color = inColor;\n"
+        "  texCoord = inTexCoord;\n"
+        "  gl_Position = projMat * viewMat * modelMat * vec4(inVertex, 1.0);\n"
         "}\n";
       out.fragment = Kernel::String(ver) +
         "uniform sampler2D tex_2d;\n"
@@ -146,14 +146,14 @@ namespace Rinegine::Graphics::OpenGL {
   ShaderHandle CreateShader(const ShaderSource& src) {
     using namespace detail;
     State& s = GetState();
-    if (!rg_glCreateShader) return 0;
+    if (!glCreateShader) return 0;
     const GLuint vs = CompileStage(GL_VERTEX_SHADER, src.vertex.c_str(), "vertex");
     if (!vs) return 0;
     const GLuint fs = CompileStage(GL_FRAGMENT_SHADER, src.fragment.c_str(), "fragment");
-    if (!fs) { rg_glDeleteShader(vs); return 0; }
+    if (!fs) { glDeleteShader(vs); return 0; }
     const GLuint prog = LinkProgram(vs, fs);
-    rg_glDeleteShader(vs);
-    rg_glDeleteShader(fs);
+    glDeleteShader(vs);
+    glDeleteShader(fs);
     if (!prog) return 0;
     ShaderRecord rec;
     rec.prog = prog;
@@ -170,16 +170,16 @@ namespace Rinegine::Graphics::OpenGL {
     const GLuint vs = CompileStage(GL_VERTEX_SHADER, src.vertex.c_str(), "vertex");
     if (!vs) return false;
     const GLuint fs = CompileStage(GL_FRAGMENT_SHADER, src.fragment.c_str(), "fragment");
-    if (!fs) { rg_glDeleteShader(vs); return false; }
+    if (!fs) { glDeleteShader(vs); return false; }
     const GLuint prog = LinkProgram(vs, fs);
-    rg_glDeleteShader(vs);
-    rg_glDeleteShader(fs);
+    glDeleteShader(vs);
+    glDeleteShader(fs);
     if (!prog) return false;
-    rg_glDeleteProgram(rec.prog);
+    glDeleteProgram(rec.prog);
     rec.prog = prog;
     CacheMatrixLocations(rec);
     if (s.current_shader == sh || s.default_shader == sh)
-      rg_glUseProgram(prog);
+      glUseProgram(prog);
     return true;
   }
 
@@ -189,7 +189,7 @@ namespace Rinegine::Graphics::OpenGL {
     ShaderHandle target = sh != 0 ? sh : s.default_shader;
     ShaderRecord& rec = ShaderByHandle(target);
     if (!rec.prog) return;
-    rg_glUseProgram(rec.prog);
+    glUseProgram(rec.prog);
     s.current_shader = target;
   }
 
@@ -199,10 +199,10 @@ namespace Rinegine::Graphics::OpenGL {
     ShaderRecord& rec = ShaderByHandle(sh);
     if (!rec.prog) return;
     if (s.current_shader == sh) {
-      rg_glUseProgram(0);
+      glUseProgram(0);
       s.current_shader = 0;
     }
-    rg_glDeleteProgram(rec.prog);
+    glDeleteProgram(rec.prog);
     rec.prog = 0;
   }
 
@@ -214,30 +214,30 @@ namespace Rinegine::Graphics::OpenGL {
       ShaderHandle target = sh != 0 ? sh : ActiveShader();
       ShaderRecord& rec = ShaderByHandle(target);
       if (!rec.prog) return -1;
-      rg_glUseProgram(rec.prog);
-      return rg_glGetUniformLocation(rec.prog, name);
+      glUseProgram(rec.prog);
+      return glGetUniformLocation(rec.prog, name);
     }
   }
 
   void SetUniformMat4(ShaderHandle sh, const char* name, const mat4& m) {
     using namespace detail;
     const GLint loc = detail::UniformLocation(sh, name);
-    if (loc >= 0) rg_glUniformMatrix4fv(loc, 1, GL_FALSE, m.ptr());
+    if (loc >= 0) glUniformMatrix4fv(loc, 1, GL_FALSE, m.ptr());
   }
   void SetUniformVec4(ShaderHandle sh, const char* name, Kernel::vec4<float> v) {
     using namespace detail;
     const GLint loc = detail::UniformLocation(sh, name);
-    if (loc >= 0) rg_glUniform4f(loc, v.x, v.y, v.z, v.w);
+    if (loc >= 0) glUniform4f(loc, v.x, v.y, v.z, v.w);
   }
   void SetUniformFloat(ShaderHandle sh, const char* name, float v) {
     using namespace detail;
     const GLint loc = detail::UniformLocation(sh, name);
-    if (loc >= 0) rg_glUniform1f(loc, v);
+    if (loc >= 0) glUniform1f(loc, v);
   }
   void SetUniformInt(ShaderHandle sh, const char* name, int v) {
     using namespace detail;
     const GLint loc = detail::UniformLocation(sh, name);
-    if (loc >= 0) rg_glUniform1i(loc, v);
+    if (loc >= 0) glUniform1i(loc, v);
   }
 
 } // namespace Rinegine::Graphics::OpenGL

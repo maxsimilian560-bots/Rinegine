@@ -56,11 +56,11 @@ namespace Rinegine::Graphics::OpenGL {
     void LoadGLFunctions();
 
     /// glXCreateContextAttribsARB (GLX_ARB_create_context) — контексты 3.3+.
-    inline PFNGLXCREATECONTEXTATTRIBSARBPROC rg_glXCreateContextAttribsARB = nullptr;
+    inline PFNGLXCREATECONTEXTATTRIBSARBPROC glXCreateContextAttribsARB = nullptr;
     /// glXSwapIntervalEXT (GLX_EXT_swap_control) — vsync.
-    inline PFNGLXSWAPINTERVALEXTPROC rg_glXSwapIntervalEXT = nullptr;
+    inline PFNGLXSWAPINTERVALEXTPROC glXSwapIntervalEXT = nullptr;
     /// glXSwapIntervalSGI (GLX_SGI_swap_control) — vsync fallback.
-    inline PFNGLXSWAPINTERVALSGIPROC rg_glXSwapIntervalSGI = nullptr;
+    inline PFNGLXSWAPINTERVALSGIPROC glXSwapIntervalSGI = nullptr;
 
   } // namespace detail
 } // namespace Rinegine::Graphics::OpenGL

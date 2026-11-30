@@ -52,7 +52,7 @@ namespace Rinegine {
       RG_ERROR_PROGRAM = error;
       if (error != Error::RG_OWN_ERROR) {
         Kernel::Debug::no_close();
-        RG_LOG_LOCK_CRITICAL(RG_L "Code = " + rg_to_string_(int(error)) +
+        RG_LOG_LOCK_CRITICAL(RG_L "Code = " + Kernel::to_string(int(error)) +
           RG_L ". " + Error::Code[error]);
         RG_LOG_LOCK_INFO(RG_L "Open: " + (Kernel::Debug::log_path()));
         Kernel::Debug::update();
@@ -182,7 +182,6 @@ namespace Rinegine {
 #endif //! DECODE ENCODE UNICODE
   
 
-  //! rg_to_string
   
   int RG_KEYS[350];
   int RG_KEYS_TEST[350];

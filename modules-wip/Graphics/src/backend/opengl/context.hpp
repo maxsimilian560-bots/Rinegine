@@ -82,7 +82,7 @@ namespace Rinegine::Graphics::OpenGL {
     }
 
     // Загрузить расширения GLX до создания контекста.
-    rg_glXCreateContextAttribsARB =
+    glXCreateContextAttribsARB =
       reinterpret_cast<PFNGLXCREATECONTEXTATTRIBSARBPROC>(
         glXGetProcAddressARB(reinterpret_cast<const GLubyte*>("glXCreateContextAttribsARB")));
 
@@ -94,7 +94,7 @@ namespace Rinegine::Graphics::OpenGL {
     for (int i = 0; i < 3; ++i) {
       const uint32_t want = params.gl_version != 0 ? params.gl_version : try_versions[i];
       if (params.gl_version != 0 && i > 0) break; // явная версия — без fallback
-      if (want >= 330 && rg_glXCreateContextAttribsARB) {
+      if (want >= 330 && glXCreateContextAttribsARB) {
         const int major = static_cast<int>(want / 100);
         const int minor = static_cast<int>((want % 100) / 10);
         const int attribs[] = {
@@ -103,7 +103,7 @@ namespace Rinegine::Graphics::OpenGL {
           GLX_CONTEXT_PROFILE_MASK_ARB, GLX_CONTEXT_CORE_PROFILE_BIT_ARB,
           None
         };
-        ctx = rg_glXCreateContextAttribsARB(d, fb, nullptr, True, attribs);
+        ctx = glXCreateContextAttribsARB(d, fb, nullptr, True, attribs);
         if (ctx) { version = want; core = true; break; }
       }
       else if (want == 200) {
@@ -154,10 +154,10 @@ namespace Rinegine::Graphics::OpenGL {
     if (version >= 330) UseShader(s.default_shader);
 
     if (version >= 330) {
-      rg_glGenVertexArrays(1, &s.scratch_vao);
-      rg_glBindVertexArray(s.scratch_vao);
-      rg_glGenBuffers(1, &s.scratch_vbo);
-      rg_glGenBuffers(1, &s.scratch_ebo);
+      glGenVertexArrays(1, &s.scratch_vao);
+      glBindVertexArray(s.scratch_vao);
+      glGenBuffers(1, &s.scratch_vbo);
+      glGenBuffers(1, &s.scratch_ebo);
     }
 
     glEnable(GL_DEPTH_TEST);
@@ -180,14 +180,14 @@ namespace Rinegine::Graphics::OpenGL {
     if (!s.init) return;
     glXMakeCurrent(s.display, None, nullptr);
     if (s.version >= 330) {
-      rg_glDeleteBuffers(1, &s.scratch_ebo);
-      rg_glDeleteBuffers(1, &s.scratch_vbo);
-      rg_glDeleteVertexArrays(1, &s.scratch_vao);
+      glDeleteBuffers(1, &s.scratch_ebo);
+      glDeleteBuffers(1, &s.scratch_vbo);
+      glDeleteVertexArrays(1, &s.scratch_vao);
     }
     for (size_t i = 0; i < s.shaders.size(); ++i)
-      if (s.shaders[i].prog) rg_glDeleteProgram(s.shaders[i].prog);
+      if (s.shaders[i].prog) glDeleteProgram(s.shaders[i].prog);
     for (size_t i = 0; i < s.buffers.size(); ++i)
-      if (s.buffers[i].id) rg_glDeleteBuffers(1, &s.buffers[i].id);
+      if (s.buffers[i].id) glDeleteBuffers(1, &s.buffers[i].id);
     for (size_t i = 0; i < s.fonts.size(); ++i) {
       if (s.fonts[i].face) FT_Done_Face(s.fonts[i].face);
       if (s.fonts[i].atlas) {
@@ -221,10 +221,10 @@ namespace Rinegine::Graphics::OpenGL {
     s.vsync = on;
     if (!s.init) return;
     const int interval = on ? 1 : 0;
-    if (rg_glXSwapIntervalEXT)
-      rg_glXSwapIntervalEXT(s.display, s.window, interval);
-    else if (rg_glXSwapIntervalSGI)
-      rg_glXSwapIntervalSGI(interval);
+    if (glXSwapIntervalEXT)
+      glXSwapIntervalEXT(s.display, s.window, interval);
+    else if (glXSwapIntervalSGI)
+      glXSwapIntervalSGI(interval);
   }
 
 } // namespace Rinegine::Graphics::OpenGL

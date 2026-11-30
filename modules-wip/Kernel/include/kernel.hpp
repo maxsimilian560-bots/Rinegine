@@ -198,7 +198,7 @@ namespace Rinegine {
       if (size == n_size)
         return;
       type* temp = s_new<type>(n_size);
-      for (int i = 0; i < rg_min(size, n_size); i++) {
+      for (int i = 0; i < Min(size, n_size); i++) {
         temp[i] = std::move(in[i]);
       }
       s_delete<type>(in);
@@ -246,8 +246,8 @@ namespace Rinegine {
     // std::wstring WFileLoad(std::wstring path);
 
     // template <class in_string>
-    // rg_string FileLoad(in_string path) {
-    //   return AFileLoad(rg_to_stringa(path));
+    // String FileLoad(in_string path) {
+    //   return AFileLoad(to_string(path));
     // }
 
 

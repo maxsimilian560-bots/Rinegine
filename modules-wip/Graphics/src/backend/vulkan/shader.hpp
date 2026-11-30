@@ -4,7 +4,7 @@
  * @brief Vulkan: шейдеры — GLSL 450 → SPIR-V (shaderc), пайплайны по топологиям.
  *
  * UBO (set=0, binding=0): viewProj/model/setTexture/ColorSet. Атрибуты
- * location 0/1/2 = rg_Vertex/rg_Color/rg_TextureCoord — как в OpenGL.
+ * location 0/1/2 = inVertex/inColor/inTexCoord — как в OpenGL.
  * Произвольные uniform'ы по имени — этап 2; этап 1 поддерживает матричные
  * слоты и флаги setTexture/ColorSet.
  *
@@ -25,15 +25,15 @@ namespace Rinegine::Graphics::Vulkan {
       "  int setTexture;\n"
       "  int ColorSet;\n"
       "} ubo;\n"
-      "layout(location=0) in vec3 rg_Vertex;\n"
-      "layout(location=1) in vec4 rg_Color;\n"
-      "layout(location=2) in vec2 rg_TextureCoord;\n"
+      "layout(location=0) in vec3 inVertex;\n"
+      "layout(location=1) in vec4 inColor;\n"
+      "layout(location=2) in vec2 inTexCoord;\n"
       "layout(location=0) out vec4 color;\n"
       "layout(location=1) out vec2 texCoord;\n"
       "void main() {\n"
-      "  color = rg_Color;\n"
-      "  texCoord = rg_TextureCoord;\n"
-      "  gl_Position = ubo.viewProj * ubo.model * vec4(rg_Vertex, 1.0);\n"
+      "  color = inColor;\n"
+      "  texCoord = inTexCoord;\n"
+      "  gl_Position = ubo.viewProj * ubo.model * vec4(inVertex, 1.0);\n"
       "}\n";
     out.fragment =
       "#version 450\n"

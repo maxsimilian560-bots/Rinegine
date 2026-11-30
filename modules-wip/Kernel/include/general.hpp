@@ -42,31 +42,27 @@ typedef unsigned int uint;
   */
 #define UINT_MAX 4294967295
 #endif
+namespace Rinegine::Kernel {
   /**
-   * @def rg_min(num1, num2)
-   * @brief Returns the smaller of two values.
-   * @param num1 First value.
-   * @param num2 Second value.
-   * @return Minimum of `num1` and `num2`.
+   * @brief Returns the smaller of two values (constexpr).
+   *Replacement of the legacy min macro/function.*
    * @ingroup config
    */
-template <typename T>
-[[nodiscard]] inline constexpr const T& rg_min(const T& num1, const T& num2) noexcept {
-  return (num1 < num2) ? num1 : num2;
-}
+  template <typename T>
+  [[nodiscard]] inline constexpr const T& Min(const T& a, const T& b) noexcept {
+    return (a < b) ? a : b;
+  }
 
-/**
- * @def rg_max(num1, num2)
- * @brief Returns the larger of two values.
- * @param num1 First value.
- * @param num2 Second value.
- * @return Maximum of `num1` and `num2`.
- * @ingroup config
- */
-template <typename T>
-[[nodiscard]] inline constexpr const T& rg_max(const T& num1, const T& num2) noexcept {
-  return (num1 > num2) ? num1 : num2;
-}
+  /**
+   * @brief Returns the larger of two values (constexpr).
+   * Replacement of the legacy max macro/function.
+   * @ingroup config
+   */
+  template <typename T>
+  [[nodiscard]] inline constexpr const T& Max(const T& a, const T& b) noexcept {
+    return (a > b) ? a : b;
+  }
+} // namespace Rinegine::Kernel
 
 /**
  * @def RG_FOR_CYCLEi(count)
@@ -224,12 +220,6 @@ template <typename T>
      */
 #define rg_cout std::cout
 
-     /**
-      * @def rg_ostrem
-      * @brief Alias for `std::ostream`.
-      * @ingroup config
-      */
-#define rg_ostrem std::ostream
 
       /**
        * @def rg_cin
@@ -238,28 +228,8 @@ template <typename T>
        */
 #define rg_cin std::cin
 
-       /**
-        * @def rg_string
-        * @brief Alias for `Rinegine::Kernel::String`.
-        * @ingroup config
-        */
-#define rg_string Rinegine::Kernel::String
 
-        /**
-         * @def rg_char
-         * @brief Character type: `char` in non-Unicode mode.
-         * @ingroup config
-         */
-#define rg_char char
 
-         /**
-          * @def rg_to_string_(in)
-          * @brief Converts a value to `Rinegine::Kernel::String`.
-          * @param in Value to convert.
-          * @return `std::to_string(in)`
-          * @ingroup config
-          */
-#define rg_to_string_(in) std::to_string(in)
 
           /**
            * @def RG_L
@@ -313,57 +283,57 @@ template <typename T>
 
 
 
-                           /**
-                            * @var rg_count_temp
-                            * @brief Global counter for use with `rg_count` macro.
-                            * @note Intended for temporary debugging only.
-                            * @ingroup debug
-                            */
-[[maybe_unused]] static uint rg_count_temp = 0;
+namespace Rinegine::Kernel {
+  /**
+   * @brief Debug counters for the RG_COUNT macros (class statics instead
+   * of the legacy global counter variables).
+   * @ingroup debug
+   */
+  struct DebugCount {
+    static inline uint Temp = 0;    ///< RG_COUNT counter
+    static inline int TempDeb = 0;  ///< RG_COUNT_DEB counter
+  };
+} // namespace Rinegine::Kernel
 
 
 /**
- * @def rg_count
+ * @def RG_COUNT
  * @brief Prints current counter, file, and line number.
  * @ingroup debug
  * @par Example:
  * @code
- * rg_count;
+ * RG_COUNT;
  * @endcode
  */
-#define rg_count                                                               \
-  rg_cout << (rg_count_temp++) << ", " << __FILE__ << ":" << __LINE__          \
+#define RG_COUNT                                                               \
+  rg_cout << (Rinegine::Kernel::DebugCount::Temp++) << ", " << __FILE__ << ":" << __LINE__ \
           << std::endl
 
  /**
-  * @def rg_count_clear
-  * @brief Resets the `rg_count` counter to zero.
+  * @def RG_COUNT_CLEAR
+  * @brief Resets the RG_COUNT counter to zero.
   * @ingroup debug
   */
-#define rg_count_clear rg_count_temp = 0
+#define RG_COUNT_CLEAR Rinegine::Kernel::DebugCount::Temp = 0
 
   /**
-   * @var rg_count_temp_deb
-   * @brief Secondary counter for debug logging.
-   * @ingroup debug
-   */
-[[maybe_unused]] static int rg_count_temp_deb = 0;
+
 
 /**
- * @def rg_count_deb
+ * @def RG_COUNT_DEB
  * @brief Logs debug message with counter and line number using `RG_LOG_LOCK_DEBUG`.
  * @ingroup debug
  */
-#define rg_count_deb                                                           \
-  RG_LOG_LOCK_DEBUG(to_string(rg_count_temp_deb++) +                           \
+#define RG_COUNT_DEB                                                           \
+  RG_LOG_LOCK_DEBUG(to_string(Rinegine::Kernel::DebugCount::TempDeb++) +       \
                     ", line: " + to_string(__LINE__))
 
  /**
-  * @def rg_count_deb_clear
+  * @def RG_COUNT_DEB_CLEAR
   * @brief Resets the debug counter.
   * @ingroup debug
   */
-#define rg_count_deb_clear rg_count_temp_deb = 0
+#define RG_COUNT_DEB_CLEAR Rinegine::Kernel::DebugCount::TempDeb = 0
 
 
 
