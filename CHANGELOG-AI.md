@@ -69,7 +69,7 @@
 ## CHORE
 
 - Зависимости для разработки/тестов (установлены пользователем): mesa, xorg-server-xvfb, libxrandr/libxinerama/libxcursor/libxi, vulkan-headers/vulkan-icd-loader/vulkan-swrast, wayland/wayland-protocols, mingw-w64-gcc, xorg-xdpyinfo, ttf-dejavu, shaderc, vulkan-tools, weston, libxkbcommon. Вендор stb инициализирован (`git submodule update --init vendor/include/stb`).
-- Проверено: Graphics 80/80 (clang SSE2, clang AVX, GCC), Kernel 204/204 (clang, GCC), rgcmd-сборка `librg-wip-graphics.a`, MinGW compile-тест D3D11 (символы подтверждены), doxygen без новых предупреждений.
+- Проверено: Graphics 80/80 (clang SSE2, clang AVX, GCC), Kernel 204/204 (clang, GCC), rgcmd-сборка `librg-wip-graphics.a`, MinGW compile-тест D3D11, Android compile-тест NDK, демо под Xvfb (30 кадров), doxygen без ошибок, docs-html 0 битых ссылок.
 
 # [0.3.0/docs] — 2026-11-29
 
