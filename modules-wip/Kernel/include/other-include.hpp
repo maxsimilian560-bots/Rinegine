@@ -22,6 +22,7 @@
 #include "include.hpp"
 #include "impl.hpp"
 #include "util.hpp"
+#include "algo/set.hpp"
 #include "typedef.hpp"
 #include "char_traits.hpp"
 #include "convert.hpp"

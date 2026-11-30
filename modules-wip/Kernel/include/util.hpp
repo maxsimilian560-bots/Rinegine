@@ -30,6 +30,8 @@
 #define _GLIBCXX_USE_NOEXCEPT noexcept
 #endif
 
+#include "algo/hash.hpp"
+
 namespace Rinegine::Kernel::Util {
 #if defined(__clang__) && __has_builtin(__is_trivially_destructible)
 #undef __has_trivial_destructor
@@ -221,24 +223,14 @@ namespace Rinegine::Kernel::Util {
   template <>
   struct Hash<std::string_view> {
     inline size_t operator()(std::string_view key) const noexcept {
-      size_t hash = 14695981039346656037ULL;
-      for (char c : key) {
-        hash ^= static_cast<unsigned char>(c);
-        hash *= 1099511628211ULL;
-      }
-      return hash;
+      return static_cast<size_t>(Algo::fnv1a_range(key.begin(), key.end()));
     }
   };
 
   template <>
   struct Hash<std::u32string_view> {
     inline size_t operator()(std::u32string_view key) const noexcept {
-      size_t hash = 14695981039346656037ULL;
-      for (char32_t cp : key) {
-        hash ^= static_cast<size_t>(cp);
-        hash *= 1099511628211ULL;
-      }
-      return hash;
+      return static_cast<size_t>(Algo::fnv1a_range(key.begin(), key.end()));
     }
   };
 

@@ -211,21 +211,17 @@ namespace Rinegine {
       void insert(size_t pos, const type& value) {
         if (pos > size()) pos = size();
         resize(size() + 1);
-        for (size_t i = size() - 1; i > pos; --i)
-          data()[i] = std::move(data()[i - 1]);
+        Algo::move_backward(data() + pos, data() + size() - 1, data() + size());
         data()[pos] = value;
       }
       void erase(size_t pos) {
         if (pos >= size()) return;
-        for (size_t i = pos; i + 1 < size(); ++i)
-          data()[i] = std::move(data()[i + 1]);
+        Algo::move(data() + pos + 1, data() + size(), data() + pos);
         resize(size() - 1);
       }
       bool operator==(const Array& other) const {
         if (size() != other.size()) return false;
-        for (size_t i = 0; i < size(); ++i)
-          if (!(data()[i] == other.data()[i])) return false;
-        return true;
+        return Algo::equal(data(), data() + size(), other.data());
       }
       bool operator!=(const Array& other) const { return !(*this == other); }
 

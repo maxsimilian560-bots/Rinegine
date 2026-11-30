@@ -221,16 +221,14 @@ namespace Rinegine {
         size_t nlen = std::strlen(needle);
         if (nlen == 0) return pos <= size() ? pos : npos;
         if (pos + nlen > size()) return npos;
-        for (size_t i = pos; i + nlen <= size(); ++i) {
-          if (std::memcmp(c_str() + i, needle, nlen * sizeof(type)) == 0)
-            return i;
-        }
-        return npos;
+        const type* hit = Algo::search(c_str() + pos, c_str() + size(),
+                                       needle, needle + nlen);
+        return hit == c_str() + size() ? npos : static_cast<size_t>(hit - c_str());
       }
       size_t find(type ch, size_t pos = 0) const {
-        for (size_t i = pos; i < size(); ++i)
-          if (m_buffer[i] == ch) return i;
-        return npos;
+        if (pos >= size()) return npos;
+        const type* hit = Algo::find(m_buffer.data() + pos, m_buffer.data() + size(), ch);
+        return hit == m_buffer.data() + size() ? npos : static_cast<size_t>(hit - m_buffer.data());
       }
       Base_String substr(size_t pos = 0, size_t count = npos) const {
         if (pos >= size()) return Base_String();
@@ -375,8 +373,9 @@ namespace Rinegine {
         buffer[count++] = static_cast<type>('-');
       }
 
-      for (size_t i = count; i > 0; --i) {
-        result += buffer[i - 1];
+      Algo::reverse(buffer, buffer + count);
+      for (size_t i = 0; i < count; ++i) {
+        result += buffer[i];
       }
 
       return result;
