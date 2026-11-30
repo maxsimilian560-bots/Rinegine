@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graphics · Платформы — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Graphics · Платформы
+  </div><br>
+  <p>Пространства <code>Rinegine::Graphics::X11</code> /
+  <code>::Wayland</code> / <code>::Android</code>, одинаковый класс
+  <code>Window</code> и контракт. Общие типы —
+  <code>platform/api.hpp</code>: <code>WindowSettings</code>
+  (resolution/name/type Windowed|Fullscreen|Borderless),
+  <code>EventType</code>/<code>Event</code>.</p>
+
+  <h2>Контракт Window</h2>
+  <table class="params">
+    <tr><th>Метод</th><th>Описание</th></tr>
+    <tr><td><code>init(settings, visual_info)</code></td><td>создание/подключение окна; visual_info — XVisualInfo* (X11+GL) или ANativeWindow* (Android).</td></tr>
+    <tr><td><code>poll_events()</code> / <code>events()</code></td><td>неблокирующая обработка; очередь Event (Resize/Close/KeyDown/KeyUp/MouseMove/MouseButton/Scroll).</td></tr>
+    <tr><td><code>should_close()</code></td><td>запрос закрытия (WM_DELETE / xdg close).</td></tr>
+    <tr><td><code>native_display()</code> / <code>native_window()</code></td><td>хэндлы для BackendInitParams: Display*/Window (X11), wl_display*/wl_surface* (Wayland), ANativeWindow* (Android).</td></tr>
+    <tr><td><code>set_title / resize / set_fullscreen / show / hide</code></td><td>управление окном (на Wayland/Android часть — no-op: задаёт система/композитор).</td></tr>
+  </table>
+
+  <h2>X11</h2>
+  <p>Чистый Xlib (без GLFW). Для OpenGL окно создаётся с визуалом
+  <code>OpenGL::ChooseVisual</code>; события — ConfigureNotify,
+  ClientMessage (WM_DELETE_WINDOW), XLookupString (keysym), Motion/Button,
+  колесо (кнопки 4/5). Fullscreen — <code>_NET_WM_STATE_FULLSCREEN</code>,
+  borderless — <code>_MOTIF_WM_HINTS</code>. Ретрай XOpenDisplay.</p>
+  <code class="clickable-code" onclick="copyClickableText(this)">Display* probe = XOpenDisplay(nullptr);
+XVisualInfo* vi = GL::ChooseVisual(probe, 0);
+X11::Window win;
+win.init(settings, vi);
+XFree(vi); XCloseDisplay(probe);
+params.native_display = win.native_display();
+params.native_window  = win.native_window();
+GL::Init(params);<span class="click-tooltip">Нажмите для копирования</span></code>
+
+  <h2>Wayland</h2>
+  <p>wl_surface + xdg-shell (сгенерирован wayland-scanner, файлы в
+  репозитории), ввод через wl_pointer/wl_keyboard + xkbcommon
+  (keycode→keysym). Размер задаёт композитор (<code>resize</code> — no-op,
+  Resize приходит из configure). <code>poll_events</code> неблокирующий
+  (poll(0) + prepare_read/read_events). EGL/VK-wayland интеграция
+  бэкендов — следующий этап.</p>
+
+  <h2>Android</h2>
+  <p>Только <code>__ANDROID__</code> (NDK). Окно и ввод приходят из
+  системы через native_app_glue: <code>init(settings, app-&gt;window)</code>,
+  <code>set_input_queue(app-&gt;inputQueue)</code>; события —
+  AInputQueue (key/motion), resize при повороте экрана.
+  <code>native_window()</code> = ANativeWindow* для EGL/Vulkan
+  (интеграция — следующий этап). Compile-тест: NDK clang
+  <code>--target=aarch64-linux-android21</code>; runtime — устройство/эмулятор.</p>
+
+  <div class="note">Win32-платформа — следующий этап. Тесты платформ:
+  сюиты <code>x11</code> (XSendEvent + интеграция окно→OpenGL) и
+  <code>wayland</code> (headless-weston) в run_tests.sh.</div>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graphics · Vulkan — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Graphics · Vulkan
+  </div><br>
+  <p>Пространство <code>Rinegine::Graphics::Vulkan</code>. Instance /
+  device / очередь, Xlib surface (<code>VK_KHR_xlib_surface</code>),
+  swapchain (FIFO/IMMEDIATE по vsync), render pass (color+depth),
+  2 кадра в полёте (семафоры/фенсы, staging-буферы по одному на кадр).
+  Шейдеры — GLSL 450, компиляция в SPIR-V через <b>libshaderc</b> при
+  <code>CreateShader</code> (те же GLSL-исходники, что в OpenGL).
+  Win32-поверхность — этап win32 (сейчас заглушка).</p>
+
+  <h2>Особенности</h2>
+  <table class="params">
+    <tr><th>Тема</th><th>Поведение</th></tr>
+    <tr><td>Матрицы</td><td>принимаются в GL-конвенции; <code>detail::ClipFix</code> делает Y-flip + z [-1,1]→[0,1] при загрузке в UBO. Экранная ориентация совпадает с OpenGL.</td></tr>
+    <tr><td>UBO / set</td><td>binding 0 = UBO (viewProj/model/setTexture/ColorSet), binding 1 = сэмплер; descriptor set на текстуру, белая 1×1 по умолчанию.</td></tr>
+    <tr><td>Пайплайны</td><td>лениво по топологии DrawMode на шейдер; vertex layout фиксирован (Vertex: pos/color/uv).</td></tr>
+    <tr><td>Буферы</td><td>host-visible с ростом; <code>BindBuffer</code>/<code>SetVertexAttributes</code> привязывают внутри открытого кадра; DrawMesh — индексный staging-буфер + vkCmdDrawIndexed.</td></tr>
+    <tr><td>Текстуры</td><td>linear-tiling host-visible образы (R8/RGB8/RGBA8), memcpy с учётом rowPitch, барьеры layout; сэмплеры linear/nearest, repeat/clamp.</td></tr>
+    <tr><td>Текст</td><td>FreeType-атлас R8 512×512 (shelf packing, кэш глифов, сброс при переполнении); текстовый шейдер alpha = color.a × растр.r.</td></tr>
+    <tr><td>ReadPixels</td><td>копия образа в staging-буфер, BGRA→RGBA, ожидание фенса; <b>завершает текущий кадр</b>; origin сверху-слева.</td></tr>
+    <tr><td>SetVSync</td><td>пересоздание swapchain (FIFO ↔ IMMEDIATE).</td></tr>
+  </table>
+
+  <div class="note">Произвольные uniform'ы по имени — этап 2 (сейчас:
+  матричные слоты + setTexture/ColorSet). Проверено на llvmpipe
+  (vulkan-swrast) под Xvfb; сюиты <code>vulkan</code>,
+  <code>vk_texture</code>, <code>vk_text</code>, <code>vk_buffers</code>.
+  Validation layers — макрос <code>RG_VULKAN_VALIDATION</code> (нужен
+  пакет vulkan-validation-layers).</div>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

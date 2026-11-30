@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graphics · OpenGL — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Graphics · OpenGL
+  </div><br>
+  <p>Пространство <code>Rinegine::Graphics::OpenGL</code>. Профили:
+  <b>2.0</b> (compat, fixed-function), <b>3.3 core</b>, <b>4.6 core</b>.
+  Контекст — GLX на окне X11; авто-выбор версии 4.6 → 3.3 → 2.0
+  (<code>BackendInitParams::gl_version</code> = 200/330/460 или 0).
+  Загрузчик GL 2.0+ собственный, через <code>glXGetProcAddressARB</code>
+  (без glad). Win32/WGL — этап win32 (сейчас заглушка).</p>
+
+  <h2>Особенности</h2>
+  <table class="params">
+    <tr><th>Тема</th><th>Поведение</th></tr>
+    <tr><td>Визуал окна</td><td><code>ChooseVisual(display, msaa)</code> — окно X11 создаётся с этим визуалом (см. <a href="platforms.html">платформы</a>).</td></tr>
+    <tr><td>Шейдеры</td><td>GLSL; встроенные исходники по профилям (мотивы старых <code>shgl120/330/460</code>); атрибуты location 0/1/2 = rg_Vertex/rg_Color/rg_TextureCoord; uniform'ы projMat/viewMat/modelMat/tex_2d/setTexture/ColorSet.</td></tr>
+    <tr><td>Матрицы</td><td>слоты model/view/projection; в 2.0 синхронизируются с fixed-function стеком, в 3.3+ загружаются в uniform'ы при draw.</td></tr>
+    <tr><td>Отрисовка</td><td>2.0 — glBegin/glEnd + клиентские массивы (<code>VertexPointer/ColorPointer/TexCoordPointer/EnableClientState</code> — имена старого API); 3.3+ — scratch VAO/VBO.</td></tr>
+    <tr><td>Текстуры</td><td>R8 в 2.0 → GL_LUMINANCE; <code>BindTexture</code> включает сэмплирование; <code>TextureData</code> сохраняет привязку.</td></tr>
+    <tr><td>Текст</td><td>FreeType-атлас R8; 2.0 — модуляция fixed-function, 3.3+ — текстовый шейдер.</td></tr>
+    <tr><td>ReadPixels</td><td><code>glReadPixels</code>, RGBA8, origin слева снизу.</td></tr>
+  </table>
+
+  <h2>Пример</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">namespace GL = Rinegine::Graphics::OpenGL;
+GL::Init(params);                       // окно X11 с ChooseVisual
+GL::SetMatrixMode(G::MatrixMode::Projection);
+GL::Ortho(-1, 1, -1, 1, -1, 1);
+GL::Clear(G::ClearBits::Color | G::ClearBits::Depth, {0, 0, 0, 1});
+GL::DrawPolygons(G::DrawMode::Triangles, verts, 3);
+GL::Present();<span class="click-tooltip">Нажмите для копирования</span></code>
+
+  <div class="note">Логирование — LogPost поста пространства OpenGL.
+  Тесты: сюиты <code>opengl</code>, <code>texture</code>, <code>text</code>
+  под Xvfb/llvmpipe с readback пикселей.</div>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

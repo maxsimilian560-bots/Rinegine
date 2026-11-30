@@ -14,30 +14,57 @@
   <div style="text-align: center; font-size: 2em; margin-top: 1em;">
     Graphics <span class="badge wip">wip</span>
   </div><br>
-  <p>Графический модуль: окно (GLFW) и рендер (OpenGL через glad). Архитектура
-  слоёная — от низкоуровневых обёрток к высокоуровневому API. Вход:
-  <code>&lt;Rinegine/WIP/Graphics&gt;</code>; библиотека собирается из
-  <code>modules-wip/Graphics/Graphics.cpp</code>.</p>
+  <p>Графический модуль новой архитектуры: <b>математика</b>, <b>бэкенды
+  рендера</b> (OpenGL / Vulkan / DirectX) и <b>платформенный слой</b>
+  (X11 / Wayland / Android). Бэкенды — отдельные пространства имён с
+  одинаковыми именами функций; платформенный слой даёт окно и нативные
+  хэндлы для бэкенда. Вход:
+  <code class="clickable-code" onclick="copyClickableText(this)">#include &lt;Rinegine/WIP/Graphics&gt;<span class="click-tooltip">Нажмите для копирования</span></code></p>
 
   <h2>Слои</h2>
   <table class="params">
-    <tr><th>Слой</th><th>Файлы</th><th>Содержимое</th></tr>
-    <tr><td><code>low/window</code></td><td><code>include/low/window.hpp</code></td><td>окно GLFW: создание, события, контекст.</td></tr>
-    <tr><td><code>low/opengl</code></td><td><code>func.hpp</code>, <code>render.hpp</code>, <code>shader.hpp</code></td><td>функции GL, рендер-примитивы, шейдеры; варианты <code>shgl120/330/460</code> под версии GL.</td></tr>
-    <tr><td><code>low/general</code></td><td><code>general.hpp</code></td><td>общие низкоуровневые утилиты.</td></tr>
-    <tr><td><code>med</code></td><td><code>med/set.hpp</code></td><td>средний слой (агрегация low).</td></tr>
-    <tr><td><code>high</code></td><td><code>high/set.hpp</code></td><td>высокоуровневый API — в разработке.</td></tr>
-    <tr><td><code>engine</code></td><td><code>engine.hpp</code></td><td>связка графики с движком.</td></tr>
+    <tr><th>Слой</th><th>Каталог</th><th>Содержимое</th></tr>
+    <tr><td><a href="math.html">Математика</a></td><td><code>include/math/</code></td><td>статическая <code>mat4</code> (SSE2/AVX), vec-операции, матрицы преобразований.</td></tr>
+    <tr><td><a href="backend-api.html">Универсальный API</a></td><td><code>include/backend/api.hpp</code></td><td>общие типы и контракт имён бэкендов.</td></tr>
+    <tr><td><a href="opengl.html">OpenGL</a></td><td><code>backend/opengl/</code></td><td>2.0 / 3.3 / 4.6, GLX, свой загрузчик (без glad).</td></tr>
+    <tr><td><a href="vulkan.html">Vulkan</a></td><td><code>backend/vulkan/</code></td><td>Xlib surface, GLSL→SPIR-V (shaderc), текстуры/текст/буферы.</td></tr>
+    <tr><td><a href="directx.html">DirectX</a></td><td><code>backend/directx/</code></td><td>D3D11 (Win32), HLSL; compile-тест MinGW.</td></tr>
+    <tr><td><a href="platforms.html">Платформы</a></td><td><code>include/platform/</code></td><td><code>X11::Window</code>, <code>Wayland::Window</code>, <code>Android::Window</code>.</td></tr>
+  </table>
+  <p>Старый GLFW-слой (<code>low/med/high</code>) подключается только при
+  <code>RG_GRAPHICS_LEGACY_GLFW</code> и в новой сборке не используется.</p>
+
+  <h2>Быстрый старт</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">echo linux-wkernel.rgset | ./bin/rgcmd
+echo linux-wgraphics.rgset | ./bin/rgcmd
+echo graphics_demo.rgset | ./bin/rgcmd
+./graphics_demo --frames=60<span class="click-tooltip">Нажмите для копирования</span></code>
+  <p>Пример <code>examples/graphics_demo.cpp</code>: окно X11 + OpenGL,
+  вращающийся треугольник, текст FreeType, события resize/close.</p>
+
+  <h2>Зависимости (Arch)</h2>
+  <table class="params">
+    <tr><th>Пакет</th><th>Для чего</th></tr>
+    <tr><td><code>mesa</code>, <code>libx11</code></td><td>OpenGL (GLX) и X11-платформа.</td></tr>
+    <tr><td><code>vulkan-headers</code>, <code>vulkan-icd-loader</code>, <code>shaderc</code></td><td>Vulkan-бэкенд и GLSL→SPIR-V.</td></tr>
+    <tr><td><code>wayland</code>, <code>wayland-protocols</code>, <code>libxkbcommon</code></td><td>Wayland-платформа.</td></tr>
+    <tr><td><code>freetype2</code></td><td>растр шрифтов (текст).</td></tr>
+    <tr><td><code>vendor/include/stb</code> (сабмодуль)</td><td>загрузка изображений.</td></tr>
+    <tr><td><code>mingw-w64-gcc</code></td><td>compile-тест DirectX под Windows.</td></tr>
   </table>
 
-  <h2>Зависимости</h2>
-  <p>GLFW, glad (OpenGL 2.0/3.3/4.6), FreeType — через вендор-систему
-  (<code>vendor/</code>, сабмодули). Стабильная версия модуля — в
-  <code>modules/Graphics</code> (ветка <code>main</code>).</p>
+  <h2>Тесты</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">tests/modules-wip/Graphics/build.sh
+tests/modules-wip/Graphics/run_tests.sh<span class="click-tooltip">Нажмите для копирования</span></code>
+  <p>80 кейсов в 13 сюитах; <code>run_tests.sh</code> сам поднимает Xvfb
+  (Mesa llvmpipe / vulkan-swrast) и headless-weston. Для текста нужен
+  <code>ttf-dejavu</code>. Подробный справочник сигнатур — в doxygen
+  (<code>doxygen Doxyfile</code>).</p>
 
-  <div class="note">Подробный per-tool справочник Graphics появится по мере
-  стабилизации high-слоя; актуальные сигнатуры — в Doxygen-генерации
-  (<code>doxygen Doxyfile</code>).</div>
+  <div class="note">Логирование модуля — <code>LogPost</code> (посты в
+  пространствах имён бэкендов/платформ), не старые <code>RG_LOG_*</code>.
+  Windows-этап (win32-платформа, WGL, DX12) — следующий; Android
+  compile-guarded, интеграция EGL/VK-android — позже.</div>
 </div>
 </main>
 <script src="../../assets/nav.js"></script>

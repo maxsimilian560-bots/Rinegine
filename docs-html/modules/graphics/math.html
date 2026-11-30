@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graphics · Математика — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Graphics · Математика
+  </div><br>
+  <p>Пространство <code>Rinegine::Graphics</code>, файлы
+  <code>include/math/</code>. Векторы — из ядра
+  (<code>Kernel::vec2/3/4</code>, constexpr). std не используется:
+  корни/тригонометрия — <code>__builtin_*</code>.</p>
+
+  <h2>mat4 — статическая матрица 4×4</h2>
+  <p><code>struct alignas(16) mat4</code> — 64 байта, column-major
+  (<code>m[col][row]</code>, <code>data[16]</code>), без кучи. Горячий тип
+  для per-frame преобразований.</p>
+  <table class="params">
+    <tr><th>Метод</th><th>Описание</th></tr>
+    <tr><td><code>mat4()</code> / <code>identity()</code></td><td>единичная (как GLSL).</td></tr>
+    <tr><td><code>mat4(float diag)</code> / <code>zero()</code></td><td>диагональная / нулевая.</td></tr>
+    <tr><td><code>mat4(const float* src)</code></td><td>копия 16 float column-major.</td></tr>
+    <tr><td><code>operator*(mat4)</code>, <code>operator*(vec4)</code></td><td>умножение: SSE2 (baseline x86-64), AVX при <code>RG_MATH_AVX</code> + <code>-mavx</code>, скалярно в constexpr.</td></tr>
+    <tr><td><code>at(row, col)</code>, <code>operator[](col)</code></td><td>доступ (математическая нотация / колонка).</td></tr>
+    <tr><td><code>transposed()</code>, <code>determinant()</code>, <code>inverted()</code></td><td>транспонирование, определитель, обратная (вырожденная → ноль).</td></tr>
+    <tr><td><code>ptr()</code></td><td>указатель для GPU-загрузки.</td></tr>
+  </table>
+
+  <h2>Векторные операции (vec_ops.hpp)</h2>
+  <p>Свободные функции в стиле GLSL над <code>Kernel::vec2/3/4</code>:
+  <code>dot</code>, <code>cross</code> (vec3), <code>length</code> /
+  <code>length_squared</code>, <code>distance</code>, <code>normalize</code>
+  (нулевой вектор безопасен), <code>mix</code>, <code>reflect</code>,
+  покомпонентные <code>min</code>/<code>max</code>/<code>clamp</code>,
+  <code>radians</code>/<code>degrees</code>.</p>
+
+  <h2>Преобразования (transform.hpp)</h2>
+  <table class="params">
+    <tr><th>Функция</th><th>Описание</th></tr>
+    <tr><td><code>translation(v)</code> / <code>translate(m, v)</code></td><td>перенос; <code>translate = m * T(v)</code>.</td></tr>
+    <tr><td><code>scaling(v)</code> / <code>scale(m, v)</code></td><td>масштаб.</td></tr>
+    <tr><td><code>rotation(angle_rad, axis)</code> / <code>rotate(m, ...)</code></td><td>поворот (Родриг), ось нормализуется.</td></tr>
+    <tr><td><code>perspective(fovy_rad, aspect, n, f)</code></td><td>проекция, clip z ∈ [-1,1] (OpenGL).</td></tr>
+    <tr><td><code>perspectiveZO(...)</code> / <code>orthoZO(...)</code></td><td>clip z ∈ [0,1] (Vulkan/DirectX).</td></tr>
+    <tr><td><code>ortho(l, r, b, t, n, f)</code>, <code>frustum(...)</code></td><td>ортографическая / усечённый конус.</td></tr>
+    <tr><td><code>lookAt(eye, center, up)</code></td><td>видовая матрица.</td></tr>
+  </table>
+  <div class="note">Углы в математическом слое — <b>радианы</b>; в
+  бэкенд-функциях с суффиксом <code>f</code> (Rotatef/Perspective) —
+  <b>градусы</b> (наследие OpenGL). Бэкенды Vulkan/DirectX сами приводят
+  GL-матрицы к своей конвенции глубины и Y-flip.</div>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

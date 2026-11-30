@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graphics · DirectX — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Graphics · DirectX
+  </div><br>
+  <p>Пространство <code>Rinegine::Graphics::DirectX</code>. Этап 1 —
+  <b>Direct3D 11</b>, только Win32: <code>D3D11CreateDevice</code>
+  (hardware + WARP fallback), DXGI swapchain, RTV/DSV, HLSL через
+  <code>D3DCompile</code> (vs_4_0/ps_4_0). Те же универсальные имена,
+  что у OpenGL/Vulkan.</p>
+
+  <h2>Особенности</h2>
+  <table class="params">
+    <tr><th>Тема</th><th>Поведение</th></tr>
+    <tr><td>Шейдеры</td><td>HLSL: входные семантики POSITION/COLOR/TEXCOORD; cbuffer Frame register(b0) — viewProj/model/setTexture/ColorSet; column-major упаковка = прямой memcpy mat4.</td></tr>
+    <tr><td>Матрицы</td><td>GL-конвенция + ClipFix (Y-flip + z [0,1]).</td></tr>
+    <tr><td>Отрисовка</td><td>динамический vertex buffer (Map/DISCARD); TriangleFan разворачивается на CPU (D3D11 не поддерживает веер).</td></tr>
+    <tr><td>ReadPixels</td><td>staging-текстура + CopySubresourceRegion, BGRA→RGBA; origin сверху-слева.</td></tr>
+    <tr><td>Linux</td><td>предсказуемая заглушка: Init → false, хэндлы → 0.</td></tr>
+  </table>
+
+  <h2>Проверка</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">tests/modules-wip/Graphics/mingw_check.sh<span class="click-tooltip">Нажмите для копирования</span></code>
+  <p>Кросс-компиляция модуля MinGW (<code>x86_64-w64-mingw32-g++</code>) с
+  реальным D3D11-путём + проверка символов
+  (<code>D3D11CreateDevice</code> и др.) в объекте. <b>Runtime-проверка
+  требует Windows</b> (или DXVK — вне scope). Сюит <code>directx</code>
+  на Linux проверяет контракт заглушки.</p>
+
+  <div class="note">Direct3D 12 — следующий этап (Windows). Буферный API
+  и текстуры/текст D3D11 — этап 2. Произвольные uniform'ы — этап 2
+  (сейчас матричные слоты + setTexture/ColorSet).</div>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

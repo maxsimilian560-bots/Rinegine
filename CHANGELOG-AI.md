@@ -32,6 +32,15 @@
 - `linux-wgraphics.rgset` — штатная сборка `librg-wip-graphics.a` через rgcmd.
 - Бэкенд **Vulkan** (второй этап цепи): instance/device/очередь, Xlib surface (`VK_KHR_xlib_surface`), swapchain (FIFO/IMMEDIATE по vsync), render pass (color+depth), framebuffers, command buffers, семафоры/фенсы (2 кадра в полёте, вершинные staging-буферы по одному на кадр); шейдеры GLSL 450 → SPIR-V через libshaderc (`CreateShader`/`RecompileShader`/`UseShader`/`DestroyShader` — те же имена и GLSL-исходники, что в OpenGL); пайплайны по топологиям (лениво); UBO viewProj/model/setTexture/ColorSet; матричные слоты с автоматической конверсией GL→Vulkan (Y-flip + z [-1,1]→[0,1], `detail::ClipFix`); DrawPolygons/DrawMesh (индексы разворачиваются на CPU — индексный буфер на этапе буферов); Clear (loadOp + vkCmdClearAttachments), SetViewport (dynamic state), SetVSync (пересоздание swapchain), Present, ReadPixels (копия образа в staging-буфер, BGRA→RGBA, ожидание фенса). Проверено на llvmpipe (vulkan-swrast) под Xvfb.
 - **Vulkan до паритета с OpenGL** (этап Linux-полноты, `80bc5a1` и далее): буферный API (CreateBuffer/BufferData/BindBuffer/DestroyBuffer/SetVertexAttributes — host-visible с ростом; DrawArrays/DrawElements настоящие; DrawMesh через индексный staging-буфер кадра, vkCmdDrawIndexed); текстуры (linear-tiling host-visible образы R8/RGB8/RGBA8, сэмплеры linear/nearest + repeat/clamp, descriptor set на текстуру: UBO binding 0 + сэмплер binding 1, белая 1×1 по умолчанию, TextureData с учётом rowPitch); текст FreeType (атлас R8 512×512, shelf packing, кэш глифов, текстовый шейдер alpha=color.a*растр.r, UTF-8 ядра). Экранная ориентация текстур совпадает с GL; конвенция ReadPixels: origin сверху-слева (у GL — снизу-слева), документировано.
+- Платформа **Android** (`__ANDROID__`, NDK): `Android::Window` — ANativeWindow из native_app_glue (init/set_input_queue), ввод AInputQueue (key/motion → Event), resize при повороте экрана, request_close; размер/fullscreen/заголовок задаёт система (no-op, документировано). Нативный хэндл ANativeWindow* для EGL/VK-android (интеграция бэкендов — следующий этап). Compile-тест: `tests/modules-wip/Graphics/android_check.sh` (NDK clang `--target=aarch64-linux-android21`, проверено с /opt/android-ndk).
+
+> Examples
+
+- `examples/graphics_demo.cpp` + `graphics_demo.rgset`: демо нового API — окно X11 с визуалом OpenGL, вращающийся треугольник, текст FreeType, события resize/close; `--frames=N` для headless-проверок. Проверено под Xvfb (30 кадров, rc=0). Без std.
+
+> Docs
+
+- `docs-html/modules/graphics/`: index переписан под новую архитектуру + новые страницы math, backend-api, opengl, vulkan, directx, platforms (стиль сниппета мейнтейнера, clickable-code); навигация nav.js дополнена детьми Graphics; карточка модуля в modules/index.html обновлена.
 
 > Kernel
 

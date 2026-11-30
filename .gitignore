@@ -50,4 +50,5 @@ docs/
 
 # example binaries built by rgcmd
 /kernel_tools
+/graphics_demo
 /run_demo

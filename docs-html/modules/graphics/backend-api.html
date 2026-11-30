@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graphics · Универсальный API — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Graphics · Универсальный API бэкендов
+  </div><br>
+  <p><code>include/backend/api.hpp</code>. Каждый бэкенд — пространство
+  имён <code>Rinegine::Graphics::OpenGL</code> / <code>::Vulkan</code> /
+  <code>::DirectX</code> с <b>одинаковыми именами</b> функций и семантикой.
+  Переключение бэкенда — подменой алиаса:</p>
+  <code class="clickable-code" onclick="copyClickableText(this)">namespace Backend = Rinegine::Graphics::OpenGL; // или Vulkan / DirectX
+Backend::Init(params);
+Backend::DrawPolygons(G::DrawMode::Triangles, verts, 3);
+Backend::Present();<span class="click-tooltip">Нажмите для копирования</span></code>
+
+  <h2>Общие типы</h2>
+  <table class="params">
+    <tr><th>Тип</th><th>Описание</th></tr>
+    <tr><td><code>BufferHandle / TextureHandle / ShaderHandle / FontHandle</code></td><td>uint32_t, 0 = невалидный.</td></tr>
+    <tr><td><code>Vertex</code></td><td>position vec3 (offset 0), color vec4 (12), texcoord vec2 (28); 36 байт.</td></tr>
+    <tr><td><code>Mesh</code></td><td><code>Array&lt;Vertex&gt;</code> + <code>Array&lt;uint32_t&gt;</code> индексы (пусто = draw arrays).</td></tr>
+    <tr><td><code>TextureDesc</code></td><td>width/height, format (R8/RGB8/RGBA8), pixels, linear_filter, repeat.</td></tr>
+    <tr><td><code>ShaderSource</code></td><td>vertex/fragment: GLSL (OpenGL/Vulkan) или HLSL (DirectX).</td></tr>
+    <tr><td><code>DrawMode</code></td><td>Points/Lines/LineStrip/Triangles/TriangleStrip/TriangleFan.</td></tr>
+    <tr><td><code>MatrixMode</code></td><td>Model/View/Projection — слоты матриц.</td></tr>
+    <tr><td><code>ClearBits</code></td><td>Color=1, Depth=2, Stencil=4 (комбинируются |).</td></tr>
+    <tr><td><code>BackendInfo</code></td><td>name/version/vendor/renderer/api_version.</td></tr>
+    <tr><td><code>BackendInitParams</code></td><td>native_display/native_window (от платформы), width/height, msaa, vsync, gl_version (200/330/460, 0=авто).</td></tr>
+  </table>
+
+  <h2>Контракт функций</h2>
+  <table class="params">
+    <tr><th>Группа</th><th>Имена</th></tr>
+    <tr><td>Жизненный цикл</td><td><code>Init / Shutdown / IsInit / GetInfo</code></td></tr>
+    <tr><td>Буферы</td><td><code>CreateBuffer / BufferData / BindBuffer / DestroyBuffer / SetVertexAttributes</code></td></tr>
+    <tr><td>Текстуры</td><td><code>CreateTexture / TextureData / BindTexture / DestroyTexture</code></td></tr>
+    <tr><td>Шейдеры</td><td><code>CreateShader / RecompileShader / UseShader / DestroyShader / SetUniformMat4 / SetUniformVec4 / SetUniformFloat / SetUniformInt</code></td></tr>
+    <tr><td>Текст</td><td><code>LoadFont / DestroyFont / DrawText</code> (FreeType)</td></tr>
+    <tr><td>Отрисовка</td><td><code>DrawArrays / DrawElements / DrawMesh / DrawPolygons</code></td></tr>
+    <tr><td>Состояние</td><td><code>Clear / SetViewport / Present / SetVSync / ReadPixels</code></td></tr>
+    <tr><td>Матрицы</td><td><code>SetMatrixMode / LoadIdentity / LoadMatrixf / GetMatrix / Translatef / Rotatef / Scalef / Ortho / Frustum / Perspective</code></td></tr>
+  </table>
+
+  <div class="note">Конвенции: углы в <code>*f</code>-функциях — градусы;
+  матрицы принимаются в GL-конвенции (Vulkan/DirectX конвертируют сами);
+  <code>ReadPixels</code> возвращает RGBA8, но origin различается:
+  OpenGL — слева снизу, Vulkan/DirectX — сверху слева.
+  <code>BindTexture</code> включает сэмплирование во встроенном шейдере
+  (наследие старого API). Не все имена поддержаны всеми бэкендами на
+  текущем этапе — см. страницы бэкендов.</div>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

@@ -34,7 +34,14 @@
         { title: "CharTraits / SourceLocation", href: "modules/kernel/char_traits.html" },
         { title: "Сервисы ядра", href: "modules/kernel/services.html" }
       ]},
-      { title: "Graphics", href: "modules/graphics/index.html" },
+      { title: "Graphics", href: "modules/graphics/index.html", children: [
+        { title: "Математика (mat4)", href: "modules/graphics/math.html" },
+        { title: "Универсальный API", href: "modules/graphics/backend-api.html" },
+        { title: "OpenGL", href: "modules/graphics/opengl.html" },
+        { title: "Vulkan", href: "modules/graphics/vulkan.html" },
+        { title: "DirectX", href: "modules/graphics/directx.html" },
+        { title: "Платформы (X11/Wayland/Android)", href: "modules/graphics/platforms.html" }
+      ]},
       { title: "Audio", href: "modules/audio/index.html" },
       { title: "Net", href: "modules/net/index.html" },
       { title: "Neural", href: "modules/neural/index.html" },

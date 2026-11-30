@@ -7,7 +7,9 @@
  * @ingroup GraphicsPlatform
  */
 
-#if !defined(_WIN32)
+#if defined(__ANDROID__)
+  // Android-платформа header-only (include/platform/android).
+#elif !defined(_WIN32)
   #include "x11/set.hpp"
   #include "wayland/set.hpp"
 #endif
