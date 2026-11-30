@@ -98,3 +98,10 @@
  * Rinegine::Sound::Alsa / Wasapi / AAudio.
  * @ingroup Sound
  */
+
+/**
+ * @defgroup WIP Песочница WIP
+ * @brief Экспериментальные варианты инструментов: V1 (безопасный
+ * head+tail аллокатор + массив), V2 (быстрый bump-аллокатор + массив),
+ * stream-слой. Пространства Rinegine::WIP::V1 / ::V2.
+ */

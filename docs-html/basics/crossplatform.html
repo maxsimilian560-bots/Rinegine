@@ -41,6 +41,7 @@
     <tr><td>Kernel</td><td>нативно + тесты</td><td>полный Kernel.cpp ✔</td><td>полный Kernel.cpp ✔</td><td><code>tests/modules-wip/Kernel/kernel_cross_check.sh</code></td></tr>
     <tr><td>Graphics</td><td>нативно + тесты (Xvfb)</td><td>полный Graphics.cpp (D3D11) ✔</td><td>полный Graphics.cpp + platform probe ✔</td><td><code>mingw_check.sh</code> / <code>android_check.sh</code></td></tr>
     <tr><td>Sound</td><td>нативно + тесты (ALSA null)</td><td>полный Sound.cpp (WASAPI) ✔</td><td>полный Sound.cpp (AAudio) ✔</td><td><code>mingw_check.sh</code> / <code>android_check.sh</code></td></tr>
+    <tr><td>WIP (песочница)</td><td>нативно + тесты (12)</td><td>полный WIP.cpp ✔</td><td>полный WIP.cpp ✔</td><td><code>tests/modules-wip/WIP/wip_cross_check.sh</code></td></tr>
   </table>
   <p>Все чеки — <b>compile-only</b>: полноценный рантайм Windows требует
   Windows, Android — устройства/эмулятора. На Linux рантайм проверяется
@@ -85,21 +86,24 @@
   появления кода.</p>
 
   <h2>WIP-песочница</h2>
-  <p>Экспериментальная <code>modules-wip/WIP</code> (V1/V2 аллокаторы и
-  массивы, дубль stream-слоя) <b>удалена</b>: код не компилировался и не
-  входил в публичный API. Полезная часть — «медленный, но безопасный»
-  аллокатор с проверкой <b>головы и хвоста</b> блока (канарейки
-  <code>MEM_HEAD</code> + <code>SafeMemTail</code>, обнаружение выхода за
-  границы с обеих сторон) — перенесена в ядро как
-  <code>Kernel::SafeAllocator</code> (<code>include/safe_allocator.hpp</code>,
-  сюит тестов <code>safe_allocator</code>).</p>
+  <p>Песочница <code>modules-wip/WIP</code> доведена до компиляции на трёх
+  платформах и покрыта тестами (<code>tests/modules-wip/WIP</code>, 12 кейсов):
+  <b>V1</b> — «медленный, но безопасный» аллокатор с проверкой <b>головы и
+  хвоста</b> блока (канарейки <code>MEM_HEAD</code> + <code>Tail</code>,
+  обнаружение выхода за границы с обеих сторон) и массив; <b>V2</b> — быстрый
+  bump-аллокатор из одного пула и массив; <b>stream</b>-слой
+  (<code>File</code>/<code>Console</code>). Варианты разнесены по пространствам
+  <code>Rinegine::WIP::V1</code> / <code>::V2</code>. Безопасный head+tail-аллокатор
+  также доступен в ядре как <code>Kernel::SafeAllocator</code>
+  (<code>include/safe_allocator.hpp</code>, сюит <code>safe_allocator</code>).</p>
 
-  <div class="note">Итог: ядро, Graphics и Sound компилируются под все три
+  <div class="note">Итог: ядро, Graphics, Sound и WIP компилируются под все три
   платформы; рантайм проверен на Linux. Windows/Android-рантайм и
   EGL/WGL/VK-android бэкенды — следующие этапы. Команды чеков:
   <code>tests/modules-wip/Kernel/kernel_cross_check.sh</code>,
   <code>tests/modules-wip/Graphics/{mingw,android}_check.sh</code>,
-  <code>tests/modules-wip/Sound/{mingw,android}_check.sh</code>.</div>
+  <code>tests/modules-wip/Sound/{mingw,android}_check.sh</code>,
+  <code>tests/modules-wip/WIP/wip_cross_check.sh</code>.</div>
 </div>
 </main>
 <script src="../assets/nav.js"></script>

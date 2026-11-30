@@ -11,10 +11,11 @@
 
 > Кроссплатформенный аудит + SafeAllocator + примеры Sound
 
-- `Kernel/include/safe_allocator.hpp` — **`Kernel::SafeAllocator`**: «медленный, но безопасный» аллокатор с канарейками головы (`MEM_HEAD`) и хвоста (`SafeMemTail`, два magic-слова). `check()/head_ok()/tail_ok()` обнаруживают выход за границы блока с обеих сторон; `deallocate()` логирует порчу. Переиспользует helpers быстрого `Allocator` (`SYS_GET_RAW_MEM`/`low_level`), каждый блок — отдельная системная страница (без пула). Кроссплатформенно: Linux/Android (mmap), Windows (VirtualAlloc). Перенос head+tail-механики из удалённой WIP-песочницы (V1).
+- `Kernel/include/safe_allocator.hpp` — **`Kernel::SafeAllocator`**: «медленный, но безопасный» аллокатор с канарейками головы (`MEM_HEAD`) и хвоста (`SafeMemTail`, два magic-слова). `check()/head_ok()/tail_ok()` обнаруживают выход за границы блока с обеих сторон; `deallocate()` логирует порчу. Переиспользует helpers быстрого `Allocator` (`SYS_GET_RAW_MEM`/`low_level`), каждый блок — отдельная системная страница (без пула). Кроссплатформенно: Linux/Android (mmap), Windows (VirtualAlloc). Та же head+tail-механика реализована в WIP V1.
 - Сюит тестов `safe_allocator` (8 кейсов): аллокация/реаллокация/освобождение, целостность головы/хвоста, **обнаружение порчи хвоста (overrun) и головы**, изоляция блоков, zero-alloc. Kernel: 267 → **275** кейсов.
 - `tests/modules-wip/Kernel/kernel_cross_check.sh` — полный `Kernel.cpp` под MinGW (Win32) и NDK (Android, aarch64-linux-android26). Ранее кросс-чекался только mod-probe, а `win-kernel.rgset` смотрел на старый `modules/src/Kernel.cpp`.
 - `tests/modules-wip/Graphics/android_check.sh` расширен: помимо platform-probe — **полный `Graphics.cpp`** под NDK (бэкенды OpenGL/Vulkan на Android — заглушки).
+- **WIP-песочница доведена до компиляции и тестов** (`modules-wip/WIP`): битые экспериментальные V1/V2 переписаны чисто в раздельных пространствах `Rinegine::WIP::V1` / `::V2`. **V1** — безопасный аллокатор с head+tail-канарейками (`MEM_HEAD`+`Tail`, `check/head_ok/tail_ok`) + массив; **V2** — быстрый bump-аллокатор из одного пула (`init/allocate/reset`, deallocate no-op) + массив; stream-слой (`File`/`Console`) сохранён. Unity-TU `WIP.cpp` (stream+V1+V2). `tests/modules-wip/WIP` — **12 кейсов** (v1_alloc/v1_array/v2_alloc/v2_array/stream), `build.sh`/`run_tests.sh`/`wip_cross_check.sh` (полный WIP.cpp под MinGW+NDK).
 - Примеры Sound (каждый с `.rgset`, headless `--check`/`--device=null`): `music_player` (стриминг Music + кроссфейд SetTrack), `spatial_audio` (панорама/затухание/Доплер/окклюзия/HRTF — детерминированные замеры), `pro_sound` (ручная подача в кольцо, расписание SetStartDelay, underrun, аддитивный синтез). Общий хелпер `examples/sound_common.hpp`.
 - Docs-html: страница отчёта `basics/crossplatform.html` (guard'ы RG_SYS_*, таблица кросс-чеков и доступности бэкендов, исправленные проблемы, статус заглушек), пункт в навигации, 3 примера в каталоге.
 
@@ -29,11 +30,11 @@
 
 ## REMOVE
 
-- **`modules-wip/WIP` удалена целиком** (21 файл): экспериментальные V1/V2 аллокаторы и массивы не компилировались и не входили в публичный API; stream-слой дублировал kernel-овский. Полезная часть (безопасный head+tail-аллокатор) salvaged в `Kernel::SafeAllocator`. Обновлена заметка в `docs-html/modules/index.html`.
+- Битые экспериментальные внутренности V1/V2 (невалидный `Allocator::page_size()`, глобальный `GetDefault`, guard'ы без `__ANDROID__`) заменены чистой реализацией; дубль stream-слоя в WIP оставлен как самостоятельный вариант `Rinegine::WIP` (отдельный от `Kernel`).
 
 ## CHORE
 
-- Проверено: Kernel 275/275, Graphics 100/100 (SSE2+AVX), Sound 76/76 после чистой пересборки; kernel_cross_check (MinGW+NDK) rc=0, Graphics mingw/android rc=0, Sound mingw/android rc=0; 3 новых примера rgcmd rc=0 + headless-запуск; doxygen 0 ошибок, docs-html 0 битых ссылок.
+- Проверено: Kernel 275/275, Graphics 100/100 (SSE2+AVX), Sound 76/76, **WIP 12/12** после чистой пересборки; kernel_cross_check (MinGW+NDK) rc=0, Graphics mingw/android rc=0, Sound mingw/android rc=0, **wip_cross_check (MinGW+NDK) rc=0**; 3 новых примера rgcmd rc=0 + headless-запуск; doxygen 0 ошибок, docs-html 0 битых ссылок.
 - Заглушки Tokenize/Net/Neural/WebCore/Audio — пустые TODO-namespace, статус зафиксирован в отчёте (компилируются тривиально, API/тестов нет).
 
 # [0.3.0/sound] — 2026-11-30 (`6bfa42d` и далее)
