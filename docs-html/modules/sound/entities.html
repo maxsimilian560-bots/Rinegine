@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound: сущности — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Sound: иерархия сущностей
+  </div><br>
+  <p>Образец — <a href="../graphics/objects.html">Graphics Object</a>:
+  родитель <code>SoundEntity</code>, от него наследники под разные задачи.
+  Сущностями владеет <code>AudioScene</code> (Add/Remove/Clear); сцена
+  каждый кадр синхронизирует 3D-параметры с микшером.</p>
+
+  <h2>SoundEntity (база)</h2>
+  <table class="params">
+    <tr><th>Поле/метод</th><th>Смысл</th></tr>
+    <tr><td><code>volume</code>, <code>pitch</code>, <code>loop</code></td><td>громкость, высота, зацикливание.</td></tr>
+    <tr><td><code>spatial</code></td><td>3D-позиционирование (панорама/HRTF + затухание + Доплер).</td></tr>
+    <tr><td><code>position</code>, <code>velocity</code></td><td>мировая позиция (м) и скорость (м/с).</td></tr>
+    <tr><td><code>min_distance</code>, <code>max_distance</code>, <code>rolloff</code>, <code>attenuation</code></td><td>модель затухания (Off/Inverse/Linear/Exponential).</td></tr>
+    <tr><td><code>occlusion</code> (0..1), <code>hrtf</code></td><td>окклюзия (low-pass) и бинаурал вместо панорамы.</td></tr>
+    <tr><td><code>Play()/Stop()/IsPlaying()</code></td><td>управление голосом; не-loop источник гаснет сам.</td></tr>
+    <tr><td><code>AddEffect(Effect*)</code></td><td>пользовательский эффект после встроенных.</td></tr>
+    <tr><td><code>Update(dt, listener)</code></td><td>кадровая синхронизация (наследники расширяют).</td></tr>
+  </table>
+
+  <h2>Наследники</h2>
+  <table class="params">
+    <tr><th>Класс</th><th>Задача</th><th>Особенности</th></tr>
+    <tr><td><code>GameSound</code></td><td>простая игровая сущность (SFX)</td><td>клип в памяти, spatial=true по умолчанию, one-shot fire-and-forget.</td></tr>
+    <tr><td><code>Music</code></td><td>фоновая музыка</td><td>стриминговый декодер (OGG/WAV), не-позиционная, луп, fade-in/out и кроссфейд <code>SetTrack(path, sec)</code>.</td></tr>
+    <tr><td><code>Ambient</code></td><td>эмбиент-зона</td><td>луп + Linear-зона: <code>inner_radius</code> (полная громкость) → <code>max_distance</code> (ноль); вариация высоты на лупе (<code>pitch_variance</code>, детерминированный LCG).</td></tr>
+    <tr><td><code>ProSound</code></td><td>профессиональная работа со звуком</td><td>ручная подача буферов в SPSC-кольцо (<code>Push</code>), sample-accurate <code>SetStartDelay</code>, счётчик <code>Underruns</code>; почва для MIDI-рендера.</td></tr>
+  </table>
+
+  <h2>Listener и AudioScene</h2>
+  <p><code>Listener</code> — «уши» сцены (аналог Camera): position,
+  forward, up, velocity (Доплер). <code>AudioScene</code>: listener,
+  мастер-цепочка <code>master</code>, микшер <code>mixer</code>, сущности.
+  <code>Init(rate, period)</code> — offline;
+  <code>InitDevice(Api, params)</code> — устройство + привязка микшера к
+  его частоте; <code>Update(dt)</code> — синхронизация;
+  <code>Mix(out, frames)</code> — рендер (вызывается устройством).</p>
+
+  <h2>Пример</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">S::AudioScene scene;
+scene.InitDevice(S::DefaultApi());
+scene.listener.position = { 0, 1.7f, 0 };
+
+S::Music* bg = new S::Music();
+bg-&gt;Open("music.ogg");
+bg-&gt;fade_time = 2.0f;
+scene.Add(bg);
+bg-&gt;Play();
+bg-&gt;SetTrack("boss.ogg", 3.0f);   // кроссфейд 3 с
+
+S::Ambient* fire = new S::Ambient(&amp;fire_clip);
+fire-&gt;position = { 4, 0, -4 };
+fire-&gt;inner_radius = 2; fire-&gt;max_distance = 10;
+scene.Add(fire);
+fire-&gt;Play();
+
+// игровой цикл: scene.Update(dt); звук тянет поток устройства<span class="click-tooltip">Нажмите для копирования</span></code>
+
+  <div class="note">Сущности не копируются (цепочка хранит указатели на
+  встроенные процессоры). Без сцены сущность не играет: Play требует
+  mixer, который выставляет AudioScene.Add. Offline-рендер
+  (scene.Init + scene.Mix) используется тестами и примером --check.</div>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

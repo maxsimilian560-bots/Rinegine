@@ -5,6 +5,41 @@
 Ветка `main` и релизные теги не трогаются. Хеши — после чистки истории
 (старые хеши до 2026-11-28 недействительны).
 
+# [0.3.0/sound] — 2026-11-30 (`12cfd85` и далее)
+
+## ADD
+
+> Sound — новый модуль `modules-wip/Sound`: системный звук без OpenAL
+
+- Бэкенды устройств (`include/backend/` + `src/backend/`): универсальный контракт (Init/Shutdown/IsInit/GetInfo/Start/Stop/Available, pull-callback interleaved float32 стерео) в пространствах `Rinegine::Sound::Alsa / ::Wasapi / ::AAudio`. **ALSA** (Linux): snd_pcm RW_INTERLEAVED/FLOAT, pthread-поток вывода, восстановление xrun (EPIPE/ESTRPIPE); headless через `null`-плагин; без alsa-lib — заглушка (`__has_include`). **WASAPI** (Windows): shared-mode event-driven, IAudioClient/IAudioRenderClient, float32 (compile-тест MinGW). **AAudio** (Android API 26+): LOW_LATENCY data-callback (compile-тест NDK).
+- `med/backend_dispatch.hpp` — `Api {Alsa, Wasapi, AAudio}`, таблица `BackendApi`, `GetBackendApi`, `DefaultApi()` по платформе, заглушки недоступных бэкендов. `med/device.hpp` — `SoundDevice`/`GetSoundDevice()` с **runtime-переключением бэкенда** (устройство переоткрывается, голоса микшера не теряются).
+- `med/mixer.hpp` — `Mixer`: пул 64 голоса, три источника (AudioClip / Decoder-стриминг с carry-буфером / SPSC RingBuffer), **realtime-ресемплинг Catmull-Rom** (любая частота → частота устройства, pitch и Доплер тем же механизмом), mono→stereo, цепочки эффектов на голос и мастер, master_gain + ограничение [-1,1], start_delay (sample-accurate расписание), счётчик underrun. Потокобезопасность — SpinLock на `__atomic` (без std).
+- DSP (`include/dsp/`): математика (модели затухания Off/Inverse/Linear/Exponential, equal-power панорама L²+R²=1, Доплер (c+v_l·dir)/(c+v_s·dir) с ограничением, направления азимут/элевация); биквад RBJ LP/HP, однополюсный фильтр, линия задержки с дробным чтением; **реверб Шрёдера** (4 comb + 2 all-pass на канал, демпфирование, стерео-разброс); **параметрический HRTF** (модель жёсткой сферы: Woodworth ITD дробной задержкой + однополюсный head-shadow + элевационный наклон — бинаурал без внешних датасетов); база `Effect`/`EffectChain`.
+- Форматы (`include/format/`): `AudioClip`/`Decoder`, конвертеры s16/u8/s24/s32/float и mono/stereo (без аллокаций); **WAV** — свой парсер RIFF (PCM 8/16/24/32, float32/64, extensible) + стриминговый WavDecoder; **OGG/Vorbis** — вендоренный stb_vorbis (public domain, реализация в TU библиотеки, STB_VORBIS_HEADER_ONLY у пользователя); `LoadAudio`/`OpenDecoder` по расширению; бинарная загрузка через Kernel::File (нулевые байты целы, без текст-режима).
+- Высокий уровень (`include/high/`): **иерархия сущностей** `SoundEntity` (позиция/скорость/громкость/питч/луп/spatial, затухание, occlusion, hrtf, встроенная цепочка окклюзия→HRTF→панорама + пользовательские AddEffect) → `GameSound` (игровой SFX, one-shot), `Music` (стриминг, fade-in/out, кроссфейд SetTrack), `Ambient` (зона inner_radius→max_distance, вариация высоты на лупе), `ProSound` (ручная подача буферов, SetStartDelay, Underruns — почва для MIDI). `Listener` (аналог Camera), `AudioScene` (владеет сущностями, мастер-цепочка, InitDevice/offline Init, Update/Mix). Конкретные эффекты: Gain/Panner/LowPass/Reverb/Hrtf.
+- Вход `<Rinegine/WIP/Sound>` (+ IDE-алиас Sound.hpp), unity-TU `Sound.cpp`, `linux-wsound.rgset` (librg-wip-sound.a), группы doxygen Sound/SoundDsp/SoundFormat/SoundBackend.
+
+> Examples
+
+- `examples/sound_demo.cpp` + `sound_demo.rgset`: орбитальный GameSound (HRTF), зональный Ambient, стриминговая Music (процедурный WAV, fade-in), ProSound (ручная подача 880 Гц) + мастер-реверб. `--check` — детерминированный offline-рендер с проверкой энергии каналов (avg RMS L=0.210 R=0.196, OK); `--device=null` — рантайм под ALSA null (100 периодов, rc=0). Проверено: rgcmd rc=0 для linux-wsound и sound_demo.
+
+> Tests
+
+- `tests/modules-wip/Sound/`: **76 кейсов, 9 сюитов** (dsp_math, dsp_filter, dsp_reverb, dsp_hrtf, formats, mixer, effects, entities, backend) — 76/76 clang и GCC. DSP/микшер/сущности — детерминированный offline-рендер; ALSA-интеграция — настоящее null-устройство (callback, lifecycle, runtime-switch). Ассет `assets/test_tone.ogg` (440/880 Гц, 0.5 с, 44100, стерео; сгенерирован libsndfile). `mingw_check.sh` (WASAPI-символы OK), `android_check.sh` (AAudio-символы, android26 OK). Include-chain проба Kernel расширена до Kernel+Graphics+Sound.
+
+## FIX
+
+- Знак Доплера: f'/f = (c+v_l·dir)/(c+v_s·dir) (сближение источника повышает частоту); тест-векторы подтверждают.
+- stb_vorbis_get_samples_float_interleaved возвращает сэмплы **на канал** — обёртка OggDecoder больше не делит дважды (декодирование OGG было вдвое короче).
+- Двойная панорама устранена: азимут применяется только эффектом PannerEffect, gain голоса несёт лишь затухание×громкость.
+- HRTF head-shadow: per-ear cutoff (симметрия при az=0, контралатеральное ухо глушится правильным знаком side).
+- X11-макрос `None`: `AttenuationModel::None` → `Off`, `Music::FadeState::None` → `Idle` (совместное включение с Graphics больше не ломается).
+
+## CHORE
+
+- Docs-html: новый раздел `modules/sound/` (index, backends, mixer, dsp, effects, entities, formats), навигация и обзор модулей обновлены, `modules/audio/index.html` — указатель на Sound, каталог примеров дополнен sound_demo. Doxygen: @file во всех заголовках, 0 ошибок.
+- Вне цели (следующие этапы): ffmpeg-вендор + скрипт сборки вендоров, MIDI/SoundFont-синтез, внешние HRTF-датасеты.
+
 # [0.3.0/gui-cleanup] — 2026-11-30 (`523f711` и далее)
 
 ## ADD

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound: эффекты — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Sound: эффекты над сущностями
+  </div><br>
+  <p>3D-звук в Sound — это <b>цепочка эффектов</b> над звуковой сущностью
+  (плюс мастер-цепочка сцены). Каждый эффект — наследник
+  <code>Effect</code> (<a href="dsp.html">dsp/effect.hpp</a>) с inplace
+  <code>Process(io, frames, channels, rate)</code>.</p>
+
+  <h2>Встроенные процессоры сущности</h2>
+  <p>У каждой <code>SoundEntity</code> есть три встроенных эффекта в
+  начале цепочки (порядок фиксирован):</p>
+  <table class="params">
+    <tr><th>#</th><th>Эффект</th><th>Когда включён</th></tr>
+    <tr><td>1</td><td><code>occlusion_filter</code> (LowPass)</td><td><code>occlusion &gt; 0</code>: срез 18 кГц → 300 Гц по мере «за стеной».</td></tr>
+    <tr><td>2</td><td><code>hrtf_proc</code> (Hrtf)</td><td><code>spatial &amp;&amp; hrtf</code>: бинаурал, направление задаёт сцена.</td></tr>
+    <tr><td>3</td><td><code>panner</code> (Panner)</td><td><code>spatial &amp;&amp; !hrtf</code>: equal-power панорама по азимуту.</td></tr>
+  </table>
+  <p>Затухание по расстоянию и Доплер применяются к gain/rate голоса
+  (не к буферу) — это дешевле и не портит спектр. Пользовательские
+  эффекты добавляются через <code>AddEffect</code> после встроенных.</p>
+
+  <h2>Конкретные эффекты (high/effect.hpp)</h2>
+  <table class="params">
+    <tr><th>Класс</th><th>Параметры</th><th>Назначение</th></tr>
+    <tr><td><code>GainEffect</code></td><td><code>gain</code></td><td>громкость (линейная).</td></tr>
+    <tr><td><code>PannerEffect</code></td><td><code>SetAzimuth(az)</code>, <code>scale</code></td><td>equal-power панорама (L²+R²=1).</td></tr>
+    <tr><td><code>LowPassEffect</code></td><td><code>cutoff</code>, <code>q</code></td><td>окклюзия/глухость; биквад, ленивая перестройка.</td></tr>
+    <tr><td><code>ReverbEffect</code></td><td><code>room_size</code>, <code>damping</code>, <code>wet</code>, <code>dry</code></td><td>реверб Шрёдера; на мастер — посыл, на источник — локальный.</td></tr>
+    <tr><td><code>HrtfEffect</code></td><td><code>SetDirection(az, el)</code></td><td>параметрический бинаурал (ITD + head-shadow).</td></tr>
+  </table>
+
+  <h2>Примеры</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">S::AudioScene scene;
+S::ReverbEffect room;                    // мастер-посыл
+room.room_size = 0.8f; room.wet = 0.2f;
+scene.master.Add(&amp;room);
+
+S::GameSound* step = new S::GameSound(&amp;step_clip);
+step-&gt;spatial = true;
+step-&gt;occlusion = 0.6f;                // за стеной
+S::GainEffect quiet(0.7f);               // пользовательский эффект
+step-&gt;AddEffect(&amp;quiet);
+scene.Add(step);
+step-&gt;position = { -2, 0, -3 };
+step-&gt;Play();<span class="click-tooltip">Нажмите для копирования</span></code>
+
+  <div class="note">Эффекты обрабатывают буфер голоса до накопления в
+  мастер; мастер-цепочка — после суммы всех голосов. EffectChain не
+  владеет указателями: эффекты должны жить не меньше сущности/сцены
+  (обычно их создают рядом, как в примере).</div>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

@@ -47,7 +47,15 @@
         { title: "Платформы (X11/Wayland/Android)", href: "modules/graphics/platforms.html" },
         { title: "Объекты и Renderer", href: "modules/graphics/objects.html" }
       ]},
-      { title: "Audio", href: "modules/audio/index.html" },
+      { title: "Sound", href: "modules/sound/index.html", children: [
+        { title: "Бэкенды (ALSA/WASAPI/AAudio)", href: "modules/sound/backends.html" },
+        { title: "Микшер и устройство", href: "modules/sound/mixer.html" },
+        { title: "DSP (фильтры/реверб/HRTF)", href: "modules/sound/dsp.html" },
+        { title: "Эффекты", href: "modules/sound/effects.html" },
+        { title: "Сущности и сцена", href: "modules/sound/entities.html" },
+        { title: "Форматы (WAV/OGG)", href: "modules/sound/formats.html" }
+      ]},
+      { title: "Audio (старый план)", href: "modules/audio/index.html" },
       { title: "Net", href: "modules/net/index.html" },
       { title: "Neural", href: "modules/neural/index.html" },
       { title: "Tokenize", href: "modules/tokenize/index.html" },

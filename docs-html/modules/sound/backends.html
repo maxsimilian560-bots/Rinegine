@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound: бэкенды — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Sound: бэкенды устройств
+  </div><br>
+  <p>Каждый бэкенд — пространство имён
+  <code>Rinegine::Sound::Alsa</code> / <code>::Wasapi</code> /
+  <code>::AAudio</code> с одинаковыми именами функций (образец —
+  <a href="../graphics/backend-api.html">Graphics backend API</a>).
+  Бэкенд только выводит звук: устройство тянет interleaved float32
+  callback'ом <code>pull</code> из своего потока; о голосах и эффектах
+  он не знает.</p>
+
+  <h2>Контракт</h2>
+  <table class="params">
+    <tr><th>Функция</th><th>Семантика</th></tr>
+    <tr><td><code>Init(const DeviceInitParams&amp;)</code></td><td>открыть устройство; pull обязателен, каналов 2.</td></tr>
+    <tr><td><code>Shutdown()</code></td><td>остановить поток и закрыть устройство.</td></tr>
+    <tr><td><code>IsInit()</code> / <code>GetInfo()</code></td><td>состояние; фактические частота/период/буфер.</td></tr>
+    <tr><td><code>Start()</code> / <code>Stop()</code></td><td>запуск/остановка вывода.</td></tr>
+    <tr><td><code>Available()</code></td><td>собран ли настоящий бэкенд (иначе заглушка).</td></tr>
+  </table>
+
+  <h2>Параметры (DeviceInitParams)</h2>
+  <table class="params">
+    <tr><th>Поле</th><th>По умолчанию</th><th>Смысл</th></tr>
+    <tr><td><code>sample_rate</code></td><td>48000</td><td>желаемая частота; фактическая — в GetInfo().</td></tr>
+    <tr><td><code>period_frames</code></td><td>256</td><td>кадров на callback (~5.3 мс при 48 кГц).</td></tr>
+    <tr><td><code>periods</code></td><td>4</td><td>периодов в буфере устройства.</td></tr>
+    <tr><td><code>device_name</code></td><td>""</td><td>"" = системное устройство; ALSA: <code>"null"</code> для headless.</td></tr>
+    <tr><td><code>pull</code> / <code>user</code></td><td>nullptr</td><td>callback вывода и его контекст.</td></tr>
+  </table>
+
+  <h2>ALSA (Linux)</h2>
+  <p><code>snd_pcm</code>: RW_INTERLEAVED, <code>SND_PCM_FORMAT_FLOAT</code>,
+  собственный поток на pthread, восстановление после xrun
+  (<code>-EPIPE</code> → prepare, <code>-ESTRPIPE</code> → resume).
+  Зависимость: <code>alsa-lib</code> (<code>pacman -S alsa-lib</code>).
+  При отсутствии заголовков (<code>__has_include</code>) собирается
+  заглушка: <code>Available() = false</code>, Init вежливо отказывает.
+  Headless-тесты и пример используют <code>null</code>-плагин.</p>
+
+  <h2>WASAPI (Windows)</h2>
+  <p>Shared-mode, event-driven: <code>IMMDeviceEnumerator</code> →
+  устройство по умолчанию (eRender/eConsole) → <code>IAudioClient</code>
+  (AUDCLNT_STREAMFLAGS_EVENTCALLBACK, формат float32 стерео) →
+  <code>IAudioRenderClient</code>. Поток ждёт событие буфера и тянет pull.
+  Движок Windows сам ресемплит к формату микшера. Сборка: MinGW
+  (compile-тест <code>mingw_check.sh</code>) / MSVC; линковка
+  <code>-lole32</code>. Рантайм-проверка требует Windows.</p>
+
+  <h2>AAudio (Android, API 26+)</h2>
+  <p><code>AAudioStreamBuilder</code>: OUTPUT, PCM_FLOAT, 2 канала,
+  LOW_LATENCY, SHARED, data-callback (AAudio сам вызывает его из своего
+  потока — отдельный поток не нужен). Сборка: NDK
+  (<code>android_check.sh</code>, aarch64-linux-android26); линковка
+  <code>-laaudio</code>. Рантайм требует устройства/эмулятора.</p>
+
+  <h2>Диспетчер и SoundDevice</h2>
+  <p><code>med/backend_dispatch.hpp</code>: <code>Api</code>
+  (Alsa/Wasapi/AAudio), <code>ApiName</code>, <code>DefaultApi()</code>
+  (по платформе), таблица <code>BackendApi</code> и
+  <code>GetBackendApi(Api)</code>; недоступные бэкенды — безопасные
+  заглушки. <code>SoundDevice</code> (<code>GetSoundDevice()</code>) —
+  синглтон поверх таблицы: Init/Start/Stop/Shutdown и
+  <code>SwitchBackend(Api, params)</code> — runtime-переключение:
+  устройство останавливается и переоткрывается, голоса микшера не
+  теряются (аналог переключения графического API на границе кадра).</p>
+
+  <div class="note">Внутренний формат модуля — interleaved float32
+  [-1,1], стерео; mono-источники апмиксятся микшером. Частота устройства
+  может отличаться от частоты источника — микшер ресемплит в рантайме.</div>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

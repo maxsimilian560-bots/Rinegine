@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound: форматы — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Sound: форматы и конверсия
+  </div><br>
+  <p>Внутренний формат модуля — <b>interleaved float32 [-1,1]</b>.
+  Загрузка и стриминг конвертируют исходные форматы в него; микшер
+  доконвертирует в частоту устройства в рантайме.</p>
+
+  <h2>AudioClip и Decoder</h2>
+  <table class="params">
+    <tr><th>Тип</th><th>Смысл</th></tr>
+    <tr><td><code>AudioClip</code></td><td>декодированные данные в памяти: samples (interleaved float), sample_rate, channels, FrameCount().</td></tr>
+    <tr><td><code>Decoder</code></td><td>стриминг: Read(dst, frames) → прочитанные кадры (0 = EOF), Seek(frame), sample_rate/channels/frame_count. Вызывается из потока микшера.</td></tr>
+    <tr><td><code>WavDecoder</code> / <code>OggDecoder</code></td><td>реализации: байты файла в памяти, конвертация/декодирование порциями.</td></tr>
+  </table>
+
+  <h2>WAV (format/wav.hpp)</h2>
+  <p>Свой парсер RIFF: PCM 8/16/24/32 бита, IEEE float32/64,
+  WAVE_FORMAT_EXTENSIBLE (SubFormat GUID). Чанки fmt/data ищются
+  обходом (порядок не важен), выравнивание чанков учтено.
+  <code>ParseWav(bytes, size, clip)</code>,
+  <code>LoadWav(path, clip)</code>, стриминг <code>WavDecoder</code>.</p>
+
+  <h2>OGG/Vorbis (format/vorbis.hpp)</h2>
+  <p>Вендоренный <code>stb_vorbis</code> (public domain,
+  <code>vendor/include/stb</code>): реализация компилируется в TU
+  библиотеки, пользовательские TU получают декларации
+  (STB_VORBIS_HEADER_ONLY). <code>LoadOgg(path, clip)</code> — целиком;
+  <code>OggDecoder</code> — стриминг с Seek для лупа. Важно:
+  <code>stb_vorbis_get_samples_float_interleaved</code> возвращает число
+  сэмплов <b>на канал</b> — обёртка это учитывает.</p>
+
+  <h2>Загрузка и dispatch</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">S::AudioClip clip;
+S::LoadAudio("shot.ogg", clip);   // по расширению: .ogg/.oga → OGG, иначе WAV
+S::Decoder* dec = S::OpenDecoder("music.ogg");  // стриминг (delete вручную)
+// бинарная загрузка: Kernel::File (без текст-режима, нулевые байты целы)
+S::LoadBinaryFile(path, bytes);<span class="click-tooltip">Нажмите для копирования</span></code>
+
+  <h2>Конвертеры (realtime-совместимые, без аллокаций)</h2>
+  <table class="params">
+    <tr><th>Функция</th><th>Направление</th></tr>
+    <tr><td><code>S16ToFloat / FloatToS16</code></td><td>s16 LE ↔ float (с ограничением).</td></tr>
+    <tr><td><code>U8ToFloat</code></td><td>u8 (центр 128) → float.</td></tr>
+    <tr><td><code>S24ToFloat</code></td><td>s24 LE (3 байта, знаковое расширение) → float.</td></tr>
+    <tr><td><code>S32ToFloat</code></td><td>s32 LE → float.</td></tr>
+    <tr><td><code>MonoToStereo / StereoToMono</code></td><td>дублирование / среднее.</td></tr>
+  </table>
+  <p>Ресемплинг (любая частота → частота устройства) — в микшере
+  (Catmull-Rom), см. <a href="mixer.html">микшер</a>.</p>
+
+  <div class="note">Следующий этап: ffmpeg-вендор + скрипт сборки
+  вендоров (MP3/FLAC/прочее) и realtime-конвертация между произвольными
+  форматами. Интерфейс Decoder расширяем: новый формат = новый наследник.</div>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

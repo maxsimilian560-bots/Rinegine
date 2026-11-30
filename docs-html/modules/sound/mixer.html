@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound: микшер — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Sound: микшер и устройство
+  </div><br>
+  <p><code>Mixer</code> (<code>med/mixer.hpp</code>) — стерео-микшер с
+  пулом на <b>64 голоса</b>. Вызывается устройством
+  (<code>Mix(out, frames)</code>) либо напрямую для offline-рендера
+  (тесты, пример <code>--check</code>). Потокобезопасность — SpinLock на
+  compiler-atomics (без std): параметры голосов меняются из основного
+  потока, Mix идёт из потока бэкенда.</p>
+
+  <h2>Источники голоса (VoiceDesc)</h2>
+  <table class="params">
+    <tr><th>Источник</th><th>Кто использует</th><th>Поведение</th></tr>
+    <tr><td><code>clip</code> (AudioClip*)</td><td>GameSound, Ambient</td><td>данные в памяти; произвольный доступ, луп заворотом.</td></tr>
+    <tr><td><code>stream</code> (Decoder*)</td><td>Music</td><td>последовательное чтение порциями + carry-буфер; луп через Seek(0).</td></tr>
+    <tr><td><code>raw</code> (RingBuffer*)</td><td>ProSound</td><td>SPSC-кольцо; нехватка данных = тишина + счётчик underrun, голос не останавливается.</td></tr>
+  </table>
+  <p>Общие поля: <code>rate</code> (множитель частоты: pitch × Доплер ×
+  src_rate/dev_rate), <code>gain_l/gain_r</code>, <code>loop</code>,
+  <code>start_delay</code> (кадров тишины перед стартом — sample-accurate
+  расписание), <code>effects</code> (цепочка голоса).</p>
+
+  <h2>Realtime-конверсия</h2>
+  <ul>
+    <li><b>Ресемплинг</b>: Catmull-Rom (4 точки) на любой дробный rate —
+    частота источника → частота устройства, pitch и Доплер тем же механизмом.</li>
+    <li><b>mono → stereo</b>: дублирование канала при рендере голоса.</li>
+    <li><b>s16/u8/s24/s32/float → float</b>: конвертеры форматов при
+    загрузке/стриминге (<a href="formats.html">форматы</a>).</li>
+    <li><b>Ограничение</b>: сумма голосов × master_gain clamp в [-1,1].</li>
+  </ul>
+
+  <h2>Тракт Mix</h2>
+  <p>Для каждого активного голоса: start_delay → рендер источника в
+  стерео-буфер → цепочка эффектов голоса → накопление с gain_l/gain_r.
+  Затем мастер-цепочка (<code>SetMasterChain</code>), мастер-громкость
+  (<code>SetMasterGain</code>), ограничение. Не-loop источник по конце
+  данных сам деактивирует голос (<code>IsActive(id) = false</code>).</p>
+
+  <h2>API</h2>
+  <table class="params">
+    <tr><th>Метод</th><th>Смысл</th></tr>
+    <tr><td><code>Init(rate, period)</code></td><td>подготовка под устройство.</td></tr>
+    <tr><td><code>Play(desc)</code> → id / -1</td><td>запуск голоса (нет слотов → -1).</td></tr>
+    <tr><td><code>Stop(id)</code> / <code>StopAll()</code></td><td>остановка.</td></tr>
+    <tr><td><code>IsActive(id)</code> / <code>ActiveCount()</code></td><td>состояние пула.</td></tr>
+    <tr><td><code>SetRate/SetGain/SetLoop/SetEffects</code></td><td>параметры в рантайме.</td></tr>
+    <tr><td><code>Underruns(id)</code></td><td>счётчик нехватки данных (raw).</td></tr>
+    <tr><td><code>Mix(out, frames)</code></td><td>рендер (поток устройства или offline).</td></tr>
+  </table>
+
+  <h2>SoundDevice</h2>
+  <p><code>GetSoundDevice()</code> — синглтон устройства:
+  <code>Init(Api, params)</code>, <code>Start/Stop/Shutdown</code>,
+  <code>SwitchBackend</code> (голоса микшера переживают переключение),
+  <code>GetInfo()</code> (фактические частота/период/буфер).
+  <code>AudioScene.InitDevice</code> связывает устройство с микшером сцены
+  автоматически.</p>
+
+  <div class="note">RingBuffer — SPSC (один производитель, один
+  потребитель) на __atomic; для нескольких производителей нужен
+  внешний лок. SpinLock микшера — короткие критические секции; не
+  вызывайте Mix из обработчиков, которые сами держат логгер/аллокатор.</div>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

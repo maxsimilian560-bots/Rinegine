@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Sound <span class="badge wip">wip</span>
+  </div><br>
+  <p>Звуковой модуль: <b>системный звук без OpenAL</b>. Бэкенды ходят
+  напрямую в <b>ALSA</b> (Linux), <b>WASAPI</b> (Windows), <b>AAudio</b>
+  (Android, API 26+); микшер, DSP и 3D-звук — собственные, на WIP-ядре.
+  Объёмный звук организован как <b>цепочки эффектов над звуковыми
+  сущностями</b>: панорама, затухание, Доплер, окклюзия, реверб и
+  параметрический HRTF (бинаурал без внешних датасетов). Вход:
+  <code class="clickable-code" onclick="copyClickableText(this)">#include &lt;Rinegine/WIP/Sound&gt;<span class="click-tooltip">Нажмите для копирования</span></code></p>
+
+  <h2>Слои</h2>
+  <table class="params">
+    <tr><th>Слой</th><th>Каталог</th><th>Содержимое</th></tr>
+    <tr><td><a href="dsp.html">DSP</a></td><td><code>include/dsp/</code></td><td>математика (затухание/панорама/Доплер), биквад/однополюсный фильтры, линия задержки, реверб Шрёдера, параметрический HRTF, база Effect/EffectChain.</td></tr>
+    <tr><td><a href="formats.html">Форматы</a></td><td><code>include/format/</code></td><td>AudioClip/Decoder, конвертеры сэмплов (s16/u8/s24/s32/float, mono/stereo), WAV и OGG/Vorbis (stb_vorbis).</td></tr>
+    <tr><td><a href="backends.html">Бэкенды</a></td><td><code>include/backend/</code>, <code>src/backend/</code></td><td>универсальный контракт устройств; Alsa / Wasapi / AAudio — одинаковые имена в своих пространствах.</td></tr>
+    <tr><td><a href="mixer.html">Микшер</a></td><td><code>include/med/</code></td><td>пул голосов (64), realtime-ресемплинг Catmull-Rom, эффекты на голос и мастер, SoundDevice с runtime-переключением бэкенда.</td></tr>
+    <tr><td><a href="effects.html">Эффекты</a></td><td><code>include/high/effect.hpp</code></td><td>Gain, Panner, LowPass (окклюзия), Reverb, Hrtf — цепочки над сущностями.</td></tr>
+    <tr><td><a href="entities.html">Сущности</a></td><td><code>include/high/</code></td><td>SoundEntity → GameSound / Music / Ambient / ProSound; Listener, AudioScene.</td></tr>
+  </table>
+
+  <h2>Быстрый старт</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">echo "$PWD/linux-wkernel.rgset" | ./bin/rgcmd
+echo "$PWD/linux-wsound.rgset" | ./bin/rgcmd
+echo "$PWD/sound_demo.rgset" | ./bin/rgcmd
+./sound_demo --device=null --periods=100   # headless
+./sound_demo --check                       # offline-проверка<span class="click-tooltip">Нажмите для копирования</span></code>
+  <p>Пример <code>examples/sound_demo.cpp</code>: орбитальный GameSound
+  (HRTF), зональный Ambient, стриминговая Music с fade-in, ProSound с
+  ручной подачей синуса и мастер-реверб. Без звуковой карты работает
+  через ALSA <code>null</code>-устройство или offline-рендер.</p>
+
+  <h2>Минимальный код</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">namespace S = Rinegine::Sound;
+S::AudioClip clip;
+S::LoadAudio("shot.ogg", clip);          // WAV или OGG
+
+S::AudioScene scene;
+S::ReverbEffect reverb;                  // мастер-посыл
+scene.master.Add(&amp;reverb);
+scene.InitDevice(S::DefaultApi());       // ALSA/WASAPI/AAudio
+
+S::GameSound* shot = new S::GameSound(&amp;clip);
+shot-&gt;position = { 3, 0, -2 };         // 3D-позиция
+shot-&gt;hrtf = true;                     // бинаурал
+scene.Add(shot);
+shot-&gt;Play();
+// каждый кадр: scene.Update(dt); звук тянет поток устройства<span class="click-tooltip">Нажмите для копирования</span></code>
+
+  <h2>Зависимости (Arch)</h2>
+  <table class="params">
+    <tr><th>Пакет</th><th>Для чего</th></tr>
+    <tr><td><code>alsa-lib</code></td><td>ALSA-бэкенд (Linux). Без него — заглушка, микшер/DSP/offline работают.</td></tr>
+    <tr><td><code>vendor/include/stb</code> (сабмодуль)</td><td>stb_vorbis: декодирование OGG.</td></tr>
+    <tr><td><code>mingw-w64-gcc</code></td><td>compile-тест WASAPI под Windows.</td></tr>
+    <tr><td>Android NDK (API 26+)</td><td>compile-тест AAudio.</td></tr>
+  </table>
+
+  <h2>Тесты</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">tests/modules-wip/Sound/build.sh
+tests/modules-wip/Sound/run_tests.sh
+tests/modules-wip/Sound/mingw_check.sh
+tests/modules-wip/Sound/android_check.sh<span class="click-tooltip">Нажмите для копирования</span></code>
+  <p>76 кейсов в 9 сюитах: DSP/микшер/форматы/эффекты/сущности —
+  детерминированный offline-рендер; ALSA-интеграция — через
+  <code>null</code>-устройство (дисплей и звуковая карта не нужны).
+  Подробный справочник сигнатур — в doxygen (<code>doxygen Doxyfile</code>).</p>
+
+  <div class="note">Логирование — <code>LogPost</code>. Следующие этапы:
+  ffmpeg-вендор + скрипт сборки вендоров, MIDI/SoundFont-синтез,
+  загрузка внешних HRTF-датасетов. Стабильная аудио-подсистема
+  исторически жила в <code>modules/</code> (ветка <code>main</code>);
+  WIP Sound её заменяет.</div>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

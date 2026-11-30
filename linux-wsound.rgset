@@ -1,0 +1,26 @@
+//Use [path_to_Rinegine]/Rinegine/bin/rgcmd to compile the library. Rinegine must be on the path.
+//Compilation must take place in the project directory. Example: ~/Rinegine to compile Rinegine library(ies)
+//librg-wip-sound.a — WIP Sound (системный звук без OpenAL: DSP + микшер + сущности).
+//Зависимости: alsa-lib (системная, Arch: pacman -S alsa-lib); stb_vorbis (vendor/include/stb).
+//Без alsa-lib бэкенд ALSA собирается заглушкой (микшер/DSP работают).
+set {
+  mode {
+    clear,
+    static,
+    createlib,
+    console,
+    debug
+  },
+  var {
+    compilator = "clang++",
+    compilator32 = "clang++",
+    source = "modules-wip/Sound/Sound.cpp",
+    bit = "64",
+    run = false,
+    name = "rg-wip-sound",
+    libs = "-lasound -lpthread",
+    include = "-I./ -Ivendor/include -O2 -std=c++23 -DRG_DEBUG",
+    link = "-lrg-wip-kernel",
+    flags = "-O2 -g -std=c++23 -DRG_DEBUG -Wall -Wextra -Wpedantic -Wno-unused-command-line-argument"
+  }
+},

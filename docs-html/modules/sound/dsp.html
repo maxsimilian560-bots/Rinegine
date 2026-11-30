@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound: DSP — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Sound: DSP-слой
+  </div><br>
+  <p><code>include/dsp/</code> — математика и процессоры звука без std и
+  внешних данных. Конвенции пространства совпадают с Graphics: слушатель
+  смотрит вдоль <code>forward</code> (по умолчанию (0,0,-1)),
+  <code>up</code> = (0,1,0); азимут 0 = прямо, плюс = справа (радианы).</p>
+
+  <h2>Математика (dsp/math.hpp)</h2>
+  <table class="params">
+    <tr><th>Функция</th><th>Смысл</th></tr>
+    <tr><td><code>Dot/Cross/Length/Normalize</code></td><td>векторные хелперы для Kernel::vec3 (в ядре их нет).</td></tr>
+    <tr><td><code>DbToGain/GainToDb</code></td><td>децибелы ↔ линейный коэффициент.</td></tr>
+    <tr><td><code>DistanceGain(model, d, ref, max, rolloff)</code></td><td>модели затухания: Off / Inverse (ref/(ref+rolloff·(d−ref))) / Linear ((max−d)/(max−ref)) / Exponential ((d/ref)^−rolloff).</td></tr>
+    <tr><td><code>EqualPowerPan(az, &amp;L, &amp;R)</code></td><td>панорама equal-power: L²+R²=1; тыл сворачивается по знаку sin(az).</td></tr>
+    <tr><td><code>DopplerRatio(src_vel, lis_vel, dir)</code></td><td>f'/f = (c+v_l·dir)/(c+v_s·dir), c=343.3 м/с; скорости ≤0.9c, результат [0.5,2].</td></tr>
+    <tr><td><code>ComputeDirection(basis, point)</code></td><td>азимут/элевация/дистанция из базиса слушателя.</td></tr>
+  </table>
+
+  <h2>Фильтры (dsp/filter.hpp)</h2>
+  <ul>
+    <li><code>Biquad</code> — RBJ cookbook, Direct Form I, состояние на 2
+    канала; <code>LowPass(rate, cutoff, q)</code>,
+    <code>HighPass(...)</code>. Для окклюзии и general-DSP.</li>
+    <li><code>OnePole</code> — y += a·(x−y); демпфирование реверба и
+    head-shadow HRTF.</li>
+    <li><code>DelayLine</code> — кольцо с дробным (linear-interp) чтением:
+    <code>Read(d)</code> = сэмпл d сэмплов назад; для ITD и comb/all-pass.</li>
+  </ul>
+
+  <h2>Реверб (dsp/reverb.hpp)</h2>
+  <p><code>SchroederReverb</code>: 4 comb-фильтра с однополюсным
+  демпфированием в петле + 2 all-pass на канал; задержки взаимно простые
+  (29.7/37.1/41.1/43.7 мс), стерео-разброс +0.9 мс справа. Параметры:
+  <code>room_size</code> (0..1, длина хвоста), <code>damping</code>
+  (глухость), <code>wet/dry</code>. Стабилен при room_size &lt; 1; без FFT
+  и внешних данных. Обычно вешается на мастер-шину как посыл.</p>
+
+  <h2>Параметрический HRTF (dsp/hrtf.hpp)</h2>
+  <p><code>ParametricHrtf</code> — бинаурал без датасетов: модель жёсткой
+  сферы (радиус 0.0875 м). <b>ITD</b> по Woodworth: r/c·(az+sin az),
+  дробная задержка контралатерального уха; <b>ILD</b> — однополюсный
+  head-shadow (прямо ~6 кГц, сбоку ~800 Гц); лёгкий элевационный наклон.
+  Стерео-вход сводится в моно (точечный источник). Ограничения модели:
+  front/back-неоднозначность (тыл зеркалится), нет индивидуальных pinna-
+  признаков. Измеренные HRTF-датасеты — следующий этап.</p>
+
+  <h2>База эффектов (dsp/effect.hpp)</h2>
+  <p><code>Effect</code> — абстрактный
+  <code>Process(float* io, frames, channels, rate)</code> (inplace,
+  interleaved float); <code>enabled=false</code> пропускает обработку.
+  <code>EffectChain</code> — массив невладеющих указателей, порядок =
+  порядок добавления. Конкретные эффекты —
+  <a href="effects.html">high/effect.hpp</a>.</p>
+
+  <div class="note">Все процессоры рассчитаны на стерео (MaxChannels=2)
+  и частоты 8..192 кГц; фильтры перестраиваются при смене частоты
+  устройства. Тесты DSP детерминированы (offline, без устройства).</div>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

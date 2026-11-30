@@ -59,4 +59,5 @@ docs/
 /config_demo
 /scene_demo
 /gui_demo
+/sound_demo
 /examples/mods/libhello_mod.so

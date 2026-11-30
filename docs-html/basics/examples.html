@@ -42,6 +42,17 @@ echo "$PWD/linux-wgraphics.rgset" | ./bin/rgcmd    # librg-wip-graphics.a (дл�
     <tr><td><code>cursor_position.rgset</code></td><td>системный: глобальная позиция курсора (X11::Window::cursor_position / XQueryPointer) + события мыши</td><td><code>./cursor_position [--frames=N]</code></td></tr>
   </table>
 
+  <h2>Звуковые (Sound, без OpenAL)</h2>
+  <table class="params">
+    <tr><th>Пример</th><th>Что показывает</th><th>Запуск</th></tr>
+    <tr><td><code>sound_demo.rgset</code></td><td>3D-звук на сущностях: орбитальный <b>GameSound</b> (HRTF-бинаурал), зональный <b>Ambient</b>, стриминговая <b>Music</b> (WAV, fade-in), <b>ProSound</b> (ручная подача синуса) + мастер-реверб; клипы генерируются процедурно</td><td><code>./sound_demo [--periods=N] [--device=NAME] [--check]</code></td></tr>
+  </table>
+  <p>Headless без звуковой карты: <code>--device=null</code> (ALSA
+  null-плагин) или <code>--check</code> (детерминированный offline-рендер
+  с проверкой энергии каналов). Сборка:
+  <code>linux-wkernel.rgset</code> → <code>linux-wsound.rgset</code> →
+  <code>sound_demo.rgset</code> (нужна <code>alsa-lib</code>).</p>
+
   <p><code>--frames=N</code> — отрендерить N кадров (опросов) и выйти:
   headless-проверки под Xvfb. Библиотеки из корневых rgset могут быть
   сборками мейнтейнера с <code>-march=native</code> (ядро) — на чужом CPU

@@ -14,12 +14,16 @@
   <div style="text-align: center; font-size: 2em; margin-top: 1em;">
     Audio <span class="badge stub">заготовка</span>
   </div><br>
-  <p>Звуковой модуль (планируется OpenAL). Вход:
-  <code>&lt;Rinegine/WIP/…&gt;</code> появится по мере реализации; сейчас
-  <code>modules-wip/Audio/include/set.h</code> — заглушка.</p>
+  <p>Историческая заготовка аудио-модуля (планировался OpenAL).
+  <b>Заменена модулем <a href="../sound/index.html">Sound</a></b>
+  (<code>modules-wip/Sound</code>): системный звук без OpenAL —
+  ALSA/WASAPI/AAudio, собственный микшер и 3D-DSP. Вход:
+  <code>&lt;Rinegine/WIP/Sound&gt;</code>.</p>
   <div class="note">Стабильная аудио-подсистема исторически жила в общем движке
-  (<code>modules/</code>, ветка <code>main</code>). WIP-модуль будет документирован
-  по мере появления API.</div>
+  (<code>modules/</code>, ветка <code>main</code>). Каталог
+  <code>modules-wip/Audio</code> остаётся заглушкой для совместимости
+  старых ссылок; новая документация — в разделе
+  <a href="../sound/index.html">Sound</a>.</div>
 </div>
 </main>
 <script src="../../assets/nav.js"></script>

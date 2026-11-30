@@ -72,3 +72,29 @@
  * @brief Окна и поверхности: X11, Wayland, Win32 (и Android в перспективе).
  * @ingroup Graphics
  */
+
+/**
+ * @defgroup Sound Звук
+ * @brief WIP-модуль Sound: системный звук без OpenAL — микшер, DSP,
+ * 3D-эффекты, иерархия звуковых сущностей, бэкенды ALSA/WASAPI/AAudio.
+ */
+
+/**
+ * @defgroup SoundDsp DSP звука
+ * @brief Математика (затухание/панорама/Доплер), фильтры, реверб Шрёдера,
+ * параметрический HRTF, база эффектов.
+ * @ingroup Sound
+ */
+
+/**
+ * @defgroup SoundFormat Форматы звука
+ * @brief AudioClip/Decoder, конвертеры сэмплов, WAV и OGG/Vorbis (stb_vorbis).
+ * @ingroup Sound
+ */
+
+/**
+ * @defgroup SoundBackend Звуковые бэкенды
+ * @brief Универсальный API устройств: одинаковые имена в пространствах
+ * Rinegine::Sound::Alsa / Wasapi / AAudio.
+ * @ingroup Sound
+ */

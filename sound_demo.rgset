@@ -1,0 +1,22 @@
+// Пример: 3D-звук без OpenAL (Sound: GameSound/Ambient/Music/ProSound + реверб).
+// Сначала собрать библиотеки (rgcmd требует путь с директорией):
+//   echo "$PWD/linux-wkernel.rgset" | ./bin/rgcmd
+//   echo "$PWD/linux-wsound.rgset" | ./bin/rgcmd
+// Затем из корня фреймворка:  echo "$PWD/sound_demo.rgset" | ./bin/rgcmd
+// Запуск: ./sound_demo [--periods=N] [--device=NAME] [--check]
+//   headless без звуковой карты: ./sound_demo --device=null
+set{
+  var{
+    name = sound_demo,
+    bit = 64,
+    source = "examples/sound_demo.cpp",
+    include = "-I./ -Ivendor/include",
+    link = "-lrg-wip-sound -lrg-wip-kernel",
+    libs = "-L./ -lasound -lpthread",
+    flags = "-DRG_DEBUG -g -std=c++23",
+  },
+  mode{
+    debug,
+    console
+  }
+}
