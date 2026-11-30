@@ -9,7 +9,7 @@
  * корректируется аспектом (ширина = aspect*2*scale), Y направлен ВНИЗ
  * (top-якоря: y=0 сверху, отрицательные значения вниз; bottom-якоря: y=0
  * снизу, положительные вверх). Матрица грузится в View-слот, Projection
- * остаётся единичной — как rgLoadGuiMatrix грузила в rg_viewMat.
+ * остаётся единичной — как оригинальная GUI-функция 0.2.1.
  *
  * @author qwen4-max
  * @copyright Managed under the Rinemest License (see LICENSE file).
