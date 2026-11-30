@@ -54,11 +54,10 @@ namespace Rinegine {
 
     void SetColorConsole(WORD); // [done,exp]
 
-#ifdef __WIN32
-    inline void SetColorTCMD(WORD col) { // [done,exp]
-      static HANDLE HandleMainConsole = GetStdHandle(STD_OUTPUT_HANDLE);
-      SetConsoleTextAttribute(HandleMainConsole, col);
-    }
+    // SetColorTCMD определён в src/debug.hpp (guard RG_SYS_WINDOWS);
+    // здесь только объявление, чтобы не дублировать определение.
+#ifdef RG_SYS_WINDOWS
+    inline void SetColorTCMD(WORD col);
 #endif
 
 

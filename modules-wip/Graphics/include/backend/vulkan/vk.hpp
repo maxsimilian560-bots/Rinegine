@@ -16,8 +16,10 @@
  * @ingroup GraphicsBackend
  */
 
-#if defined(_WIN32)
-  // Win32-поверхность (VK_KHR_win32_surface) — этап платформы win32.
+#if defined(_WIN32) || defined(__ANDROID__)
+  // Win32-поверхность (VK_KHR_win32_surface) и Android-поверхность
+  // (VK_KHR_android_surface) — этапы платформ win32/android; до тех пор
+  // бэкенд Vulkan на этих ОС — заглушка. Desktop-Linux использует Xlib.
   #define RG_VULKAN_UNAVAILABLE 1
 #else
   #include <vulkan/vulkan.h>

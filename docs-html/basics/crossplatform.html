@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кроссплатформенность — Rinegine</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Кроссплатформенность
+  </div><br>
+  <p>Отчёт об аудите сборки WIP-модулей под <b>Linux</b>, <b>Windows</b>
+  (MinGW) и <b>Android</b> (NDK). Ранние версии фреймворка использовали
+  препроцессорные условия <code>RG_SYS_WINDOWS</code> /
+  <code>RG_SYS_LINUX</code> / <code>RG_SYS_ANDROID</code>; в WIP они
+  сохраняются и определяются в <code>Kernel/include/setup.hpp</code> от
+  системных макросов компилятора.</p>
+
+  <h2>Платформенные guard'ы</h2>
+  <table class="params">
+    <tr><th>Макрос</th><th>Определяется от</th><th>Где</th></tr>
+    <tr><td><code>RG_SYS_WINDOWS</code></td><td><code>_WIN32</code></td><td>setup.hpp</td></tr>
+    <tr><td><code>RG_SYS_LINUX</code></td><td><code>__linux__</code> (включая Android)</td><td>setup.hpp</td></tr>
+    <tr><td><code>RG_SYS_ANDROID</code></td><td><code>__ANDROID__</code></td><td>setup.hpp</td></tr>
+  </table>
+  <p>Старые имена (<code>RG_Windows</code>, <code>RG_LINUX</code> и т.п.)
+  оставлены как deprecated-макросы. Новый код использует
+  <code>RG_SYS_*</code> либо прямые <code>_WIN32</code>/<code>__ANDROID__</code>.
+  Важно: <code>__linux__</code> определён и на Android, поэтому
+  <code>RG_SYS_LINUX</code>-ветки (mmap и т.п.) работают на обеих ОС;
+  где нужно различать — добавлен явный <code>__ANDROID__</code>.</p>
+
+  <h2>Кросс-компиляция (compile-чеки)</h2>
+  <table class="params">
+    <tr><th>Модуль</th><th>Linux</th><th>Windows (MinGW)</th><th>Android (NDK)</th><th>Скрипт</th></tr>
+    <tr><td>Kernel</td><td>нативно + тесты</td><td>полный Kernel.cpp ✔</td><td>полный Kernel.cpp ✔</td><td><code>tests/modules-wip/Kernel/kernel_cross_check.sh</code></td></tr>
+    <tr><td>Graphics</td><td>нативно + тесты (Xvfb)</td><td>полный Graphics.cpp (D3D11) ✔</td><td>полный Graphics.cpp + platform probe ✔</td><td><code>mingw_check.sh</code> / <code>android_check.sh</code></td></tr>
+    <tr><td>Sound</td><td>нативно + тесты (ALSA null)</td><td>полный Sound.cpp (WASAPI) ✔</td><td>полный Sound.cpp (AAudio) ✔</td><td><code>mingw_check.sh</code> / <code>android_check.sh</code></td></tr>
+  </table>
+  <p>Все чеки — <b>compile-only</b>: полноценный рантайм Windows требует
+  Windows, Android — устройства/эмулятора. На Linux рантайм проверяется
+  тестами и примерами (Graphics под Xvfb, Sound через ALSA
+  <code>null</code>-плагин).</p>
+
+  <h2>Доступность бэкендов по платформам</h2>
+  <table class="params">
+    <tr><th>Бэкенд</th><th>Linux</th><th>Windows</th><th>Android</th></tr>
+    <tr><td>Graphics OpenGL</td><td>GLX ✔</td><td>заглушка (WGL — этап win32)</td><td>заглушка (EGL — этап android)</td></tr>
+    <tr><td>Graphics Vulkan</td><td>Xlib ✔</td><td>заглушка (Win32 surface — этап)</td><td>заглушка (VK-android — этап)</td></tr>
+    <tr><td>Graphics DirectX</td><td>заглушка</td><td>D3D11 ✔</td><td>заглушка</td></tr>
+    <tr><td>Sound ALSA</td><td>✔ (null для headless)</td><td>заглушка</td><td>заглушка</td></tr>
+    <tr><td>Sound WASAPI</td><td>заглушка</td><td>✔</td><td>заглушка</td></tr>
+    <tr><td>Sound AAudio</td><td>заглушка</td><td>заглушка</td><td>✔ (API 26+)</td></tr>
+  </table>
+  <p>Недоступный бэкенд собирается как безопасная заглушка
+  (<code>Available() = false</code>, Init вежливо отказывает); модуль
+  остаётся работоспособным (offline-микшер Sound, software-путь Graphics).</p>
+
+  <h2>Найденные и исправленные проблемы</h2>
+  <ul>
+    <li><code>SetColorTCMD(WORD)</code> определён дважды (src/debug.hpp под
+    <code>RG_SYS_WINDOWS</code> и include/kernel.hpp под <code>__WIN32</code>,
+    который MinGW тоже определяет) → дубль убран, оставлено одно
+    определение + объявление.</li>
+    <li><code>utf8_decode/utf8_encode</code> определены с
+    <code>std::string</code> вместо объявленного <code>Kernel::String</code>
+    → сигнатуры приведены к объявлениям.</li>
+    <li><code>Open(std::wstring)</code> — перегрузка без объявления →
+    добавлено объявление под <code>RG_SYS_WINDOWS</code>.</li>
+    <li>OpenGL/Vulkan guard'ы (<code>RG_OPENGL_UNAVAILABLE</code> /
+    <code>RG_VULKAN_UNAVAILABLE</code>) расширены на <code>__ANDROID__</code>
+    → полный Graphics.cpp компилируется под NDK.</li>
+  </ul>
+
+  <h2>Статус модулей-заглушек</h2>
+  <p><code>Tokenize</code>, <code>Net</code>, <code>Neural</code>,
+  <code>WebCore</code>, <code>Audio</code> — пустые заготовки
+  (TODO-namespace, без реализации). Компилируются тривиально, тестов и
+  публичного API не имеют; в аудит кроссплатформенности не входят до
+  появления кода.</p>
+
+  <h2>WIP-песочница</h2>
+  <p>Экспериментальная <code>modules-wip/WIP</code> (V1/V2 аллокаторы и
+  массивы, дубль stream-слоя) <b>удалена</b>: код не компилировался и не
+  входил в публичный API. Полезная часть — «медленный, но безопасный»
+  аллокатор с проверкой <b>головы и хвоста</b> блока (канарейки
+  <code>MEM_HEAD</code> + <code>SafeMemTail</code>, обнаружение выхода за
+  границы с обеих сторон) — перенесена в ядро как
+  <code>Kernel::SafeAllocator</code> (<code>include/safe_allocator.hpp</code>,
+  сюит тестов <code>safe_allocator</code>).</p>
+
+  <div class="note">Итог: ядро, Graphics и Sound компилируются под все три
+  платформы; рантайм проверен на Linux. Windows/Android-рантайм и
+  EGL/WGL/VK-android бэкенды — следующие этапы. Команды чеков:
+  <code>tests/modules-wip/Kernel/kernel_cross_check.sh</code>,
+  <code>tests/modules-wip/Graphics/{mingw,android}_check.sh</code>,
+  <code>tests/modules-wip/Sound/{mingw,android}_check.sh</code>.</div>
+</div>
+</main>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

@@ -38,7 +38,15 @@ void android_probe(ANativeWindow* nw, AInputQueue* q) {
 }
 EOF
 
-echo "[1/1] compile Android platform probe (aarch64-linux-android21)"
-"$CXX" --target=aarch64-linux-android21 -std=c++23 -O2 -DRG_DEBUG \
+echo "[1/2] compile Android platform probe (aarch64-linux-android21)"
+"$CXX" --target=aarch64-linux-android21 -std=c++23 -O1 -DRG_DEBUG \
   -I./ -c "$OUT/android_check.cpp" -o "$OUT/android_check.o"
 echo "OK: Android platform layer compiles with the NDK"
+
+echo "[2/2] compile full Graphics.cpp for Android (aarch64-linux-android26)"
+# Бэкенды OpenGL/Vulkan на Android — заглушки (EGL/VK-android — поздний
+# этап), платформенный слой Android компилируется полностью.
+"$CXX" --target=aarch64-linux-android26 -std=c++23 -O1 -DRG_DEBUG \
+  -I./ -Ivendor/include -I/usr/include/freetype2 \
+  -c modules-wip/Graphics/Graphics.cpp -o "$OUT/graphics_android.o"
+echo "OK: full Graphics.cpp compiles for Android (NDK)"

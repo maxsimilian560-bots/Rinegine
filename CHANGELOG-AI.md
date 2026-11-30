@@ -5,6 +5,37 @@
 Ветка `main` и релизные теги не трогаются. Хеши — после чистки истории
 (старые хеши до 2026-11-28 недействительны).
 
+# [0.3.0/crossplatform] — 2026-11-30 (`XHASH` и далее)
+
+## ADD
+
+> Кроссплатформенный аудит + SafeAllocator + примеры Sound
+
+- `Kernel/include/safe_allocator.hpp` — **`Kernel::SafeAllocator`**: «медленный, но безопасный» аллокатор с канарейками головы (`MEM_HEAD`) и хвоста (`SafeMemTail`, два magic-слова). `check()/head_ok()/tail_ok()` обнаруживают выход за границы блока с обеих сторон; `deallocate()` логирует порчу. Переиспользует helpers быстрого `Allocator` (`SYS_GET_RAW_MEM`/`low_level`), каждый блок — отдельная системная страница (без пула). Кроссплатформенно: Linux/Android (mmap), Windows (VirtualAlloc). Перенос head+tail-механики из удалённой WIP-песочницы (V1).
+- Сюит тестов `safe_allocator` (8 кейсов): аллокация/реаллокация/освобождение, целостность головы/хвоста, **обнаружение порчи хвоста (overrun) и головы**, изоляция блоков, zero-alloc. Kernel: 267 → **275** кейсов.
+- `tests/modules-wip/Kernel/kernel_cross_check.sh` — полный `Kernel.cpp` под MinGW (Win32) и NDK (Android, aarch64-linux-android26). Ранее кросс-чекался только mod-probe, а `win-kernel.rgset` смотрел на старый `modules/src/Kernel.cpp`.
+- `tests/modules-wip/Graphics/android_check.sh` расширен: помимо platform-probe — **полный `Graphics.cpp`** под NDK (бэкенды OpenGL/Vulkan на Android — заглушки).
+- Примеры Sound (каждый с `.rgset`, headless `--check`/`--device=null`): `music_player` (стриминг Music + кроссфейд SetTrack), `spatial_audio` (панорама/затухание/Доплер/окклюзия/HRTF — детерминированные замеры), `pro_sound` (ручная подача в кольцо, расписание SetStartDelay, underrun, аддитивный синтез). Общий хелпер `examples/sound_common.hpp`.
+- Docs-html: страница отчёта `basics/crossplatform.html` (guard'ы RG_SYS_*, таблица кросс-чеков и доступности бэкендов, исправленные проблемы, статус заглушек), пункт в навигации, 3 примера в каталоге.
+
+## FIX
+
+> Кроссплатформенные guard'ы ядра (найдены полным MinGW/NDK-чеком)
+
+- `SetColorTCMD(WORD)` определён дважды: `src/debug.hpp` (guard `RG_SYS_WINDOWS`) и `include/kernel.hpp` (guard `__WIN32`, который MinGW тоже определяет) → дубль в kernel.hpp убран, оставлено одно определение + inline-объявление.
+- `utf8_decode/utf8_encode` определены с `std::string` вместо объявленного `Kernel::String` → сигнатуры приведены к объявлениям (`include/defined.hpp`).
+- `Open(std::wstring)` — перегрузка без объявления → добавлено объявление под `RG_SYS_WINDOWS`.
+- OpenGL/Vulkan guard'ы (`RG_OPENGL_UNAVAILABLE`/`RG_VULKAN_UNAVAILABLE`) расширены на `__ANDROID__` → полный Graphics.cpp компилируется под NDK.
+
+## REMOVE
+
+- **`modules-wip/WIP` удалена целиком** (21 файл): экспериментальные V1/V2 аллокаторы и массивы не компилировались и не входили в публичный API; stream-слой дублировал kernel-овский. Полезная часть (безопасный head+tail-аллокатор) salvaged в `Kernel::SafeAllocator`. Обновлена заметка в `docs-html/modules/index.html`.
+
+## CHORE
+
+- Проверено: Kernel 275/275, Graphics 100/100 (SSE2+AVX), Sound 76/76 после чистой пересборки; kernel_cross_check (MinGW+NDK) rc=0, Graphics mingw/android rc=0, Sound mingw/android rc=0; 3 новых примера rgcmd rc=0 + headless-запуск; doxygen 0 ошибок, docs-html 0 битых ссылок.
+- Заглушки Tokenize/Net/Neural/WebCore/Audio — пустые TODO-namespace, статус зафиксирован в отчёте (компилируются тривиально, API/тестов нет).
+
 # [0.3.0/sound] — 2026-11-30 (`6bfa42d` и далее)
 
 ## ADD

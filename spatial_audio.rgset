@@ -1,0 +1,22 @@
+// Пример: объёмный звук (Sound: панорама/затухание/Доплер/окклюзия/HRTF).
+// Сначала собрать библиотеки (rgcmd требует путь с директорией):
+//   echo "$PWD/linux-wkernel.rgset" | ./bin/rgcmd
+//   echo "$PWD/linux-wsound.rgset" | ./bin/rgcmd
+// Затем из корня фреймворка:  echo "$PWD/spatial_audio.rgset" | ./bin/rgcmd
+// Запуск: ./spatial_audio [--periods=N] [--device=NAME] [--check]
+//   headless без звуковой карты: ./spatial_audio --device=null
+set{
+  var{
+    name = spatial_audio,
+    bit = 64,
+    source = "examples/spatial_audio.cpp",
+    include = "-I./ -Ivendor/include",
+    link = "-lrg-wip-sound -lrg-wip-kernel",
+    libs = "-L./ -lasound -lpthread",
+    flags = "-DRG_DEBUG -g -std=c++23",
+  },
+  mode{
+    debug,
+    console
+  }
+}

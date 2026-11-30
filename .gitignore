@@ -60,4 +60,7 @@ docs/
 /scene_demo
 /gui_demo
 /sound_demo
+/music_player
+/spatial_audio
+/pro_sound
 /examples/mods/libhello_mod.so

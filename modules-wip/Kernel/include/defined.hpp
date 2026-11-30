@@ -62,6 +62,9 @@ namespace Rinegine {
     bool isSubstringAt(const Rinegine::Kernel::String& a, const Rinegine::Kernel::String& b);
     //! Substring//TODO!!!!
     void Open(Rinegine::Kernel::String path);
+#ifdef RG_SYS_WINDOWS
+    void Open(std::wstring path);
+#endif
     //! Open
     Rinegine::Kernel::String tolowstr(Rinegine::Kernel::String str);
     //! tolowstr

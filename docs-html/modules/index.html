@@ -41,9 +41,10 @@
 
   <div class="note">Стабильные версии модулей (ветка <code>main</code>) используют старую
   систему сборки с тулчейном в репозитории; WIP переводит зависимости на вендор-систему
-  (сабмодули <code>vendor/</code>: stb, glfw, freetype). Отдельно существует
-  <code>modules-wip/WIP</code> — песочница экспериментальных версий инструментов
-  (V1/V2 аллокатора и массива), не входящая в публичный API.</div>
+  (сабмодули <code>vendor/</code>: stb, glfw, freetype). Экспериментальная песочница
+  <code>modules-wip/WIP</code> удалена; её полезная часть — «медленный, но безопасный»
+  аллокатор с проверкой головы и хвоста блока — перенесена в ядро как
+  <code>Kernel::SafeAllocator</code> (<code>include/safe_allocator.hpp</code>).</div>
 </div>
 </main>
 <script src="../assets/nav.js"></script>

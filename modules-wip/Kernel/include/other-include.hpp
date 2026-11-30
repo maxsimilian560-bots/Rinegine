@@ -32,6 +32,7 @@
 #include "debug.hpp"
 #include "buffer.hpp"
 #include "allocator.hpp"
+#include "safe_allocator.hpp"
 #include "logpost.hpp"
 #include "array.hpp"
 #include "string.hpp"

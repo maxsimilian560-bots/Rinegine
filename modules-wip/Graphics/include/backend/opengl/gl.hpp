@@ -16,9 +16,10 @@
  * @ingroup GraphicsBackend
  */
 
-#if defined(_WIN32)
-  // Win32-путь (WGL) подключается на этапе платформы win32; до тех пор
-  // бэкенд OpenGL на Windows — заглушка (src/backend/opengl/stub.hpp).
+#if defined(_WIN32) || defined(__ANDROID__)
+  // Win32-путь (WGL) и Android-путь (EGL) подключаются на этапах платформ
+  // win32/android; до тех пор бэкенд OpenGL на этих ОС — заглушка
+  // (src/backend/opengl/stub.hpp). Desktop-Linux использует GLX.
   #define RG_OPENGL_UNAVAILABLE 1
 #else
   // Прототипы GL 2.0+ из glext.h нужны для decltype в загрузчике.

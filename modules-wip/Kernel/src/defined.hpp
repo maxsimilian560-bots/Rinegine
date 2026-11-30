@@ -156,25 +156,25 @@ namespace Rinegine {
   }
   
 #ifdef RG_SYS_WINDOWS
-  std::wstring Kernel::utf8_decode(const std::string& str) {
-    if (str.empty())
+  std::wstring Kernel::utf8_decode(const Rinegine::Kernel::String& str) {
+    if (str.size() == 0)
       return std::wstring();
     int SizeWstr =
-      MultiByteToWideChar(CP_UTF8, 0, &str[0], (int)str.size(), NULL, 0);
+      MultiByteToWideChar(CP_UTF8, 0, str.c_str(), (int)str.size(), NULL, 0);
     std::wstring str_to_wstr(SizeWstr, 0);
-    MultiByteToWideChar(CP_UTF8, 0, &str[0], (int)str.size(), &str_to_wstr[0],
+    MultiByteToWideChar(CP_UTF8, 0, str.c_str(), (int)str.size(), &str_to_wstr[0],
       SizeWstr);
     return str_to_wstr;
   }
-  std::string Kernel::utf8_encode(const std::wstring& wstr) {
+  Rinegine::Kernel::String Kernel::utf8_encode(const std::wstring& wstr) {
     if (wstr.empty())
-      return std::string();
+      return Rinegine::Kernel::String();
     int size_needed = WideCharToMultiByte(CP_UTF8, 0, &wstr[0], (int)wstr.size(),
       NULL, 0, NULL, NULL);
     std::string strTo(size_needed, 0);
     WideCharToMultiByte(CP_UTF8, 0, &wstr[0], (int)wstr.size(), &strTo[0],
       size_needed, NULL, NULL);
-    return strTo;
+    return Rinegine::Kernel::String(strTo.c_str());
   }
 
 #else

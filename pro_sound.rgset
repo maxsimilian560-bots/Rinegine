@@ -1,0 +1,22 @@
+// Пример: ручная подача звука (Sound: ProSound, синтез + расписание).
+// Сначала собрать библиотеки (rgcmd требует путь с директорией):
+//   echo "$PWD/linux-wkernel.rgset" | ./bin/rgcmd
+//   echo "$PWD/linux-wsound.rgset" | ./bin/rgcmd
+// Затем из корня фреймворка:  echo "$PWD/pro_sound.rgset" | ./bin/rgcmd
+// Запуск: ./pro_sound [--periods=N] [--device=NAME] [--check]
+//   headless без звуковой карты: ./pro_sound --device=null
+set{
+  var{
+    name = pro_sound,
+    bit = 64,
+    source = "examples/pro_sound.cpp",
+    include = "-I./ -Ivendor/include",
+    link = "-lrg-wip-sound -lrg-wip-kernel",
+    libs = "-L./ -lasound -lpthread",
+    flags = "-DRG_DEBUG -g -std=c++23",
+  },
+  mode{
+    debug,
+    console
+  }
+}

@@ -9,7 +9,8 @@
       { title: "Подключение", href: "basics/setup.html" },
       { title: "Что нужно знать", href: "basics/essentials.html" },
       { title: "Точка входа и сборка", href: "basics/entry.html" },
-      { title: "Примеры программ", href: "basics/examples.html" }
+      { title: "Примеры программ", href: "basics/examples.html" },
+      { title: "Кроссплатформенность", href: "basics/crossplatform.html" }
     ]},
     { section: "Модули", items: [
       { title: "Обзор модулей", href: "modules/index.html" },
