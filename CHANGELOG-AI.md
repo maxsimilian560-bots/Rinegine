@@ -5,6 +5,23 @@
 Ветка `main` и релизные теги не трогаются. Хеши — после чистки истории
 (старые хеши до 2026-11-28 недействительны).
 
+# [0.3.0/kernel-threading] — 2026-12-01 (`33d2e61e` и далее)
+
+## ADD
+
+> Пункт №4 бэклога, этап 1: инструменты потоков ядра (без std) + миграция Sound
+
+- **Kernel::Atomic<T>** (include/atomic.hpp): lock-free атомарная переменная на `__atomic` builtins (trivially copyable T ≤8 байт) — Load/Store/Exchange/CompareExchange/FetchAdd/FetchSub/AddFetch, operator T/operator=; `MemoryOrder` (Relaxed…SeqCst = __ATOMIC_*). `SpinLock`/`SpinGuard` (realtime-спинлок).
+- **Kernel::Mutex** (include/mutex.hpp): pthread_mutex (Linux/Android) / CRITICAL_SECTION (Windows), Lock/Unlock/TryLock; RAII `LockGuard`.
+- **Kernel::Thread** (include/thread.hpp): pthread / CreateThread; принимает callable (лямбда/функтор/функция) через type-erasure на `Allocator` (без std::function). Владение callable передаётся потоку — трассампинг освобождает после Invoke, поэтому Join/Detach безопасны без гонок. Move-only, Join/Detach/Joinable, деструктор joinит.
+- **Миграция Sound** с сырых примитивов: `med/mixer.hpp` SpinLock/SpinLockGuard → алиасы Kernel, SPSC RingBuffer head/tail → `Kernel::Atomic<size_t>`; `backend/alsa` pthread → `Kernel::Thread`, running/thread_live → `Atomic<int>`; `backend/wasapi` CreateThread → `Kernel::Thread`, running → `Atomic<int>`. Сырых `__atomic`/`pthread`/`CreateThread` в Sound не осталось.
+- **Тесты Kernel**: +16 кейсов — atomic (7), mutex (3, включая конкурентный счётчик под мьютексом), thread (6: Join/Detach/move, лямбды с захватом, конкурентный счётчик на Atomic, стресс создания/освобождения callable). Kernel **309/309**.
+- **Документация**: `docs-html/modules/kernel/threading.html` + запись в nav.js; kernel/index.html (tool-card + счёт 309), Kernel README.
+
+## CHORE
+
+- Проверено после чистой пересборки: **Kernel 309/309**, **Graphics 100/100 (SSE2+AVX)**, **Sound 83/83**, **Entity 27/27**, **rgctl 73/73**; Kernel/Sound/Entity MinGW+NDK compile-чеки rc=0 (новые заголовки компилируются под Win32/Android); doxygen 0 ошибок; docs-html 178 ссылок / 0 битых. Без std в новых заголовках (std:: только в комментариях). Этапы SafeAllocator-как-режим и CI — далее.
+
 # [0.3.0/sound-formats] — 2026-12-01 (`ff670278` и далее)
 
 ## ADD
