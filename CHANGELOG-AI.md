@@ -5,6 +5,23 @@
 Ветка `main` и релизные теги не трогаются. Хеши — после чистки истории
 (старые хеши до 2026-11-28 недействительны).
 
+# [0.3.0/allocator-safe-ci] — 2026-12-01 (`801d34c7` и далее)
+
+## ADD
+
+> Пункт №4 бэклога, этапы 2+3: compile-time safe-режим Allocator + CI
+
+- **SafeAllocator как compile-time режим Allocator**: пустой макрос `RG_ALLOCATOR_SAFE` выбирает режим при компиляции. По умолчанию — быстрый bump-путь Allocator (производительность не меняется); при определении макроса — per-block head+tail канарейки (`MEM_HEAD` + `SafeMemTail`) прямо в пуле: `allocate` пишет их, `deallocate` сверяет и логирует порчу (выход за границы), `check(ptr)` — целостность head+tail. `Array`/`String` ходят через Allocator и получают защиту автоматически. Выбор compile-time → без runtime-накладных расходов в быстром режиме.
+- **SafeAllocator согласован**: общий `SafeMemTail` с safe-режимом Allocator, doc-связь; остаётся всегда-safe изолированным (per-page) вариантом.
+- **Тесты safe-режима**: `test_allocator_safe.hpp` (+5 кейсов под `#ifdef RG_ALLOCATOR_SAFE`: check_ok, tail_corruption, head_corruption, overrun_detected, array_works); `build_safe.sh` (`-DRG_ALLOCATOR_SAFE`). Дефолтный Kernel **309/309**, safe-сборка **314/314**.
+- **CI GitHub Actions** (`.github/workflows/ci.yml`, push/PR в `wip`): job `linux-native` (clang; Kernel + safe-тесты, Graphics под Xvfb, Sound, Entity, doxygen с падением при ошибках, link-check) и job `cross-checks` (MinGW + Android NDK r26b; Kernel/Sound/Graphics/Entity compile-чеки). YAML валиден (`yaml.safe_load`); команды — локально проверенные скрипты.
+- **scripts/docs_link_check.py**: коммитимый link-check docs-html (href/src → файлы).
+- **Документация**: `allocator.html` (safe-режим), `basics/ci.html` + nav.js, Kernel README (режим + build_safe + CI).
+
+## CHORE
+
+- Проверено прямыми прогонами: **Kernel 309/309** (дефолт) и **314/314** (safe), **Graphics 100/100 (SSE2+AVX)**, **Sound 83/83**, **Entity 27/27**, **rgctl 73/73**; Kernel/Sound/Entity MinGW+NDK rc=0; doxygen 0 ошибок; docs-html 180 ссылок / 0 битых. Пункт #4 бэклога завершён полностью (этапы 1+2+3).
+
 # [0.3.0/kernel-threading] — 2026-12-01 (`33d2e61e` и далее)
 
 ## ADD
