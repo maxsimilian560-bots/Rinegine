@@ -17,7 +17,7 @@
 
 namespace Rinegine {
 
-  int TryCatch(std::function<void()> func);
+  int TryCatch(Action func);
 
 } // namespace Rinegine
 

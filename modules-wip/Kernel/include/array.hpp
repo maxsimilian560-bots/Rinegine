@@ -11,6 +11,10 @@
 
 namespace Rinegine {
   namespace Kernel {
+    // initializer_list — compiler-intrinsic для brace-init {a,b,c};
+    // не заменим пользовательским кодом без слома list-initialization.
+    // Алиас в Kernel, чтобы код фреймворка не писал std:: напрямую.
+    using std::initializer_list;
     struct RawArray {
       BYTE* data;
       size_t real_size;
@@ -21,7 +25,7 @@ namespace Rinegine {
 
       RawArray(RawArray&& other) noexcept;
       RawArray& operator=(const RawArray& other);
-      RawArray& operator=(std::initializer_list<BYTE> ilist);
+      RawArray& operator=(initializer_list<BYTE> ilist);
       RawArray& operator=(RawArray&& other) noexcept;
       void resize(size_t nsize);
       void reserve(size_t nsize);
@@ -108,7 +112,7 @@ namespace Rinegine {
 
       Array(Array&& other) noexcept : RawArray(Util::move(other)) {}
 
-      Array(std::initializer_list<type> ilist) {
+      Array(initializer_list<type> ilist) {
         reserve(ilist.size());
         RawArray::size = ilist.size() * sizeof(type);
         if constexpr (Rinegine::Kernel::Util::is_trivial_v<type>) {
@@ -120,6 +124,21 @@ namespace Rinegine {
             new (Rinegine::Kernel::Util::addressof(data()[i++])) type(item);
           }
         }
+      }
+      Array& operator=(initializer_list<type> ilist) {
+        clear();
+        reserve(ilist.size());
+        RawArray::size = ilist.size() * sizeof(type);
+        if constexpr (Rinegine::Kernel::Util::is_trivial_v<type>) {
+          __builtin_memcpy(data(), ilist.begin(), RawArray::size);
+        }
+        else {
+          size_t i = 0;
+          for (const type& item : ilist) {
+            new (Rinegine::Kernel::Util::addressof(data()[i++])) type(item);
+          }
+        }
+        return *this;
       }
       explicit Array(size_t capacity) { resize(capacity); }
       Array(array_reserve_t, size_t n) { reserve(n); }
@@ -148,22 +167,6 @@ namespace Rinegine {
           return *this;
         clear();
         RawArray::operator=(Util::move(other));
-        return *this;
-      }
-      Array& operator=(std::initializer_list<type> ilist) {
-        clear();
-        reserve(ilist.size());
-        RawArray::size = ilist.size() * sizeof(type);
-
-        if constexpr (Rinegine::Kernel::Util::is_trivial_v<type>) {
-          __builtin_memcpy(data(), ilist.begin(), RawArray::size);
-        }
-        else {
-          size_t i = 0;
-          for (const type& item : ilist) {
-            new (Rinegine::Kernel::Util::addressof(data()[i++])) type(item);
-          }
-        }
         return *this;
       }
       inline constexpr bool empty() const { return RawArray::empty(); }
@@ -300,10 +303,10 @@ namespace Rinegine {
           type* end = reinterpret_cast<type*>(RawArray::data) + nsize;
 
           if constexpr (Rinegine::Kernel::Util::is_trivially_copyable_v<type>) {
-            std::fill(begin, end, in);
+            for (type* p = begin; p != end; ++p) *p = in;
           }
           else {
-            std::uninitialized_fill(begin, end, in);
+            for (type* p = begin; p != end; ++p) new (p) type(in);
           }
         }
         RawArray::size = nsize * sizeof(type);

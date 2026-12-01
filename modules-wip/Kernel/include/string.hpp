@@ -47,6 +47,7 @@ namespace Rinegine {
         }
       }
       template <typename Iterator>
+        requires (!Util::is_integral_v<Iterator>)
       Base_String(Iterator first, Iterator last) {
         if (first != last && first < last) {
           size_t count = static_cast<size_t>(last - first);
@@ -131,7 +132,7 @@ namespace Rinegine {
 
 
 
-      const type* c_str() const { return m_buffer.data() ? m_buffer.data() : ""; }
+      const type* c_str() const { static const type empty[1] = {0}; return m_buffer.data() ? m_buffer.data() : empty; }
       type* data() { return m_buffer.data(); }
 
       size_t size() const { return m_buffer.size(); }
@@ -196,13 +197,16 @@ namespace Rinegine {
       bool operator==(const Base_String& other) const {
         if (size() != other.size())
           return false;
-        return __builtin_strcmp(c_str(), other.c_str()) == 0;
+        return __builtin_memcmp(c_str(), other.c_str(), size() * sizeof(type)) == 0;
       }
 
       bool operator==(const type* str) const {
         if (str == nullptr)
           return false;
-        return __builtin_strcmp(c_str(), str) == 0;
+        size_t i = 0;
+        for (; i < size(); ++i)
+          if (str[i] == 0 || c_str()[i] != str[i]) return false;
+        return str[i] == 0;
       }
 
       bool operator<(const Base_String& other) const {
@@ -443,11 +447,6 @@ namespace Rinegine {
       return result;
     }
 
-    template <class type = char>
-    inline std::ostream& operator<<(std::ostream& os, const Base_String<type>& str) {
-      os << str.c_str();
-      return os;
-    }
     template <class type = char, typename IntegerType>
       requires Util::is_integral_v<IntegerType>
     inline Base_String<type> to_string(IntegerType value) {
@@ -459,7 +458,7 @@ namespace Rinegine {
       bool is_negative = false;
       uint64_t absolute_value = 0;
 
-      if constexpr (__is_signed(IntegerType)) {
+      if constexpr (Util::is_signed_v<IntegerType>) {
         if (value < 0) {
           is_negative = true;
           absolute_value = static_cast<uint64_t>(-(value + 1)) + 1;
@@ -494,7 +493,7 @@ namespace Rinegine {
 
     // Floating-point overloads (shortest round-trip representation).
     template <typename FloatType>
-      requires __is_floating_point(FloatType)
+      requires Util::is_floating_point_v<FloatType>
     inline Base_String<char> to_string(FloatType value) {
       return Base_String<char>(Buffer<256>("{}", value).c_str());
     }

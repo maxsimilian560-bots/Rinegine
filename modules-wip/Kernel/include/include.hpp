@@ -11,37 +11,22 @@
 #undef RG_HERE_FILE_NAME
 #define RG_HERE_FILE_NAME "kernel/include"
 
-#include <iostream>
-#include <limits>
+// C-библиотека (глобальный namespace, не std C++) и базовые заголовки.
+// C++ std-заголовки (iostream/atomic/mutex/thread/functional/format/
+// filesystem/fstream/chrono/string-и-т.п.) заменены собственными
+// реализациями ядра; <string> оставлен для interop-тестов.
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
-#include <new>
-#include <atomic>
-#include <functional>
-#include <source_location> 
-
-#include <cmath>
-#include <filesystem>
-#include <format>
-#include <fstream>
-#include <malloc.h>
-#include <mutex>
-#include <string>
-#include <thread>
-
-
 #include <cstdlib>
-#include <typeinfo>
-
 #include <cerrno>
 #include <cstdio>
-
-#include <chrono>
+#include <cmath>
 #include <ctime>
-#include <stdexcept>
-
-#include <type_traits>
+#include <new>
+#include <initializer_list>
+#include <malloc.h>
+#include <string>
 
 #if defined(RG_SYS_LINUX)
 #include <sys/mman.h>     //POSIX

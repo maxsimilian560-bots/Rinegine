@@ -15,6 +15,7 @@
 #define RG_DEBUG
 #include <Rinegine/Kernel>
 #include <Rinegine/Shorts>
+#include <filesystem>  // test cleanup (тестам std допустим)
 
 #include "harness.hpp"
 

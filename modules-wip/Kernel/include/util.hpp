@@ -206,6 +206,18 @@ namespace Rinegine::Kernel::Util {
   template <typename T>
   inline constexpr bool is_integral_v = is_integral<T>::value;
 
+  template <typename T>
+  struct is_floating_point {
+    static constexpr bool value =
+      is_same_v<T, float> || is_same_v<T, double> || is_same_v<T, long double>;
+  };
+  template <typename T>
+  inline constexpr bool is_floating_point_v = is_floating_point<T>::value;
+
+  // Переносимый is_signed (без clang-only __is_signed): для целых T.
+  template <typename T>
+  inline constexpr bool is_signed_v = (static_cast<T>(-1) < static_cast<T>(0));
+
 
   template <typename T, typename Enable = void>
   struct Hash;
@@ -235,19 +247,8 @@ namespace Rinegine::Kernel::Util {
       return reinterpret_cast<size_t>(key);
     }
   };
-  template <>
-  struct Hash<std::string_view> {
-    inline size_t operator()(std::string_view key) const noexcept {
-      return static_cast<size_t>(Algo::fnv1a_range(key.begin(), key.end()));
-    }
-  };
-
-  template <>
-  struct Hash<std::u32string_view> {
-    inline size_t operator()(std::u32string_view key) const noexcept {
-      return static_cast<size_t>(Algo::fnv1a_range(key.begin(), key.end()));
-    }
-  };
+  // Hash-специализации для String_view/u32string_view удалены (без std);
+  // фреймворк использует Util::Hash<Kernel::String>.
 
 
 

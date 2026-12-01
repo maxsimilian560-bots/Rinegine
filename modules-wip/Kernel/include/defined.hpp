@@ -10,14 +10,43 @@
 
 
 namespace Rinegine {
-  int TryCatch(std::function<void()> func);
+  /// Собственный type-erased callable void() (замена std::function<void()>),
+  /// на Allocator, move-only, без std и без потокобезопасности.
+  class Action {
+    struct Base { virtual void call() = 0; virtual void destroy() = 0; virtual ~Base() = default; };
+    template<class F> struct Impl : Base {
+      F f; size_t sz;
+      Impl(F&& fn, size_t s) : f(Kernel::Util::move(fn)), sz(s) {}
+      void call() override { f(); }
+      void destroy() override { this->~Impl(); Kernel::Allocator::GetDefault().deallocate(this, sz); }
+    };
+    Base* p_ = nullptr;
+  public:
+    Action() = default;
+    template<class F> Action(F fn) {
+      using I = Impl<F>;
+      void* m = Kernel::Allocator::GetDefault().allocate(sizeof(I));
+      p_ = new (m) I(Kernel::Util::move(fn), sizeof(I));
+    }
+    ~Action() { if (p_) p_->destroy(); }
+    Action(Action&& o) noexcept : p_(o.p_) { o.p_ = nullptr; }
+    Action& operator=(Action&& o) noexcept {
+      if (this != &o) { if (p_) p_->destroy(); p_ = o.p_; o.p_ = nullptr; }
+      return *this;
+    }
+    Action(const Action&) = delete;
+    Action& operator=(const Action&) = delete;
+    void operator()() { p_->call(); }
+  };
+
+  int TryCatch(Action func);
   namespace Kernel {
     
     int RG_CMD(Rinegine::Kernel::String, bool = true);
     
 #ifdef RG_SYS_WINDOWS
-    std::wstring utf8_decode(const Rinegine::Kernel::String& str);
-    Rinegine::Kernel::String utf8_encode(const std::wstring& wstr);
+    WString utf8_decode(const Rinegine::Kernel::String& str);
+    Rinegine::Kernel::String utf8_encode(const WString& wstr);
 #endif //! DECODE ENCODE UNICODE
     namespace Lock {}
     
@@ -63,7 +92,7 @@ namespace Rinegine {
     /// Открыть файл/путь (оболочка над системным open).
     void Open(Rinegine::Kernel::String path);
 #ifdef RG_SYS_WINDOWS
-    void Open(std::wstring path);
+    void Open(WString path);
 #endif
     //! Open
     Rinegine::Kernel::String tolowstr(Rinegine::Kernel::String str);

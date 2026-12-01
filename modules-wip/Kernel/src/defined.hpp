@@ -43,7 +43,7 @@ namespace Rinegine {
   
   
   
-  int TryCatch(std::function<void()> func) {
+  int TryCatch(Action func) {
     try {
       func();
       return 0;
@@ -61,13 +61,6 @@ namespace Rinegine {
       RG_LOG_LOCK_DEBUG("Exit code: " + Kernel::to_string(static_cast<int>(error)));
       return error;
       exit(error);
-    }
-    catch (std::exception& e) {
-      RG_LOG_LOCK_CRITICAL("Standart error: " + Rinegine::Kernel::String(e.what()));
-      RG_LOG_LOCK_INFO(RG_L "Open: " + (Kernel::Debug::log_path()));
-      Kernel::Debug::update();
-      Kernel::RG_CMD(Kernel::Debug::log_path().c_str());
-      return 1;
     }
     catch (Rinegine::Kernel::String error) {
       RG_LOG_LOCK_CRITICAL("String error: " + error);
@@ -157,23 +150,23 @@ namespace Rinegine {
   }
   
 #ifdef RG_SYS_WINDOWS
-  std::wstring Kernel::utf8_decode(const Rinegine::Kernel::String& str) {
+  Kernel::WString Kernel::utf8_decode(const Rinegine::Kernel::String& str) {
     if (str.size() == 0)
-      return std::wstring();
+      return WString();
     int SizeWstr =
       MultiByteToWideChar(CP_UTF8, 0, str.c_str(), (int)str.size(), NULL, 0);
-    std::wstring str_to_wstr(SizeWstr, 0);
-    MultiByteToWideChar(CP_UTF8, 0, str.c_str(), (int)str.size(), &str_to_wstr[0],
+    WString str_to_wstr(SizeWstr, 0);
+    MultiByteToWideChar(CP_UTF8, 0, str.c_str(), (int)str.size(), str_to_wstr.data(),
       SizeWstr);
     return str_to_wstr;
   }
-  Rinegine::Kernel::String Kernel::utf8_encode(const std::wstring& wstr) {
+  Rinegine::Kernel::String Kernel::utf8_encode(const WString& wstr) {
     if (wstr.empty())
       return Rinegine::Kernel::String();
-    int size_needed = WideCharToMultiByte(CP_UTF8, 0, &wstr[0], (int)wstr.size(),
+    int size_needed = WideCharToMultiByte(CP_UTF8, 0, wstr.c_str(), (int)wstr.size(),
       NULL, 0, NULL, NULL);
-    std::string strTo(size_needed, 0);
-    WideCharToMultiByte(CP_UTF8, 0, &wstr[0], (int)wstr.size(), &strTo[0],
+    String strTo(size_needed, 0);
+    WideCharToMultiByte(CP_UTF8, 0, wstr.c_str(), (int)wstr.size(), strTo.data(),
       size_needed, NULL, NULL);
     return Rinegine::Kernel::String(strTo.c_str());
   }
@@ -258,65 +251,63 @@ namespace Rinegine {
   }
 #else
   struct Kernel::SysTime::SysTimeVar {
-    std::chrono::system_clock::time_point SystemTime;
+    time_t SystemTime; long Millis;
   };
   Kernel::SysTime::SysTimeVar Kernel::SysTime::_vars;
   void Kernel::SysTime::update() {
-    _vars.SystemTime = std::chrono::system_clock::now();
+    struct timespec ts; ::clock_gettime(CLOCK_REALTIME, &ts);
+    _vars.SystemTime = ts.tv_sec; _vars.Millis = ts.tv_nsec / 1000000;
   }
 
   Rinegine::Kernel::String Kernel::SysTime::Year() {
-    time_t now_c = std::chrono::system_clock::to_time_t(_vars.SystemTime);
+    time_t now_c = _vars.SystemTime;
     tm* now_tm = localtime(&now_c);
     return Kernel::to_string(1900 + now_tm->tm_year);
   }
 
   Rinegine::Kernel::String Kernel::SysTime::Month() {
-    time_t now_c = std::chrono::system_clock::to_time_t(_vars.SystemTime);
+    time_t now_c = _vars.SystemTime;
     tm* now_tm = localtime(&now_c);
     Rinegine::Kernel::String temp = Kernel::to_string(1 + now_tm->tm_mon);
     return (temp.size() == 1 ? "0" : "") + temp;
   }
 
   Rinegine::Kernel::String Kernel::SysTime::DayOfWeek() {
-    time_t now_c = std::chrono::system_clock::to_time_t(_vars.SystemTime);
+    time_t now_c = _vars.SystemTime;
     tm* now_tm = localtime(&now_c);
     return Kernel::to_string(now_tm->tm_wday);
   }
 
   Rinegine::Kernel::String Kernel::SysTime::Day() {
-    time_t now_c = std::chrono::system_clock::to_time_t(_vars.SystemTime);
+    time_t now_c = _vars.SystemTime;
     tm* now_tm = localtime(&now_c);
     Rinegine::Kernel::String temp = Kernel::to_string(now_tm->tm_mday);
     return (temp.size() == 1 ? "0" : "") + temp;
   }
 
   Rinegine::Kernel::String Kernel::SysTime::Hour() {
-    time_t now_c = std::chrono::system_clock::to_time_t(_vars.SystemTime);
+    time_t now_c = _vars.SystemTime;
     tm* now_tm = localtime(&now_c);
     Rinegine::Kernel::String temp = Kernel::to_string(now_tm->tm_hour);
     return (temp.size() == 1 ? "0" : "") + temp;
   }
 
   Rinegine::Kernel::String Kernel::SysTime::Minute() {
-    time_t now_c = std::chrono::system_clock::to_time_t(_vars.SystemTime);
+    time_t now_c = _vars.SystemTime;
     tm* now_tm = localtime(&now_c);
     Rinegine::Kernel::String temp = Kernel::to_string(now_tm->tm_min);
     return (temp.size() == 1 ? "0" : "") + temp;
   }
 
   Rinegine::Kernel::String Kernel::SysTime::Second() {
-    time_t now_c = std::chrono::system_clock::to_time_t(_vars.SystemTime);
+    time_t now_c = _vars.SystemTime;
     tm* now_tm = localtime(&now_c);
     Rinegine::Kernel::String temp = Kernel::to_string(now_tm->tm_sec);
     return (temp.size() == 1 ? "0" : "") + temp;
   }
 
   Rinegine::Kernel::String Kernel::SysTime::Milliseconds() {
-    auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(
-      _vars.SystemTime.time_since_epoch()) %
-      1000;
-    Rinegine::Kernel::String temp = Kernel::to_string(ms.count());
+    Rinegine::Kernel::String temp = Kernel::to_string(_vars.Millis);
     return Rinegine::Kernel::String(3 - temp.size(), '0') + temp;
   }
 #endif
@@ -356,7 +347,7 @@ namespace Rinegine {
     return true;
   }
 
-  bool Kernel::isSubstringAt(const wchar_t& a, const std::wstring& b) {
+  bool Kernel::isSubstringAt(const wchar_t& a, const WString& b) {
     for (size_t i = 0; i < b.size(); ++i) {
       if ((&a)[i] != b[i] || (&a)[i] == '\0') {
         return false;
@@ -373,7 +364,7 @@ namespace Rinegine {
     return true;
   }
 
-  bool Kernel::isSubstringAt(const Rinegine::Kernel::String& a, const std::wstring& b) {
+  bool Kernel::isSubstringAt(const Rinegine::Kernel::String& a, const WString& b) {
     for (size_t i = 0; i < b.size(); ++i) {
       if ((a)[i] != b[i] || (a)[i] == '\0') {
         return false;
@@ -386,7 +377,7 @@ namespace Rinegine {
     return (b.size() > 0 && a == b[0]);
   }
 
-  bool Kernel::isSubstringAt(const wchar_t& a, const std::wstring& b) {
+  bool Kernel::isSubstringAt(const wchar_t& a, const WString& b) {
     return (b.size() > 0 && a == b[0]);
   }
 
@@ -394,10 +385,10 @@ namespace Rinegine {
     return (b.size() >= a.size() && b.compare(0, a.size(), a) == 0);
   }
 
-  bool Kernel::isSubstringAt(const Rinegine::Kernel::String& a, const std::wstring& b) {
+  bool Kernel::isSubstringAt(const Rinegine::Kernel::String& a, const WString& b) {
     return (b.size() >= a.size() &&
-      std::wstring(b.begin(), (b.begin() + (long)a.size())) ==
-      std::wstring(a.begin(), a.end()));
+      WString(b.begin(), (b.begin() + (long)a.size())) ==
+      WString(a.begin(), a.end()));
   }
 #endif
 
@@ -406,7 +397,7 @@ namespace Rinegine {
     ShellExecuteA(0, "open", path.c_str(), NULL, NULL, SW_SHOWDEFAULT);
   }
 
-  void Kernel::Open(std::wstring path) {
+  void Kernel::Open(WString path) {
     ShellExecuteW(0, L"open", path.c_str(), NULL, NULL, SW_SHOWDEFAULT);
   }
 #elif defined(RG_SYS_LINUX)
@@ -424,8 +415,9 @@ namespace Rinegine {
   }
 #endif
   Rinegine::Kernel::String Kernel::tolowstr(Rinegine::Kernel::String str) {
-    std::transform(str.begin(), str.end(), str.begin(),
-      [](unsigned char c) { return std::tolower(c); });
+    char* d = str.data();
+    for (size_t i = 0; i < str.size(); ++i)
+      if (d[i] >= 'A' && d[i] <= 'Z') d[i] = static_cast<char>(d[i] + ('a' - 'A'));
     return str;
   }
 #ifdef RG_SYS_WINDOWS

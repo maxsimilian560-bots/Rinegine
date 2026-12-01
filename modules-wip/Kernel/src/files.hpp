@@ -16,14 +16,14 @@ namespace Rinegine::Kernel {
 
 	
 #ifdef RG_SYS_WINDOWS
-	// std::wstring utf8_to_utf16(const Rinegine::Kernel::String& str) {
+	// WString utf8_to_utf16(const Rinegine::Kernel::String& str) {
 	// 	if (str.empty()) return {};
 	// 	int size_needed = MultiByteToWideChar(CP_UTF8, 0, str.data(), (int)str.size(), nullptr, 0);
-	// 	std::wstring result(size_needed, 0);
+	// 	WString result(size_needed, 0);
 	// 	MultiByteToWideChar(CP_UTF8, 0, str.data(), (int)str.size(), &result[0], size_needed);
 	// 	return result;
 	// }
-	// Rinegine::Kernel::String utf16_to_utf8(const std::wstring& wstr) {
+	// Rinegine::Kernel::String utf16_to_utf8(const WString& wstr) {
 	// 	if (wstr.empty()) return {};
 	// 	int size_needed = WideCharToMultiByte(CP_UTF8, 0, wstr.data(), (int)wstr.size(), nullptr, 0, nullptr, nullptr);
 	// 	Rinegine::Kernel::String result(size_needed, 0);
@@ -41,18 +41,15 @@ namespace Rinegine::Kernel {
 		}
 		Rinegine::Kernel::String text;
 
-		std::ifstream file;
+		Kernel::Stream file = Kernel::File::open(path.c_str(), static_cast<uint32_t>(Kernel::File::FLAG::READ));
 
-		file.open(path.c_str());
+		if (Kernel::Flags::has(file.flags, Kernel::STREAM_ERROR)) return RG_ERROR_STRING;
 
-		if (!file.is_open()) return RG_ERROR_STRING;
-		
-		
-		int ch;
-		while ((ch = file.get()) != EOF) {
-			text += (char)(ch);
+		char ch;
+		while (Kernel::File::read_raw(file.handle, &ch, 1).bytes == 1) {
+			text += ch;
 		}
-		file.close();
+		Kernel::File::close(file.handle);
 		return text;
 	}
 	
@@ -63,9 +60,10 @@ namespace Rinegine::Kernel {
 
 
 	bool RG_IsFile(Rinegine::Kernel::String path) {
-		std::ifstream test(path.c_str());
-		if (test.is_open()) { test.close(); return true; }
-		else { test.close(); return false; }
+		Kernel::Stream test = Kernel::File::open(path.c_str(), static_cast<uint32_t>(Kernel::File::FLAG::READ));
+		bool ok = !Kernel::Flags::has(test.flags, Kernel::STREAM_ERROR);
+		Kernel::File::close(test.handle);
+		return ok;
 	}
 
 	// namespace Rinegine::Kernel {
@@ -272,22 +270,18 @@ namespace Rinegine::Kernel {
 			*/
 	template<typename lamda>
 	void Read(Rinegine::Kernel::String path, lamda func) {
-		std::ifstream file(path.c_str());
-		char temp = (char)file.get();
-		while (!file.eof()) {
+		Kernel::Stream file = Kernel::File::open(path.c_str(), static_cast<uint32_t>(Kernel::File::FLAG::READ));
+		char temp;
+		while (Kernel::File::read_raw(file.handle, &temp, 1).bytes == 1) {
 			func(temp);
-			temp = (char)file.get();
 		}
-
-		file.close();
+		Kernel::File::close(file.handle);
 	}
 
 	void Write(Rinegine::Kernel::String path, const Rinegine::Kernel::String& in) {
-		std::ofstream file(path.c_str());
-
-		file << in;
-
-		file.close();
+		Kernel::Stream file = Kernel::File::open(path.c_str(), Kernel::File::FLAG::WRITE | Kernel::File::FLAG::CREATE | Kernel::File::FLAG::TRUNC);
+		Kernel::File::write_raw(file.handle, in.c_str(), in.size());
+		Kernel::File::close(file.handle);
 	}
 
 	

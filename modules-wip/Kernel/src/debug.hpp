@@ -35,7 +35,7 @@ namespace Rinegine::Kernel {
 #endif
   uint8_t Debug::Log_Level = 4;
   struct Debug::DebugVars {
-    std::ofstream debug;
+    Kernel::Stream debug;
     String path;
     String textErr;
     String Buffer;
@@ -105,15 +105,15 @@ namespace Rinegine::Kernel {
       return;
     if (!DebugVars_safe_get().INIT)
       init();
-    DebugVars_safe_get().debug.open(DebugVars_safe_get().path.c_str(), std::ios::app);
-    if (!DebugVars_safe_get().debug.is_open()) {
+    DebugVars_safe_get().debug = Kernel::File::open(DebugVars_safe_get().path.c_str(), Kernel::File::FLAG::WRITE | Kernel::File::FLAG::CREATE | Kernel::File::FLAG::APPEND);
+    if (Kernel::Flags::has(DebugVars_safe_get().debug.flags, Kernel::STREAM_ERROR)) {
 
       RG_LOG_LOCK_WARNING("Error opening log file");
       return;
     }
 
-    DebugVars_safe_get().debug << DebugVars_safe_get().textErr;
-    DebugVars_safe_get().debug.close();
+    Kernel::File::write_raw(DebugVars_safe_get().debug.handle, DebugVars_safe_get().textErr.c_str(), DebugVars_safe_get().textErr.size());
+    Kernel::File::close(DebugVars_safe_get().debug.handle);
     DebugVars_safe_get().textErr.clear();
   }
 

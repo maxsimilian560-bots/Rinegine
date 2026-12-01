@@ -121,9 +121,9 @@ namespace Rinegine {
   
   
   
-  std::wstring Kernel::itows(size_t value, size_t base) {
+  Kernel::WString Kernel::itows(size_t value, size_t base) {
 
-    std::wstring buf;
+    WString buf;
 
     
     if (base < 2 || base > 36)

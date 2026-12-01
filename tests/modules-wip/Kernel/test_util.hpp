@@ -58,22 +58,23 @@ RGT_CASE(util, hash_integers) {
 
 RGT_CASE(util, hash_string_view) {
   // FNV-1a 64 reference vectors
-  RGT_CHECK(Util::Hash<std::string_view>{}("") == 14695981039346656037ULL);
-  RGT_CHECK(Util::Hash<std::string_view>{}("a") == 0xaf63dc4c8601ec8cULL);
-  RGT_CHECK(Util::Hash<std::string_view>{}("foobar") == 0x85944171f73967e8ULL);
-  RGT_CHECK(Util::Hash<std::string_view>{}("hello") ==
-    Util::Hash<std::string_view>{}("hello"));
-  RGT_CHECK(Util::Hash<std::string_view>{}("hello") !=
-    Util::Hash<std::string_view>{}("world"));
+  RGT_CHECK(Util::Hash<String>{}("") == 14695981039346656037ULL);
+  RGT_CHECK(Util::Hash<String>{}("a") == 0xaf63dc4c8601ec8cULL);
+  RGT_CHECK(Util::Hash<String>{}("foobar") == 0x85944171f73967e8ULL);
+  RGT_CHECK(Util::Hash<String>{}("hello") ==
+    Util::Hash<String>{}("hello"));
+  RGT_CHECK(Util::Hash<String>{}("hello") !=
+    Util::Hash<String>{}("world"));
 }
 
-RGT_CASE(util, hash_u32string_view) {
+RGT_CASE(util, hash_u32_fnv1a) {
+  // FNV-1a по char32_t без std::u32string_view (спец. Hash удалена из ядра).
   constexpr size_t basis = 14695981039346656037ULL;
   constexpr size_t prime = 1099511628211ULL;
-  RGT_CHECK(Util::Hash<std::u32string_view>{}(U"") == basis);
-  RGT_CHECK(Util::Hash<std::u32string_view>{}(U"a") == (basis ^ 97) * prime);
-  RGT_CHECK(Util::Hash<std::u32string_view>{}(U"аб") !=
-    Util::Hash<std::u32string_view>{}(U"ба"));
+  const char32_t a[] = U"a";
+  RGT_CHECK(Algo::fnv1a_range(a, a + 1) == (basis ^ 97) * prime);
+  const char32_t ab[] = U"аб"; const char32_t ba[] = U"ба";
+  RGT_CHECK(Algo::fnv1a_range(ab, ab + 2) != Algo::fnv1a_range(ba, ba + 2));
 }
 
 RGT_CASE(util, hash_internal) {

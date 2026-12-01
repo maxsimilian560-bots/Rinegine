@@ -26,15 +26,8 @@ RGT_CASE(folder, create_existing) {
 
 RGT_CASE(folder, create_nested_fails) {
   CreateFolder(String(".rgk_tmp"));
-  // CreateFolder wraps create_directory (single level): with a missing
-  // parent the underlying std::filesystem call reports an OS error.
-  bool threw = false;
-  try {
-    CreateFolder(String(".rgk_tmp/missing_parent/child"));
-  }
-  catch (std::filesystem::filesystem_error&) {
-    threw = true;
-  }
-  RGT_CHECK(threw);
+  // POSIX mkdir (single level): missing parent -> returns false (без throw).
+  bool ok = CreateFolder(String(".rgk_tmp/missing_parent/child"));
+  RGT_CHECK(!ok);
   RGT_CHECK(isDirectory(String(".rgk_tmp/missing_parent")) == false);
 }

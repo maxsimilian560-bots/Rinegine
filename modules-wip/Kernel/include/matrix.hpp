@@ -203,7 +203,7 @@ namespace Rinegine::Kernel {
 
     }*/
     type* operator[](size_t i) {
-      if (i >= height)RG_LOG_CRITICAL("matrix height is less than " + std::to_string(i + 1) + "(you set " + std::to_string(i) + ") and equal to " + std::to_string(height));
+      if (i >= height)RG_LOG_CRITICAL("matrix height is less than " + Rinegine::Kernel::to_string(i + 1) + "(you set " + Rinegine::Kernel::to_string(i) + ") and equal to " + Rinegine::Kernel::to_string(height));
       return &matrix[i * width];
     }
     type& operator[](Kernel::vec2<size_t> pos) {

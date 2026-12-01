@@ -14,7 +14,7 @@ namespace Rinegine::Kernel {
 #ifdef RG_SYS_LINUX
     if (!isatty(1)) return false;
     const char* term = ::getenv("TERM");
-    if (term && std::string_view(term) == "dumb") return false;
+    if (term && __builtin_strcmp(term, "dumb") == 0) return false;
     return true;
 #elif defined(RG_SYS_WINDOWS)
     HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);

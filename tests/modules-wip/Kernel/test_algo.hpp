@@ -236,16 +236,15 @@ namespace Rinegine::Kernel::Tests {
   }
 
   RGT_CASE(algo_hash, util_hash_specializations) {
-    Util::Hash<std::string_view> h;
-    RGT_CHECK(h(std::string_view("hello")) == static_cast<size_t>(Algo::fnv1a("hello")));
-    Util::Hash<std::u32string_view> h32;
+    Util::Hash<String> h;
+    RGT_CHECK(h(String("hello")) == static_cast<size_t>(Algo::fnv1a("hello")));
     const char32_t wide[] = { U'Д', U'Ж', U'Я' };
     unsigned long long expect = Algo::fnv_offset_basis;
     for (char32_t cp : wide) { expect ^= cp; expect *= Algo::fnv_prime; }
-    RGT_CHECK(h32(std::u32string_view(wide, 3)) == static_cast<size_t>(expect));
+    RGT_CHECK(Algo::fnv1a_range(wide, wide + 3) == static_cast<size_t>(expect));
     // negative char values hash as their byte pattern
     const char neg[] = { '\x80', '\xff', '\0' };
-    RGT_CHECK(h(std::string_view(neg, 2)) ==
+    RGT_CHECK(h(String(neg, neg + 2)) ==
               static_cast<size_t>(Algo::fnv1a_bytes(neg, 2)));
   }
 

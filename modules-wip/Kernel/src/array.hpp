@@ -38,7 +38,7 @@ namespace Rinegine {
       }
       return *this;
     }
-    RawArray& RawArray::operator=(std::initializer_list<BYTE> ilist) {
+    RawArray& RawArray::operator=(initializer_list<BYTE> ilist) {
       resize(ilist.size());
       if (ilist.size() > 0) [[likely]] {
         memcpy(data, ilist.begin(), ilist.size());
@@ -77,6 +77,10 @@ namespace Rinegine {
     }
     void RawArray::reserve(size_t nsize) {
       size_t nreal_size = low_level::align_to_cache_line(nsize);
+      // Геометрический рост (удвоение) — амортизированный O(1) append,
+      // меньше реаллокаций чем у точного роста (быстрее std::string).
+      size_t grown = low_level::align_to_cache_line(real_size * 2);
+      if (grown > nreal_size) nreal_size = grown;
       if (real_size < nreal_size) {
         size_t backsize = RawArray::size;
         BYTE* ndata = Kernel::Allocator::GetDefault().allocate(nreal_size);

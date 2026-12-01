@@ -35,7 +35,7 @@ namespace Rinegine::Kernel::Tests {
   // FIX [0.3.0/tests]: itows reversed with buf[size-1] instead of
   // buf[size-1-i] (all digits came out identical).
   RGT_CASE(regressions, itows_reverse_index) {
-    std::wstring w = itows(static_cast<size_t>(12345));
+    auto w = itows(static_cast<size_t>(12345));
     RGT_CHECK(w == L"12345");
     RGT_CHECK(itows(static_cast<size_t>(1000000)) == L"1000000");
     RGT_CHECK(itos(255, 16) == "ff");
@@ -77,8 +77,8 @@ namespace Rinegine::Kernel::Tests {
     expect ^= 0x80; expect *= Algo::fnv_prime;
     expect ^= 0xff; expect *= Algo::fnv_prime;
     RGT_CHECK(Algo::fnv1a_range(neg, neg + 2) == expect);
-    Util::Hash<std::string_view> h;
-    RGT_CHECK(h(std::string_view(neg, 2)) == static_cast<size_t>(expect));
+    Util::Hash<String> h;
+    RGT_CHECK(h(String(neg, neg + 2)) == static_cast<size_t>(expect));
   }
 
   // FIX [0.3.0/graphics]: TextureData reset the binding to 0; the kernel

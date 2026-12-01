@@ -41,8 +41,8 @@ namespace Rinegine {
 
       void addl(Log::Types = Log::DEBUG, Rinegine::Kernel::String = "NULL", bool = 1,
         Rinegine::Kernel::String = "NULL", int = -1); // [done]
-      void addl(Log::Types = Log::DEBUG, std::wstring = L"NULL", bool = 1,
-        std::wstring = L"NULL", int = -1); // [done]
+      void addl(Log::Types = Log::DEBUG, WString = L"NULL", bool = 1,
+        WString = L"NULL", int = -1); // [done]
 
       template <class type> struct CountPointers;
     }
@@ -62,10 +62,10 @@ namespace Rinegine {
 
 
     bool isSubstringAt(const char&, const Rinegine::Kernel::String&);        // [done]
-    bool isSubstringAt(const wchar_t&, const std::wstring&);    // [done]
+    bool isSubstringAt(const wchar_t&, const WString&);    // [done]
     bool isSubstringAt(const Rinegine::Kernel::String&, const Rinegine::Kernel::String&); // [done]
     bool isSubstringAt(const Rinegine::Kernel::String&,
-      const std::wstring&); // []
+      const WString&); // []
     void Open(Rinegine::Kernel::String);                   // [done]
 
     Rinegine::Kernel::String tolowstr(Rinegine::Kernel::String); // [done]
@@ -74,8 +74,8 @@ namespace Rinegine {
     char* itoa(int, int = 10, char* = nullptr);            // [done]
 
     Rinegine::Kernel::String itos(size_t, size_t = 10);                 // [done]
-    std::wstring itows(long long int, long long int = 10); // [done]
-    std::wstring itows(size_t, size_t = 10);               // [done]
+    WString itows(long long int, long long int = 10); // [done]
+    WString itows(size_t, size_t = 10);               // [done]
     //*folder
     bool isDirectory(Rinegine::Kernel::String);        // [done]
     bool CreateFolder(Rinegine::Kernel::String);  // [done]
@@ -130,11 +130,11 @@ namespace Rinegine {
 
     char s_print(to_rrvalue(Rinegine::Kernel::String*));
 
-    char s_print(to_rrvalue(std::wstring*));
+    char s_print(to_rrvalue(WString*));
 
     char s_print(Rinegine::Kernel::String*);
 
-    char s_print(std::wstring*);
+    char s_print(WString*);
 
     template <class type> char s_print(type* in) {
       size_t temp_size = (size_t)Kernel::Lock::s_get_size(in);
@@ -205,7 +205,7 @@ namespace Rinegine {
     }
 
 
-    uint64_t wstring_to_seed(const std::wstring&);
+    uint64_t wstring_to_seed(const WString&);
     class RG_CRand {
       public:
       RG_CRand();
@@ -223,7 +223,7 @@ namespace Rinegine {
       public:
       operator Array<type>& ();
       int size();
-      RG_List(std::initializer_list<type>);
+      RG_List(initializer_list<type>);
       type operator[](int i);
     };
     struct RG_ENCODE_TYPE;
@@ -237,12 +237,12 @@ namespace Rinegine {
     };
 
     // #ifdef RG_SYS_WINDOWS
-    //     std::wstring utf8_to_utf16(const Rinegine::Kernel::String& str);
-    //     Rinegine::Kernel::String utf16_to_utf8(const std::wstring& wstr);
+    //     WString utf8_to_utf16(const Rinegine::Kernel::String& str);
+    //     Rinegine::Kernel::String utf16_to_utf8(const WString& wstr);
     // #endif
     Rinegine::Kernel::String FileLoad(Rinegine::Kernel::String path);
-    // std::wstring WFileLoad(Rinegine::Kernel::String path);
-    // std::wstring WFileLoad(std::wstring path);
+    // WString WFileLoad(Rinegine::Kernel::String path);
+    // WString WFileLoad(WString path);
 
     // template <class in_string>
     // String FileLoad(in_string path) {

@@ -49,7 +49,7 @@ namespace Rinegine::Kernel {
         const size_t n = FormatToN(b, sizeof(b), "{}", v);
         write(b, n);
       }
-      else if constexpr (__is_floating_point(T0)) {
+      else if constexpr (Util::is_floating_point_v<T0>) {
         char b[64];
         const int n = ::snprintf(b, sizeof(b), "%g", static_cast<double>(v));
         write(b, static_cast<size_t>(n > 0 ? n : 0));
@@ -102,7 +102,7 @@ namespace Rinegine::Kernel {
       if constexpr (__is_integral(T0)) {
         v = static_cast<T>(::strtoll(tok, nullptr, 10));
       }
-      else if constexpr (__is_floating_point(T0)) {
+      else if constexpr (Util::is_floating_point_v<T0>) {
         v = static_cast<T>(::strtod(tok, nullptr));
       }
       else {
@@ -113,8 +113,8 @@ namespace Rinegine::Kernel {
     }
   };
 
-  inline OutStream g_cout{ ::stdout };
-  inline OutStream g_cerr{ ::stderr };
-  inline InStream g_cin{ ::stdin };
+  inline OutStream g_cout(static_cast<void*>(stdout));
+  inline OutStream g_cerr(static_cast<void*>(stderr));
+  inline InStream g_cin(static_cast<void*>(stdin));
 
 } // namespace Rinegine::Kernel

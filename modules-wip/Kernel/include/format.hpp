@@ -70,12 +70,12 @@ namespace Rinegine::Kernel {
         return out;
       }
       else if constexpr (__is_integral(T0)) {
-        if constexpr (__is_signed(T0))
+        if constexpr (Util::is_signed_v<T0>)
           return WriteInt(out, end, static_cast<int64_t>(v), sp.base, sp.prefix);
         else
           return WriteUInt(out, end, static_cast<uint64_t>(v), sp.base, sp.prefix);
       }
-      else if constexpr (__is_floating_point(T0)) {
+      else if constexpr (Util::is_floating_point_v<T0>) {
         // C-библиотека (не std::): %g компактно и точно.
         char tmp[64];
         const int n = ::snprintf(tmp, sizeof(tmp), "%g", static_cast<double>(v));

@@ -123,10 +123,11 @@ namespace Rinegine {
   };
   namespace Kernel {
 
+    template <class type> class Base_String;
     template <typename T>
-    concept std_string_exist = requires { typename std::string; }&&
-      requires { typename Util::conditional_t < requires { typename std::string; }, std::string, void > ; }&&
-    Util::same_as < T, Util::conditional_t < requires { typename std::string; }, std::string, void >> ;
+    concept std_string_exist = requires { typename Base_String<char>; }&&
+      requires { typename Util::conditional_t < requires { typename Base_String<char>; }, Base_String<char>, void > ; }&&
+    Util::same_as < T, Util::conditional_t < requires { typename Base_String<char>; }, Base_String<char>, void >> ;
 
     template <typename T>
     concept std_string_like = \

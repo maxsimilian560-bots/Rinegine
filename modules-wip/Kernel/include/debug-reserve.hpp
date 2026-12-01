@@ -54,8 +54,8 @@ namespace Rinegine {
       static void add(S msg, Log::Types type, bool a, const char* b, int c) {
         add(StdStringViewLike({ ._c_str = msg.c_str(),._size = msg.size(),._empty = msg.empty() }), type, a, b, c);
       }
-      // static void add(std::string, Log::Types, bool, const char*, int);                             //[done]
-      // static void addl(std::string, Log::Types, bool, const char*, int);                            //[done]
+      // static void add(String, Log::Types, bool, const char*, int);                             //[done]
+      // static void addl(String, Log::Types, bool, const char*, int);                            //[done]
 
     }; // [done]
   } // namespace Kernel
