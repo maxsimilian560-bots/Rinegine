@@ -1,0 +1,23 @@
+//librg-wip-entity.a — WIP Entity (интегратор Graphics+Sound: сущности/мир/коллизии).
+//Зависимости: WIP Graphics + WIP Sound + WIP Kernel (собрать заранее).
+set {
+  mode {
+    clear,
+    static,
+    createlib,
+    console,
+    debug
+  },
+  var {
+    compilator = "clang++",
+    compilator32 = "clang++",
+    source = "modules-wip/Entity/Entity.cpp",
+    bit = "64",
+    run = false,
+    name = "rg-wip-entity",
+    libs = "-lfreetype -lGL -lX11 -lvulkan -lshaderc_shared -lwayland-client -lxkbcommon -lasound -lpthread",
+    include = "-I./ -Ivendor/include -I/usr/include/freetype2 -O2 -std=c++23 -DRG_DEBUG",
+    link = "-lrg-wip-graphics -lrg-wip-sound -lrg-wip-kernel",
+    flags = "-O2 -g -std=c++23 -DRG_DEBUG -Wall -Wextra -Wpedantic -Wno-unused-command-line-argument"
+  }
+},

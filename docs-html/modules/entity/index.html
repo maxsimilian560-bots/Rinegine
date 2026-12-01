@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entity — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Entity <span class="badge wip">wip</span>
+  </div><br>
+  <p>Модуль-<b>интегратор Graphics + Sound</b>: сущность мира объединяет
+  подсистемы через <b>компоненты</b> (графика, звук, в будущем ИИ/физика/
+  логика). Порт концептов 0.2.2 (<code>entity</code>/<code>material</code>/
+  <code>player</code>/<code>world</code>) в новый стиль. Вход:
+  <code class="clickable-code" onclick="copyClickableText(this)">#include &lt;Rinegine/WIP/Entity&gt;<span class="click-tooltip">Нажмите для копирования</span></code></p>
+
+  <h2>Состав</h2>
+  <table class="params">
+    <tr><th>Тип</th><th>Файл</th><th>Назначение</th></tr>
+    <tr><td><code>Transform</code>/<code>Bounds</code>/<code>Aabb</code></td><td><code>transform.hpp</code></td><td>позиция/поворот/масштаб; AABB-коллизии, <code>Penetration</code> — выталкивание по оси минимального проникновения.</td></tr>
+    <tr><td><code>Component</code></td><td><code>component.hpp</code></td><td>база (<code>Update</code>/<code>Sync</code>); <code>GraphicsComponent</code> (Graphics::Object), <code>SoundComponent</code> (Sound::SoundEntity).</td></tr>
+    <tr><td><code>Entity</code></td><td><code>entity.hpp</code></td><td>сущность: transform + характеристики + коллизии + компоненты (владеет компонентами).</td></tr>
+    <tr><td><code>World</code></td><td><code>world.hpp</code></td><td>мир: владеет сущностями; Graphics::Scene и Sound::AudioScene — объектами подсистем. Add/Remove/Update/Draw, Move/SetPos с коллизиями.</td></tr>
+    <tr><td><code>Material</code></td><td><code>material.hpp</code></td><td>свойства поверхности: шейдер Graphics + tint/металлик/шероховатость (порт RG_Material).</td></tr>
+    <tr><td><code>Player</code></td><td><code>player.hpp</code></td><td>контроллер: тело + камера сцены, движение через World с коллизиями, синхронизация камеры.</td></tr>
+  </table>
+
+  <h2>Владение</h2>
+  <p><code>World</code> владеет сущностями (<code>Entity</code>); сущность
+  владеет компонентами; объекты подсистем (<code>Graphics::Object</code>,
+  <code>Sound::SoundEntity</code>) принадлежат сценам
+  (<code>Graphics::Scene</code>/<code>Sound::AudioScene</code>) внутри World.
+  <code>World::Add</code> регистрирует графику/звук сущности в сценах;
+  <code>Remove</code> удаляет их оттуда.</p>
+
+  <h2>Сборка и тесты</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">rgctl -f linux-wentity.rgset<span class="click-tooltip">Нажмите для копирования</span></code>
+  <p>Зависимости: WIP Graphics + WIP Sound + WIP Kernel. Тесты (headless,
+  без GPU): <code>tests/modules-wip/Entity/run_tests.sh</code> — 27 кейсов
+  (transform/AABB/компоненты/World/коллизии/Material/Player). Пример:
+  <code>rgctl -f entity_world.rgset &amp;&amp; ./entity_world</code>.</p>
+
+  <div class="note">Entity — header-only модуль; <code>Entity.cpp</code> —
+  unity-TU библиотеки. Kernel подключается первым с <code>RinegineLib</code>,
+  затем Graphics/Sound в header-only режиме (без дублей реализаций stb).</div>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

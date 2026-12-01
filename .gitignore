@@ -63,4 +63,5 @@ docs/
 /music_player
 /spatial_audio
 /pro_sound
+/entity_world
 /examples/mods/libhello_mod.so

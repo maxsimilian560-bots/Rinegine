@@ -1,0 +1,10 @@
+/**
+ * @file
+ * @brief Прямой вход WIP-модуля Entity (`modules-wip/Entity`).
+ */
+#pragma once
+#ifdef RINEGINE_ENTITY
+#error The stable version was already connected.
+#endif
+#define RINEGINE_WENTITY
+#include "../../modules-wip/Entity/include/set.hpp"

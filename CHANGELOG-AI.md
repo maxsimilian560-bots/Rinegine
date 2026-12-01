@@ -5,6 +5,28 @@
 Ветка `main` и релизные теги не трогаются. Хеши — после чистки истории
 (старые хеши до 2026-11-28 недействительны).
 
+# [0.3.0/entity] — 2026-12-01 (`HEAD`)
+
+## ADD
+
+> Новый модуль Entity (пункт №2 бэклога) — интегратор Graphics+Sound
+
+- **modules-wip/Entity** (`Rinegine::Entity`, header-only + unity `Entity.cpp`) — сущности мира с компонентами поверх Graphics+Sound; порт концептов 0.2.2 (`graphics/draw/{entity,player,world}` + `graphics/material`, ветка `archive/0.2.2`) в новый стиль (CamelCase+namespaces, без std, LogPost).
+  - `transform.hpp`: `Transform` (pos/rot/scale), `Bounds` (полуразмеры AABB), `Aabb::From`/`Overlaps`, `Penetration` (выталкивание по оси минимального проникновения).
+  - `component.hpp`: `Component` (Update/Sync), `GraphicsComponent` (оборачивает `Graphics::Object`), `SoundComponent` (`Sound::SoundEntity`); расширяемо (ИИ/физика/логика).
+  - `entity.hpp`: `Entity` — transform + характеристики (name/id/type/color/visible/enabled/solid) + компоненты (владеет); `GetGraphics`/`GetSound`/`SyncComponents`/`GetAabb`. `EntityType` Default/Player/Static (None — макрос X11).
+  - `world.hpp`: `World` — владеет сущностями, `Graphics::Scene`+`Sound::AudioScene` владеют объектами подсистем; `Add` (регистрирует графику/звук в сценах), `Remove`/`Clear`, `Update`/`Draw`, `Move`/`SetPos` с AABB-разрешением коллизий, `Collides`.
+  - `material.hpp`: `Material` — шейдер Graphics (`ShaderHandle`) + tint/металлик/шероховатость, `Apply` к объекту (порт `RG_Material`).
+  - `player.hpp`: `Player` — тело + камера `Graphics::Scene`, `ConnectToWorld`/`Move`/`SetPos` (через World с коллизиями), `Update` (sync камеры + высота глаз).
+- `Entity.cpp` unity-TU: Kernel первым с `RinegineLib` (interPoint без main), затем Graphics/Sound в header-only режиме (без дублей реализаций stb_image/stb_vorbis).
+- `Rinegine/WIP/Entity` forwarding-заголовок; `linux-wentity.rgset` (сборка librg-wip-entity.a).
+- Тесты `tests/modules-wip/Entity/` (harness + 27 кейсов: transform/AABB/компоненты/Entity/World/коллизии/Material/Player; headless, без GPU). Пример `examples/entity_world.cpp` + `entity_world.rgset` (мир с сущностями графика+звук, Player с коллизиями, offline-микшер).
+- docs: `docs-html/modules/entity/index.html` + карточка в modules/index.html + запись в nav.js; группа `Entity` в groups.dox; README модуля.
+
+## CHORE
+
+- Проверено: сборка модуля+тестов rc=0; **тесты Entity 27/27**; пример `entity_world` запускается headless (коллизия разрешена, камера синхронизирована, звук позиционирован, offline-микшер); MinGW кросс-компиляция Entity.cpp rc=0; doxygen 0 ошибок; новый код модуля без std. Имя модуля выбрано пользователем (Entity — по цели интеграции подсистем, не «Игра»).
+
 # [0.3.0/crossplatform-graphics] — 2026-12-01 (`2d662f7` и далее)
 
 ## ADD

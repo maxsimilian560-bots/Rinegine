@@ -98,3 +98,10 @@
  * Rinegine::Sound::Alsa / Wasapi / AAudio.
  * @ingroup Sound
  */
+
+/**
+ * @defgroup Entity Сущности
+ * @brief WIP-модуль Entity: интегратор Graphics+Sound — сущности мира с
+ * компонентами (графика/звук/ИИ/физика/логика), World с AABB-коллизиями,
+ * Material, Player. Порт концептов 0.2.2 (entity/material/player/world).
+ */

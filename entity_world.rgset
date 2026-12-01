@@ -1,0 +1,18 @@
+// Пример Entity: мир сущностей (графика+звук), Player с коллизиями.
+// Библиотеки берутся из tests/modules-wip/*/build (собрать тесты модулей).
+// Запуск: ./entity_world   (headless: без GPU и звуковой карты)
+set{
+  var{
+    name = entity_world,
+    bit = 64,
+    source = "examples/entity_world.cpp",
+    include = "-I./ -Ivendor/include -I/usr/include/freetype2",
+    link = "-lrg-wip-entity -lrg-wip-graphics -lrg-wip-sound -lrg-wip-kernel",
+    libs = "-Ltests/modules-wip/Entity/build -Ltests/modules-wip/Graphics/build -Ltests/modules-wip/Sound/build -Ltests/modules-wip/Kernel/build -lfreetype -lGL -lX11 -lvulkan -lshaderc_shared -lwayland-client -lxkbcommon -lasound -lpthread -ldl",
+    flags = "-DRG_DEBUG -g -std=c++23",
+  },
+  mode{
+    debug,
+    console
+  }
+}

@@ -56,6 +56,7 @@
         { title: "Сущности и сцена", href: "modules/sound/entities.html" },
         { title: "Форматы (WAV/OGG)", href: "modules/sound/formats.html" }
       ]},
+      { title: "Entity", href: "modules/entity/index.html" },
       { title: "Audio (старый план)", href: "modules/audio/index.html" },
       { title: "Net", href: "modules/net/index.html" },
       { title: "Neural", href: "modules/neural/index.html" },
