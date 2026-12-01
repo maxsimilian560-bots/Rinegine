@@ -5,6 +5,19 @@
 Ветка `main` и релизные теги не трогаются. Хеши — после чистки истории
 (старые хеши до 2026-11-28 недействительны).
 
+# [0.3.0/wip-removal] — 2026-12-01 (`WHASH` и далее)
+
+## REMOVE
+
+> WIP-песочница удалена (решение пользователя, 2026-12-01)
+
+- **`modules-wip/WIP` и `tests/modules-wip/WIP` удалены целиком** по явному решению пользователя («удали их, они не нужны… сохрани медленный но безопасный аллокатор в ядре»). Экспериментальные V1/V2 аллокаторы/массивы и дубль stream-слоя не входят в публичный API. Полезная часть — безопасный head+tail-аллокатор — уже сохранена в ядре как `Kernel::SafeAllocator` (`include/safe_allocator.hpp`, сюит `safe_allocator`, 8 кейсов) и остаётся.
+- Удалена doxygen-группа `WIP` из `groups.dox`; обновлены `docs-html/modules/index.html` и `docs-html/basics/crossplatform.html` (песочница удалена, SafeAllocator в ядре; строка WIP убрана из таблицы кросс-чеков).
+
+## CHORE
+
+- Проверено после удаления: Kernel 275/275 (safe_allocator 8/8 на месте), Graphics 100/100 (SSE2+AVX), Sound 76/76; doxygen 0 ошибок, docs-html 0 битых ссылок. Кросс-чеки Kernel/Graphics/Sound (MinGW+NDK) rc=0.
+
 # [0.3.0/crossplatform] — 2026-11-30 (`429fa2c` и далее)
 
 ## ADD

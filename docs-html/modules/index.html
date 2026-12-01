@@ -41,13 +41,12 @@
 
   <div class="note">Стабильные версии модулей (ветка <code>main</code>) используют старую
   систему сборки с тулчейном в репозитории; WIP переводит зависимости на вендор-систему
-  (сабмодули <code>vendor/</code>: stb, glfw, freetype). Песочница
-  <code>modules-wip/WIP</code> доведена до компиляции на трёх платформах: варианты
-  <b>V1</b> (безопасный аллокатор с head+tail-канарейками) и <b>V2</b> (быстрый
-  bump-аллокатор), массивы и stream-слой; тесты <code>tests/modules-wip/WIP</code>
-  (12 кейсов) и кросс-чек <code>wip_cross_check.sh</code>. Безопасный head+tail-аллокатор
-  также доступен в ядре как <code>Kernel::SafeAllocator</code>
-  (<code>include/safe_allocator.hpp</code>).</div>
+  (сабмодули <code>vendor/</code>: stb, glfw, freetype). Экспериментальная песочница
+  <code>modules-wip/WIP</code> (V1/V2 аллокаторы, массивы, дубль stream-слоя)
+  <b>удалена</b> как не входящая в публичный API; её полезная часть — «медленный,
+  но безопасный» аллокатор с проверкой головы и хвоста блока — сохранена в ядре
+  как <code>Kernel::SafeAllocator</code> (<code>include/safe_allocator.hpp</code>,
+  сюит тестов <code>safe_allocator</code>).</div>
 </div>
 </main>
 <script src="../assets/nav.js"></script>
