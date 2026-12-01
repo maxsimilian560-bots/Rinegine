@@ -443,10 +443,33 @@ def ensure_git_submodules():
                 log_warn(f"Could not initialize {rel_path} via git.")
     log_success("Git submodules are ready")
 
+# dr_libs (dr_mp3/dr_flac) — single-header снапшот в vendor/include/dr_libs,
+# используется на месте (include "dr_libs/dr_mp3.h"), без сабмодуля и cmake.
+# Sound декодирует MP3/FLAC без ffmpeg; при отсутствии заголовков скрипт
+# загружает их из upstream (mackron/dr_libs, public domain / MIT-0).
+DR_LIBS_HEADERS = ["dr_mp3.h", "dr_flac.h"]
+DR_LIBS_URL = "https://raw.githubusercontent.com/mackron/dr_libs/master/"
+
+def ensure_dr_libs():
+    dr_dir = GLOBAL_INCLUDE_DIR / "dr_libs"
+    dr_dir.mkdir(parents=True, exist_ok=True)
+    for name in DR_LIBS_HEADERS:
+        dst = dr_dir / name
+        if dst.exists() and dst.stat().st_size > 0:
+            log_info(f"dr_libs: {name} present (snapshot)")
+            continue
+        log_info(f"dr_libs: fetching {name} from upstream...")
+        ok = run_cmd(["curl", "-fsSL", DR_LIBS_URL + name, "-o", str(dst)])
+        if ok and dst.exists() and dst.stat().st_size > 0:
+            log_success(f"dr_libs: {name} fetched")
+        else:
+            log_warn(f"dr_libs: could not fetch {name} (offline?); "
+                     f"MP3/FLAC decode requires it")
+
 def copy_header_libs():
     log_info("Copying header-only libraries...")
     GLOBAL_INCLUDE_DIR.mkdir(parents=True, exist_ok=True)
-    
+
     stb_dir = ROOT_DIR / "vendor/include/stb"
     if stb_dir.is_dir() and any(stb_dir.iterdir()):
         for f in stb_dir.rglob("*.h"):
@@ -457,6 +480,9 @@ def copy_header_libs():
         log_success("Copied STB headers")
     else:
         log_warn("STB directory not found or empty, skipping")
+
+    # dr_libs (MP3/FLAC для Sound) — гарантируем наличие single-header снапшота.
+    ensure_dr_libs()
 
 #
 #
@@ -953,15 +979,13 @@ def main():
         if not compilers:
             log_error("No C/C++ compiler found (need clang or gcc in PATH)")
             sys.exit(1)
-        if len(compilers) == 1:
-            compiler_name, cc, cxx = compilers[0]
-            log_info(f"Using compiler: {name}")
-        for i in compilers:
-            if i[0] == "clang":
-                compiler_name, cc, cxx = i
+        # По умолчанию clang (приоритет фреймворка), иначе первый доступный.
+        compiler_name, cc, cxx = compilers[0]
+        for c in compilers:
+            if c[0] == "clang":
+                compiler_name, cc, cxx = c
                 break
-        if not compiler_name:
-            compiler_name, cc, cxx = compilers[0]
+        log_info(f"Using compiler: {compiler_name}")
         print(f"Compiler: {compiler_name}, {cc}, {cxx}")
     else:    
         log_step("🔧 Compiler Selection")

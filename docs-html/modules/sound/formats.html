@@ -23,7 +23,7 @@
     <tr><th>Тип</th><th>Смысл</th></tr>
     <tr><td><code>AudioClip</code></td><td>декодированные данные в памяти: samples (interleaved float), sample_rate, channels, FrameCount().</td></tr>
     <tr><td><code>Decoder</code></td><td>стриминг: Read(dst, frames) → прочитанные кадры (0 = EOF), Seek(frame), sample_rate/channels/frame_count. Вызывается из потока микшера.</td></tr>
-    <tr><td><code>WavDecoder</code> / <code>OggDecoder</code></td><td>реализации: байты файла в памяти, конвертация/декодирование порциями.</td></tr>
+    <tr><td><code>WavDecoder</code> / <code>OggDecoder</code> / <code>Mp3Decoder</code> / <code>FlacDecoder</code></td><td>реализации: байты файла в памяти, конвертация/декодирование порциями.</td></tr>
   </table>
 
   <h2>WAV (format/wav.hpp)</h2>
@@ -42,10 +42,26 @@
   <code>stb_vorbis_get_samples_float_interleaved</code> возвращает число
   сэмплов <b>на канал</b> — обёртка это учитывает.</p>
 
+  <h2>MP3 (format/mp3.hpp)</h2>
+  <p>Вендоренный <code>dr_mp3</code> (public domain / MIT-0,
+  <code>vendor/include/dr_libs</code>): реализация
+  (DR_MP3_IMPLEMENTATION) — только в TU библиотеки, пользовательские TU
+  получают декларации. <code>LoadMp3(path, clip)</code> — целиком;
+  <code>Mp3Decoder</code> — стриминг с Seek. Без системного ffmpeg.
+  <code>drmp3_read_pcm_frames_f32</code> возвращает число кадров (сэмплов
+  на канал).</p>
+
+  <h2>FLAC (format/flac.hpp)</h2>
+  <p>Вендоренный <code>dr_flac</code> (public domain / MIT-0,
+  <code>vendor/include/dr_libs</code>): реализация
+  (DR_FLAC_IMPLEMENTATION) — только в TU библиотеки.
+  <code>LoadFlac(path, clip)</code> — целиком; <code>FlacDecoder</code> —
+  стриминг с Seek. Lossless; без системного ffmpeg.</p>
+
   <h2>Загрузка и dispatch</h2>
   <code class="clickable-code" onclick="copyClickableText(this)">S::AudioClip clip;
-S::LoadAudio("shot.ogg", clip);   // по расширению: .ogg/.oga → OGG, иначе WAV
-S::Decoder* dec = S::OpenDecoder("music.ogg");  // стриминг (delete вручную)
+S::LoadAudio("shot.mp3", clip);   // по расширению: .mp3 → MP3, .flac → FLAC, .ogg/.oga → OGG, иначе WAV
+S::Decoder* dec = S::OpenDecoder("music.flac");  // стриминг (delete вручную)
 // бинарная загрузка: Kernel::File (без текст-режима, нулевые байты целы)
 S::LoadBinaryFile(path, bytes);<span class="click-tooltip">Нажмите для копирования</span></code>
 
@@ -61,9 +77,12 @@ S::LoadBinaryFile(path, bytes);<span class="click-tooltip">Нажмите для
   <p>Ресемплинг (любая частота → частота устройства) — в микшере
   (Catmull-Rom), см. <a href="mixer.html">микшер</a>.</p>
 
-  <div class="note">Следующий этап: ffmpeg-вендор + скрипт сборки
-  вендоров (MP3/FLAC/прочее) и realtime-конвертация между произвольными
-  форматами. Интерфейс Decoder расширяем: новый формат = новый наследник.</div>
+  <div class="note">MP3/FLAC реализованы на single-header dr_libs
+  (<code>vendor/include/dr_libs</code>, управление — <code>vendor-build.py</code>,
+  <code>ensure_dr_libs</code>), без ffmpeg. Интерфейс Decoder расширяем:
+  новый формат = новый наследник; ffmpeg-бэкенд может быть добавлен позже
+  без слома API. Тесты форматов синтезируют MP3/FLAC-ассеты в коде
+  (FLAC verbatim + CRC, MP3 silent-кадры) — без системных энкодеров.</div>
 </div>
 </main>
 <script src="../../assets/nav.js"></script>

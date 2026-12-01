@@ -99,19 +99,37 @@ namespace Rinegine::Sound {
     return done > 0;
   }
 
-  /// Загрузить звук по расширению (.ogg → OGG, иначе WAV).
+  /// Загрузить звук по расширению (.mp3 → MP3, .flac → FLAC, .ogg/.oga →
+  /// OGG, иначе WAV). Диспетчер расширяем: новые форматы добавляются веткой.
   inline bool LoadAudio(const Kernel::String& path, AudioClip& out) {
     const Kernel::String lower = path.to_lower();
+    if (lower.find(".mp3") != Kernel::String::npos)
+      return LoadMp3(path, out);
+    if (lower.find(".flac") != Kernel::String::npos)
+      return LoadFlac(path, out);
     if (lower.find(".ogg") != Kernel::String::npos ||
         lower.find(".oga") != Kernel::String::npos)
       return LoadOgg(path, out);
     return LoadWav(path, out);
   }
 
-  /// Открыть стриминговый декодер по расширению (.ogg → OggDecoder,
-  /// иначе WavDecoder). Владение — у вызывающего (delete).
+  /// Открыть стриминговый декодер по расширению (.mp3 → Mp3Decoder,
+  /// .flac → FlacDecoder, .ogg/.oga → OggDecoder, иначе WavDecoder).
+  /// Владение — у вызывающего (delete).
   inline Decoder* OpenDecoder(const Kernel::String& path) {
     const Kernel::String lower = path.to_lower();
+    if (lower.find(".mp3") != Kernel::String::npos) {
+      Mp3Decoder* dec = new Mp3Decoder();
+      if (dec->Open(path)) return dec;
+      delete dec;
+      return nullptr;
+    }
+    if (lower.find(".flac") != Kernel::String::npos) {
+      FlacDecoder* dec = new FlacDecoder();
+      if (dec->Open(path)) return dec;
+      delete dec;
+      return nullptr;
+    }
     if (lower.find(".ogg") != Kernel::String::npos ||
         lower.find(".oga") != Kernel::String::npos) {
       OggDecoder* dec = new OggDecoder();

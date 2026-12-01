@@ -26,7 +26,7 @@
   <table class="params">
     <tr><th>Слой</th><th>Каталог</th><th>Содержимое</th></tr>
     <tr><td><a href="dsp.html">DSP</a></td><td><code>include/dsp/</code></td><td>математика (затухание/панорама/Доплер), биквад/однополюсный фильтры, линия задержки, реверб Шрёдера, параметрический HRTF, база Effect/EffectChain.</td></tr>
-    <tr><td><a href="formats.html">Форматы</a></td><td><code>include/format/</code></td><td>AudioClip/Decoder, конвертеры сэмплов (s16/u8/s24/s32/float, mono/stereo), WAV и OGG/Vorbis (stb_vorbis).</td></tr>
+    <tr><td><a href="formats.html">Форматы</a></td><td><code>include/format/</code></td><td>AudioClip/Decoder, конвертеры сэмплов (s16/u8/s24/s32/float, mono/stereo), WAV (свой парсер), OGG/Vorbis (stb_vorbis), MP3/FLAC (dr_libs, без ffmpeg).</td></tr>
     <tr><td><a href="backends.html">Бэкенды</a></td><td><code>include/backend/</code>, <code>src/backend/</code></td><td>универсальный контракт устройств; Alsa / Wasapi / AAudio — одинаковые имена в своих пространствах.</td></tr>
     <tr><td><a href="mixer.html">Микшер</a></td><td><code>include/med/</code></td><td>пул голосов (64), realtime-ресемплинг Catmull-Rom, эффекты на голос и мастер, SoundDevice с runtime-переключением бэкенда.</td></tr>
     <tr><td><a href="effects.html">Эффекты</a></td><td><code>include/high/effect.hpp</code></td><td>Gain, Panner, LowPass (окклюзия), Reverb, Hrtf — цепочки над сущностями.</td></tr>
@@ -47,7 +47,7 @@ echo "$PWD/sound_demo.rgset" | ./bin/rgcmd
   <h2>Минимальный код</h2>
   <code class="clickable-code" onclick="copyClickableText(this)">namespace S = Rinegine::Sound;
 S::AudioClip clip;
-S::LoadAudio("shot.ogg", clip);          // WAV или OGG
+S::LoadAudio("shot.ogg", clip);          // WAV/OGG/MP3/FLAC по расширению
 
 S::AudioScene scene;
 S::ReverbEffect reverb;                  // мастер-посыл
@@ -66,6 +66,7 @@ shot-&gt;Play();
     <tr><th>Пакет</th><th>Для чего</th></tr>
     <tr><td><code>alsa-lib</code></td><td>ALSA-бэкенд (Linux). Без него — заглушка, микшер/DSP/offline работают.</td></tr>
     <tr><td><code>vendor/include/stb</code> (сабмодуль)</td><td>stb_vorbis: декодирование OGG.</td></tr>
+    <tr><td><code>vendor/include/dr_libs</code> (снапшот)</td><td>dr_mp3/dr_flac: декодирование MP3/FLAC без ffmpeg (управление — vendor-build.py).</td></tr>
     <tr><td><code>mingw-w64-gcc</code></td><td>compile-тест WASAPI под Windows.</td></tr>
     <tr><td>Android NDK (API 26+)</td><td>compile-тест AAudio.</td></tr>
   </table>
@@ -75,14 +76,15 @@ shot-&gt;Play();
 tests/modules-wip/Sound/run_tests.sh
 tests/modules-wip/Sound/mingw_check.sh
 tests/modules-wip/Sound/android_check.sh<span class="click-tooltip">Нажмите для копирования</span></code>
-  <p>76 кейсов в 9 сюитах: DSP/микшер/форматы/эффекты/сущности —
+  <p>83 кейса в 9 сюитах: DSP/микшер/форматы/эффекты/сущности —
   детерминированный offline-рендер; ALSA-интеграция — через
   <code>null</code>-устройство (дисплей и звуковая карта не нужны).
+  MP3/FLAC-тесты синтезируют ассеты в коде (без энкодеров).
   Подробный справочник сигнатур — в doxygen (<code>doxygen Doxyfile</code>).</p>
 
-  <div class="note">Логирование — <code>LogPost</code>. Следующие этапы:
-  ffmpeg-вендор + скрипт сборки вендоров, MIDI/SoundFont-синтез,
-  загрузка внешних HRTF-датасетов. Стабильная аудио-подсистема
+  <div class="note">Логирование — <code>LogPost</code>. MP3/FLAC готовы
+  (dr_libs, без ffmpeg); ffmpeg-бэкенд возможен позже. Следующие этапы:
+  MIDI/SoundFont-синтез, загрузка внешних HRTF-датасетов. Стабильная аудио-подсистема
   исторически жила в <code>modules/</code> (ветка <code>main</code>);
   WIP Sound её заменяет.</div>
 </div>

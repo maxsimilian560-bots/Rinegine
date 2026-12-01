@@ -30,6 +30,7 @@ modules/Kernel/include/kernel old.h
 vendor/include/*
 vendor/src/*
 !vendor/include/stb/
+!vendor/include/dr_libs/
 !vendor/src/freetype/
 !vendor/src/glfw/
 
