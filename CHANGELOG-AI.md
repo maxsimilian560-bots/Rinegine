@@ -22,6 +22,24 @@
 
 - Проверено прямыми прогонами: **Kernel 309/309** (дефолт) и **314/314** (safe), **Graphics 100/100 (SSE2+AVX)**, **Sound 83/83**, **Entity 27/27**, **rgctl 73/73**; Kernel/Sound/Entity MinGW+NDK rc=0; doxygen 0 ошибок; docs-html 180 ссылок / 0 битых. Пункт #4 бэклога завершён полностью (этапы 1+2+3).
 
+# [0.3.0/std-removal] — 2026-12-01 (`94a7d110` и далее)
+
+## CHG
+
+> Аудит и удаление std из фреймворка (собственные версии, минимум потокобезопасности)
+
+- **Аудит**: поиск `std::` по всем модулям — все 187 вхождений были в Kernel (Graphics/Sound/Entity = 0).
+- **Заменено собственными версиями**: `std::format`→`Kernel::FormatToN`/`Buffer`; `std::cout/cin/endl/wcout/wcin`→`OutStream`/`InStream` (C stdio, без locale/локов); `std::wstring`→`WString` (`Base_String<wchar_t>`); `std::string`→`String`; `std::chrono`→C time (`clock_gettime`/`localtime`); `std::filesystem`→POSIX `stat`/`mkdir`; `std::ifstream/ofstream`→`Kernel::File`/`Stream`; `std::function<void()>`→`Action` (type-erasure на Allocator); `std::move/forward/swap`→`Util`; `std::size_t/memcpy/memcmp/strcmp/strlen`→`size_t`/`__builtin_*`; `std::underlying_type_t/is_signed_v/is_floating_point_v`→переносимые `Util`-трейты; `std::fill/uninitialized_fill/transform/tolower/views`→циклы; `std::to_string`→`Kernel::to_string`; Hash-специализации `std::string_view/u32string_view` удалены.
+- **Тримминг заголовков**: из `include.hpp` удалены `<iostream>/<atomic>/<mutex>/<thread>/<functional>/<format>/<filesystem>/<fstream>/<chrono>/<source_location>/<typeinfo>/<limits>/<stdexcept>/<type_traits>`; оставлены C-заголовки и `<string>` (interop-тесты).
+- **Геометрический рост** `RawArray::reserve` (амортизированный O(1) append).
+- **Переносимость GCC/MinGW**: `Util::is_signed_v/is_floating_point_v` вместо clang-only builtins; `Base_String` Iterator-ctor constrained `!is_integral`; `folder` `::stat`+`<sys/stat.h>`; console `stdout` без `::` (макрос MinGW).
+- **Бенчмарк** (`bench_std.cpp`): `FormatToN` ~2x быстрее `std::format`, точность побайтово IDENTICAL. `String` append медленнее `std::string` (накладные расходы собственного Allocator) — документированный компромисс.
+
+## NOTE
+
+- `std::initializer_list` алиаснут в `Kernel` (`using std::initializer_list;`) — это compiler-intrinsic для brace-init `{a,b,c}`, не заменим пользовательским кодом без слома list-initialization; единственное оставшееся `std::` в коде фреймворка.
+- Проверено: Kernel 319/319, Graphics 100×2, Sound 83, Entity 27, rgctl 73; Kernel/Sound/Entity MinGW+NDK rc=0.
+
 # [0.3.0/kernel-threading] — 2026-12-01 (`33d2e61e` и далее)
 
 ## ADD
