@@ -38,7 +38,8 @@
         { title: "Algo — алгоритмы", href: "modules/kernel/algo.html" },
         { title: "Meta / Meta_Parser", href: "modules/kernel/meta.html" },
         { title: "Моды", href: "modules/kernel/mods.html" },
-        { title: "Сервисы ядра", href: "modules/kernel/services.html" }
+        { title: "Сервисы ядра", href: "modules/kernel/services.html" },
+        { title: "Потоки", href: "modules/kernel/threading.html" }
       ]},
       { title: "Graphics", href: "modules/graphics/index.html", children: [
         { title: "Математика (mat4)", href: "modules/graphics/math.html" },

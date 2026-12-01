@@ -2,7 +2,7 @@
 /**
  * @file
  * @brief Реализация бэкенда ALSA: snd_pcm (RW_INTERLEAVED, FLOAT),
- * собственный поток вывода на pthread, восстановление после xrun.
+ * собственный поток вывода на Kernel::Thread, восстановление после xrun.
  *
  * Headless: device_name = "null" (ALSA null-плагин) — callback работает,
  * звук уходит в никуда; используется тестами и примерами без звуковой карты.
@@ -13,7 +13,6 @@
  */
 
 #include <alsa/asoundlib.h>
-#include <pthread.h>
 #include <cerrno>
 
 namespace Rinegine::Sound::Alsa {
@@ -23,9 +22,9 @@ namespace Rinegine::Sound::Alsa {
     /// Состояние устройства (один экземпляр на процесс).
     struct AlsaState {
       snd_pcm_t* pcm = nullptr;
-      pthread_t thread{};
-      volatile int running = 0;
-      volatile int thread_live = 0;
+      Kernel::Thread thread;
+      Kernel::Atomic<int> running{0};
+      Kernel::Atomic<int> thread_live{0};
       DeviceInitParams params;
       DeviceInfo info;
       Kernel::Array<float> buffer;
@@ -57,14 +56,14 @@ namespace Rinegine::Sound::Alsa {
     inline void* ThreadMain(void*) {
       AlsaState& s = State();
       const snd_pcm_uframes_t period = s.info.period_frames;
-      while (__atomic_load_n(&s.running, __ATOMIC_ACQUIRE)) {
+      while (s.running.Load(Kernel::MemoryOrder::Acquire)) {
         int err = snd_pcm_wait(s.pcm, 100);
         if (err == 0) continue;
         if (err < 0) { Recover(s, err); continue; }
         snd_pcm_sframes_t avail = snd_pcm_avail_update(s.pcm);
         if (avail < 0) { Recover(s, static_cast<int>(avail)); continue; }
         while (avail >= static_cast<snd_pcm_sframes_t>(period) &&
-               __atomic_load_n(&s.running, __ATOMIC_ACQUIRE)) {
+               s.running.Load(Kernel::MemoryOrder::Acquire)) {
           s.params.pull(s.buffer.data(), s.info.period_frames, s.params.user);
           snd_pcm_sframes_t written = snd_pcm_writei(s.pcm, s.buffer.data(), period);
           if (written < 0) { Recover(s, static_cast<int>(written)); break; }
@@ -147,24 +146,25 @@ namespace Rinegine::Sound::Alsa {
   bool Start() {
     detail::AlsaState& s = detail::State();
     if (!s.init) return false;
-    if (__atomic_load_n(&s.running, __ATOMIC_ACQUIRE)) return true;
-    __atomic_store_n(&s.running, 1, __ATOMIC_RELEASE);
-    if (pthread_create(&s.thread, nullptr, detail::ThreadMain, nullptr) != 0) {
-      __atomic_store_n(&s.running, 0, __ATOMIC_RELEASE);
-      RG_LOGPOST_ERROR_SILENT("ALSA: pthread_create failed");
+    if (s.running.Load(Kernel::MemoryOrder::Acquire)) return true;
+    s.running.Store(1, Kernel::MemoryOrder::Release);
+    s.thread = Kernel::Thread([] { detail::ThreadMain(nullptr); });
+    if (!s.thread.Joinable()) {
+      s.running.Store(0, Kernel::MemoryOrder::Release);
+      RG_LOGPOST_ERROR_SILENT("ALSA: thread create failed");
       return false;
     }
-    __atomic_store_n(&s.thread_live, 1, __ATOMIC_RELEASE);
+    s.thread_live.Store(1, Kernel::MemoryOrder::Release);
     return true;
   }
 
   void Stop() {
     detail::AlsaState& s = detail::State();
-    if (!__atomic_load_n(&s.running, __ATOMIC_ACQUIRE)) return;
-    __atomic_store_n(&s.running, 0, __ATOMIC_RELEASE);
-    if (__atomic_load_n(&s.thread_live, __ATOMIC_ACQUIRE)) {
-      pthread_join(s.thread, nullptr);
-      __atomic_store_n(&s.thread_live, 0, __ATOMIC_RELEASE);
+    if (!s.running.Load(Kernel::MemoryOrder::Acquire)) return;
+    s.running.Store(0, Kernel::MemoryOrder::Release);
+    if (s.thread_live.Load(Kernel::MemoryOrder::Acquire)) {
+      s.thread.Join();
+      s.thread_live.Store(0, Kernel::MemoryOrder::Release);
     }
     if (s.pcm) snd_pcm_drop(s.pcm);
   }

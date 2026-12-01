@@ -28,8 +28,8 @@ namespace Rinegine::Sound::Wasapi {
       IAudioClient* client = nullptr;
       IAudioRenderClient* render = nullptr;
       HANDLE event = nullptr;
-      HANDLE thread = nullptr;
-      volatile int running = 0;
+      Kernel::Thread thread;
+      Kernel::Atomic<int> running{0};
       DeviceInitParams params;
       DeviceInfo info;
       UINT32 buffer_frames = 0;
@@ -46,13 +46,13 @@ namespace Rinegine::Sound::Wasapi {
       WasapiState& s = State();
       CoInitializeEx(nullptr, COINIT_MULTITHREADED);
       const UINT32 period = s.info.period_frames;
-      while (__atomic_load_n(&s.running, __ATOMIC_ACQUIRE)) {
+      while (s.running.Load(Kernel::MemoryOrder::Acquire)) {
         const DWORD wait = WaitForSingleObject(s.event, 200);
         if (wait != WAIT_OBJECT_0) continue;
         UINT32 padding = 0;
         if (FAILED(s.client->GetCurrentPadding(&padding))) continue;
         UINT32 avail = s.buffer_frames - padding;
-        while (avail >= period && __atomic_load_n(&s.running, __ATOMIC_ACQUIRE)) {
+        while (avail >= period && s.running.Load(Kernel::MemoryOrder::Acquire)) {
           BYTE* data = nullptr;
           if (FAILED(s.render->GetBuffer(period, &data))) break;
           s.params.pull(reinterpret_cast<float*>(data), period, s.params.user);
@@ -175,12 +175,12 @@ namespace Rinegine::Sound::Wasapi {
   bool Start() {
     detail::WasapiState& s = detail::State();
     if (!s.init) return false;
-    if (__atomic_load_n(&s.running, __ATOMIC_ACQUIRE)) return true;
+    if (s.running.Load(Kernel::MemoryOrder::Acquire)) return true;
     if (FAILED(s.client->Start())) return false;
-    __atomic_store_n(&s.running, 1, __ATOMIC_RELEASE);
-    s.thread = CreateThread(nullptr, 0, detail::ThreadMain, nullptr, 0, nullptr);
-    if (!s.thread) {
-      __atomic_store_n(&s.running, 0, __ATOMIC_RELEASE);
+    s.running.Store(1, Kernel::MemoryOrder::Release);
+    s.thread = Kernel::Thread([] { detail::ThreadMain(nullptr); });
+    if (!s.thread.Joinable()) {
+      s.running.Store(0, Kernel::MemoryOrder::Release);
       s.client->Stop();
       return false;
     }
@@ -189,13 +189,9 @@ namespace Rinegine::Sound::Wasapi {
 
   void Stop() {
     detail::WasapiState& s = detail::State();
-    if (!__atomic_load_n(&s.running, __ATOMIC_ACQUIRE)) return;
-    __atomic_store_n(&s.running, 0, __ATOMIC_RELEASE);
-    if (s.thread) {
-      WaitForSingleObject(s.thread, 2000);
-      CloseHandle(s.thread);
-      s.thread = nullptr;
-    }
+    if (!s.running.Load(Kernel::MemoryOrder::Acquire)) return;
+    s.running.Store(0, Kernel::MemoryOrder::Release);
+    if (s.thread.Joinable()) s.thread.Join();
     if (s.client) s.client->Stop();
   }
 

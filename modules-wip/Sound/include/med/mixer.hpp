@@ -17,33 +17,29 @@
 
 namespace Rinegine::Sound {
 
-  /// Спинлок на __atomic (без std).
-  struct SpinLock {
-    volatile unsigned char flag = 0;
-    void Lock() { while (__atomic_test_and_set(&flag, __ATOMIC_ACQUIRE)) {} }
-    void Unlock() { __atomic_clear(&flag, __ATOMIC_RELEASE); }
-  };
+  /// Спинлок ядра (compiler-atomics, без std).
+  using SpinLock = Kernel::SpinLock;
 
   /**
    * @brief SPSC-кольцо float (один производитель, один потребитель):
    * ProSound.Push из основного потока, микшер читает из потока устройства.
    */
   struct RingBuffer {
-    Kernel::Array<float> data; ///< capacity+1 ячеек
-    volatile size_t head = 0;  ///< позиция записи
-    volatile size_t tail = 0;  ///< позиция чтения
+    Kernel::Array<float> data;      ///< capacity+1 ячеек
+    Kernel::Atomic<size_t> head{0}; ///< позиция записи
+    Kernel::Atomic<size_t> tail{0}; ///< позиция чтения
 
     /// Выделить кольцо на capacity сэмплов.
     void Init(size_t capacity) {
       data.resize(capacity + 1);
-      __atomic_store_n(&head, 0, __ATOMIC_RELAXED);
-      __atomic_store_n(&tail, 0, __ATOMIC_RELAXED);
+      head.Store(0, Kernel::MemoryOrder::Relaxed);
+      tail.Store(0, Kernel::MemoryOrder::Relaxed);
     }
 
     /// Доступно для чтения (сэмплов).
     size_t Available() const {
-      const size_t h = __atomic_load_n(&head, __ATOMIC_ACQUIRE);
-      const size_t t = __atomic_load_n(&tail, __ATOMIC_ACQUIRE);
+      const size_t h = head.Load(Kernel::MemoryOrder::Acquire);
+      const size_t t = tail.Load(Kernel::MemoryOrder::Acquire);
       const size_t n = data.size();
       return (h + n - t) % n;
     }
@@ -52,15 +48,15 @@ namespace Rinegine::Sound {
     size_t Push(const float* src, size_t n) {
       const size_t cap = data.size();
       if (cap == 0) return 0;
-      size_t h = __atomic_load_n(&head, __ATOMIC_RELAXED);
-      const size_t t = __atomic_load_n(&tail, __ATOMIC_ACQUIRE);
+      size_t h = head.Load(Kernel::MemoryOrder::Relaxed);
+      const size_t t = tail.Load(Kernel::MemoryOrder::Acquire);
       const size_t free = (t + cap - h - 1) % cap;
       if (n > free) n = free;
       for (size_t i = 0; i < n; ++i) {
         data[h] = src[i];
         h = (h + 1) % cap;
       }
-      __atomic_store_n(&head, h, __ATOMIC_RELEASE);
+      head.Store(h, Kernel::MemoryOrder::Release);
       return n;
     }
 
@@ -68,22 +64,22 @@ namespace Rinegine::Sound {
     size_t Pop(float* dst, size_t n) {
       const size_t cap = data.size();
       if (cap == 0) return 0;
-      const size_t h = __atomic_load_n(&head, __ATOMIC_ACQUIRE);
-      size_t t = __atomic_load_n(&tail, __ATOMIC_RELAXED);
+      const size_t h = head.Load(Kernel::MemoryOrder::Acquire);
+      size_t t = tail.Load(Kernel::MemoryOrder::Relaxed);
       const size_t avail = (h + cap - t) % cap;
       if (n > avail) n = avail;
       for (size_t i = 0; i < n; ++i) {
         dst[i] = data[t];
         t = (t + 1) % cap;
       }
-      __atomic_store_n(&tail, t, __ATOMIC_RELEASE);
+      tail.Store(t, Kernel::MemoryOrder::Release);
       return n;
     }
 
     /// Сбросить кольцо.
     void Clear() {
-      __atomic_store_n(&tail, __atomic_load_n(&head, __ATOMIC_RELAXED),
-                       __ATOMIC_RELEASE);
+      tail.Store(head.Load(Kernel::MemoryOrder::Relaxed),
+                 Kernel::MemoryOrder::Release);
     }
   };
 
@@ -307,12 +303,8 @@ namespace Rinegine::Sound {
     }
 
   private:
-    /// RAII-страж спинлока.
-    struct SpinLockGuard {
-      SpinLock& l;
-      explicit SpinLockGuard(SpinLock& lock) : l(lock) { l.Lock(); }
-      ~SpinLockGuard() { l.Unlock(); }
-    };
+    /// RAII-страж спинлока (ядро).
+    using SpinLockGuard = Kernel::SpinGuard;
 
     /**
      * @brief Отрендерить голос в dst (стерео). Вернуть произведённые кадры

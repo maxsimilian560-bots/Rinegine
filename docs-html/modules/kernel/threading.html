@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kernel: потоки — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Kernel: потоки и синхронизация
+  </div><br>
+  <p>Инструменты многопоточности <b>без std</b> в публичном API:
+  обёртки над платформенными примитивами (pthread на Linux/Android,
+  Win32 на Windows) и compiler-atomics (<code>__atomic</code> builtins).
+  Заголовки: <code>include/atomic.hpp</code>, <code>mutex.hpp</code>,
+  <code>thread.hpp</code>. Sound использует их вместо сырых
+  <code>__atomic</code>/<code>pthread</code>/<code>CreateThread</code>.</p>
+
+  <h2>Atomic&lt;T&gt; и SpinLock (atomic.hpp)</h2>
+  <table class="params">
+    <tr><th>Тип</th><th>Назначение</th></tr>
+    <tr><td><code>Atomic&lt;T&gt;</code></td><td>lock-free атомарная переменная (trivially copyable T, ≤8 байт): Load/Store/Exchange/CompareExchange/FetchAdd/FetchSub/AddFetch, operator T / operator=. Некопируема.</td></tr>
+    <tr><td><code>MemoryOrder</code></td><td>Relaxed/Consume/Acquire/Release/AcqRel/SeqCst (значения = __ATOMIC_*).</td></tr>
+    <tr><td><code>SpinLock</code></td><td>спинлок на __atomic_test_and_set: Lock/Unlock/TryLock. Realtime-совместим (микшер Sound).</td></tr>
+    <tr><td><code>SpinGuard</code></td><td>RAII-захват спинлока.</td></tr>
+  </table>
+
+  <h2>Mutex (mutex.hpp)</h2>
+  <p><code>Mutex</code> — pthread_mutex (Linux/Android) /
+  CRITICAL_SECTION (Windows): Lock/Unlock/TryLock, некопируемый.
+  <code>LockGuard</code> — RAII-захват.</p>
+
+  <h2>Thread (thread.hpp)</h2>
+  <p><code>Thread</code> — pthread (Linux/Android) / CreateThread
+  (Windows). Принимает callable (лямбда/функтор/указатель на функцию)
+  через type-erasure на <code>Allocator</code> (без std::function).
+  Владение callable передаётся потоку: трассампинг освобождает его после
+  Invoke — <code>Join</code> и <code>Detach</code> безопасны без гонок.
+  Move-only; <code>Join</code>/<code>Detach</code>/<code>Joinable</code>;
+  деструктор делает Join, если поток ещё joinable.</p>
+
+  <h2>Пример</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">namespace K = Rinegine::Kernel;
+K::Atomic&lt;int&gt; counter{0};
+K::Array&lt;K::Thread&gt; ts; ts.resize(4);
+for (int i = 0; i &lt; 4; ++i)
+  ts[i] = K::Thread([&amp;counter]{ for (int k=0;k&lt;1000;++k) counter.FetchAdd(1); });
+for (int i = 0; i &lt; 4; ++i) ts[i].Join();
+// counter == 4000
+
+K::Mutex m; long long shared = 0;
+{ K::LockGuard g(m); ++shared; }<span class="click-tooltip">Нажмите для копирования</span></code>
+
+  <h2>Миграция Sound</h2>
+  <ul>
+    <li><code>med/mixer.hpp</code>: <code>SpinLock</code>/<code>SpinLockGuard</code>
+    → алиасы <code>Kernel::SpinLock</code>/<code>Kernel::SpinGuard</code>;
+    SPSC-кольцо <code>RingBuffer</code> head/tail → <code>Kernel::Atomic&lt;size_t&gt;</code>.</li>
+    <li><code>backend/alsa</code>: pthread-поток → <code>Kernel::Thread</code>,
+    флаги running/thread_live → <code>Kernel::Atomic&lt;int&gt;</code>.</li>
+    <li><code>backend/wasapi</code>: CreateThread → <code>Kernel::Thread</code>,
+    running → <code>Kernel::Atomic&lt;int&gt;</code>.</li>
+  </ul>
+
+  <div class="note">Тесты: <code>test_atomic.hpp</code> (7),
+  <code>test_mutex.hpp</code> (3, включая конкурентный счётчик),
+  <code>test_thread.hpp</code> (6: Join/Detach/move, конкурентный счётчик
+  на Atomic, стресс callable). Кросс-компиляция Kernel/Sound под
+  MinGW (Win32) и NDK (Android) проверяется compile-чеками.</div>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>
