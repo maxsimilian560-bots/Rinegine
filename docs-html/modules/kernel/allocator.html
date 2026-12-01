@@ -56,6 +56,22 @@ template&lt;class T&gt; size_t align_to(size_t n);   // по alignof(T)
 BYTE* align_ptr_to(BYTE* p, size_t alignment);
 BYTE* align_ptr_to_cache_line(BYTE* p);</span>
 
+  <h2>Compile-time safe-режим (RG_ALLOCATOR_SAFE)</h2>
+  <p>По умолчанию Allocator — быстрый bump-пул без per-block канареек.
+  Определив пустой макрос <code>RG_ALLOCATOR_SAFE</code> до подключения
+  ядра (например <code>-DRG_ALLOCATOR_SAFE</code>), разработчик включает
+  safe-режим: каждый блок получает голову <code>MEM_HEAD</code> и хвост
+  <code>SafeMemTail</code> (канарейки), <code>allocate</code> пишет их,
+  <code>deallocate</code> сверяет и логирует порчу (выход за границы).
+  Выбор — на этапе компиляции, поэтому в быстром режиме накладных расходов
+  нет. <code>Array</code>/<code>String</code> ходят через Allocator и
+  получают защиту автоматически. <code>check(ptr)</code> сверяет head+tail
+  в safe-режиме (в быстром всегда true). Та же механика (общий
+  <code>SafeMemTail</code>) у изолированного per-page
+  <code>SafeAllocator</code>. Safe-сборка тестов:
+  <code>tests/modules-wip/Kernel/build_safe.sh</code> (314 кейсов,
+  включая обнаружение порчи головы/хвоста).</p>
+
   <h2>Пример</h2>
   <code class="clickable-code" onclick="copyClickableText(this)">Allocator& a = Allocator::get_default();
 BYTE* p = a.allocate(128);

@@ -129,6 +129,9 @@ namespace Rinegine {
       bool init();
       BYTE* allocate(size_t in);
       void deallocate(void* ptr, size_t n = 0);
+      /// Целостность блока. В safe-режиме (RG_ALLOCATOR_SAFE) сверяет
+      /// head+tail канарейки; в быстром режиме всегда true (канареек нет).
+      bool check(const void* ptr) const;
       ~Allocator();
     };
 

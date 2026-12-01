@@ -7,7 +7,9 @@
 
 - **Контейнеры**: `Array`/`RawArray`, `List`, `Map<K,V>` (хеш-таблица),
   `Buffer<N>`, `String`/`Base_String`.
-- **Память**: `Allocator` (страницы/пул), `SafeAllocator` (head+tail),
+- **Память**: `Allocator` (страницы/пул; compile-time safe-режим
+  `RG_ALLOCATOR_SAFE` — head+tail канарейки, `check(ptr)`),
+  `SafeAllocator` (всегда-safe per-page head+tail),
   `UniquePtr`/`SharedPtr`/`Raw_Pointer` (умные указатели).
 - **Потоки** (без std): `Atomic<T>`/`SpinLock`/`SpinGuard` (compiler-atomics,
   lock-free), `Mutex`/`LockGuard` (pthread / CRITICAL_SECTION),
@@ -31,8 +33,13 @@ rgctl -f linux-wkernel.rgset      # librg-wip-kernel.a
 ```
 tests/modules-wip/Kernel/build.sh
 tests/modules-wip/Kernel/build/kernel_tests   # 309 кейсов
+tests/modules-wip/Kernel/build_safe.sh        # -DRG_ALLOCATOR_SAFE
+tests/modules-wip/Kernel/build-safe/kernel_tests_safe  # 314 кейсов
 tests/modules-wip/Kernel/kernel_cross_check.sh  # MinGW + NDK
 ```
+
+CI (`.github/workflows/ci.yml`, push/wip): Linux native тесты + safe-сборка
++ doxygen + link-check и MinGW/NDK кросс-чеки. См. `docs-html/basics/ci.html`.
 
 ## Вход
 

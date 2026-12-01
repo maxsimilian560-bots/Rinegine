@@ -65,9 +65,26 @@ namespace Rinegine::Kernel {
   // bool Allocator::is_init(){
   //   return (heap.ptr!=nullptr);
   // }
+  // Compile-time safe-режим: RG_ALLOCATOR_SAFE добавляет per-block
+  // head+tail канарейки (как SafeAllocator) прямо в пул Allocator —
+  // Array/String получают защиту без отдельного класса. По умолчанию
+  // (макрос не определён) — быстрый bump-путь без накладных расходов.
+#ifdef RG_ALLOCATOR_SAFE
+  // Регион хвоста выровнен до 16, чтобы шаг блока сохранял 16-байтное
+  // выравнивание данных (data = block + sizeof(MEM_HEAD)).
+  static constexpr size_t SAFE_TAIL_REGION = 16;
+#endif
+
   BYTE* Allocator::allocate(size_t in) {
-    if (heap.next + in >= heap.end) [[unlikely]] {
-      size_of_allocate = Max(Min(Allocator::max_alloc_page_size, Allocator::page_size() * Allocator::base_alloc_page_count * ((size_of_allocate / 2) + 1)), /*Rinegine::Kernel::low_level::align_to_cache_line(in)*/ in + low_level::CACHE_LINE_SIZE);
+#ifdef RG_ALLOCATOR_SAFE
+    if (in == 0) [[unlikely]] return nullptr;
+    const size_t data_cap = low_level::align_to_cache_line(in);
+    const size_t total = sizeof(MEM_HEAD) + data_cap + SAFE_TAIL_REGION;
+#else
+    const size_t total = in;
+#endif
+    if (heap.next + total >= heap.end) [[unlikely]] {
+      size_of_allocate = Max(Min(Allocator::max_alloc_page_size, Allocator::page_size() * Allocator::base_alloc_page_count * ((size_of_allocate / 2) + 1)), total + low_level::CACHE_LINE_SIZE);
       BYTE* next_pool = SYS_GET_RAW_MEM(size_of_allocate);
       ((ChainNode*)heap.ptr)->next = next_pool;
       ((ChainNode*)next_pool)->next = nullptr;
@@ -81,12 +98,48 @@ namespace Rinegine::Kernel {
     }
     ((ChainNode*)heap.ptr)->cell_used++;
     BYTE* out = heap.next;
-    heap.next += in;
+    heap.next += total;
+#ifdef RG_ALLOCATOR_SAFE
+    MEM_HEAD* head = reinterpret_cast<MEM_HEAD*>(out);
+    head->magic = RG_MAG_NUM;
+    head->flags = static_cast<uint32_t>(MEM_FLAG::IS_USED);
+    head->size = total;
+    SafeMemTail* tail = reinterpret_cast<SafeMemTail*>(out + total - sizeof(SafeMemTail));
+    tail->magic1 = RG_MAG_NUM;
+    tail->magic2 = RG_MAG_NUM;
+    return out + sizeof(MEM_HEAD);
+#else
     return out;
+#endif
+  }
+
+  bool Allocator::check(const void* ptr) const {
+#ifdef RG_ALLOCATOR_SAFE
+    if (!ptr) return false;
+    const MEM_HEAD* head = reinterpret_cast<const MEM_HEAD*>(ptr) - 1;
+    if (head->magic != RG_MAG_NUM) return false;
+    const SafeMemTail* tail = reinterpret_cast<const SafeMemTail*>(
+      reinterpret_cast<const BYTE*>(head) + head->size - sizeof(SafeMemTail));
+    return tail->magic1 == RG_MAG_NUM && tail->magic2 == RG_MAG_NUM;
+#else
+    (void)ptr;
+    return true;
+#endif
   }
   void Allocator::deallocate(void* ptr, size_t) {
     if (heap.ptr == nullptr) { RG_LOG_LOCK_ERROR("Deallocation of a memory cell from an already deallocated pool");return; }
     if (ptr == nullptr)return;
+#ifdef RG_ALLOCATOR_SAFE
+    if (!check(ptr)) [[unlikely]] {
+      const MEM_HEAD* h = reinterpret_cast<const MEM_HEAD*>(ptr) - 1;
+      const SafeMemTail* t = reinterpret_cast<const SafeMemTail*>(
+        reinterpret_cast<const BYTE*>(h) + h->size - sizeof(SafeMemTail));
+      RG_LOG_LOCK_ERROR(Buffer<160>(
+        "Allocator(safe): corruption at {:#x} (head={:d} tail={:d}/{:d}) — buffer overrun",
+        (long long)ptr, (int)(h->magic == RG_MAG_NUM),
+        (int)(t->magic1 == RG_MAG_NUM), (int)(t->magic2 == RG_MAG_NUM)));
+    }
+#endif
     BYTE* head = heap.ptr;
     while (!(ptr > head && ptr < ((ChainNode*)head)->end)) {
       head = ((ChainNode*)head)->prev;

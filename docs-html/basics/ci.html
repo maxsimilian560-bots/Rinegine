@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CI — Rinegine</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    CI (GitHub Actions)
+  </div><br>
+  <p>Непрерывная интеграция форка: <code>.github/workflows/ci.yml</code>.
+  Запускается на <code>push</code> и <code>pull_request</code> в ветку
+  <code>wip</code>. Два job'а на <code>ubuntu-latest</code>.</p>
+
+  <h2>linux-native</h2>
+  <p>clang + системные зависимости (alsa-lib, X11/GL, freetype, vulkan,
+  shaderc, wayland/xkbcommon, Xvfb, doxygen). Шаги:</p>
+  <ul>
+    <li>Kernel: <code>build.sh</code> + <code>kernel_tests</code> (309).</li>
+    <li>Kernel safe-аллокатор: <code>build_safe.sh</code> +
+    <code>kernel_tests_safe</code> (314, <code>-DRG_ALLOCATOR_SAFE</code>).</li>
+    <li>Graphics: <code>run_tests.sh</code> (Xvfb, 100×2 SSE2+AVX).</li>
+    <li>Sound: <code>build.sh</code> + <code>run_tests.sh</code> (83).</li>
+    <li>Entity: <code>build.sh</code> + <code>run_tests.sh</code> (27).</li>
+    <li>doxygen <code>Doxyfile</code> — падает при ошибках.</li>
+    <li>link-check: <code>python3 scripts/docs_link_check.py</code>.</li>
+  </ul>
+
+  <h2>cross-checks</h2>
+  <p>MinGW (<code>g++-mingw-w64-x86-64</code>) + Android NDK r26b
+  (скачивается в <code>/opt/android-ndk</code>). Compile-чеки:</p>
+  <ul>
+    <li>Kernel: <code>kernel_cross_check.sh /opt/android-ndk</code> (Win32 + NDK).</li>
+    <li>Sound: <code>mingw_check.sh</code> (WASAPI) +
+    <code>android_check.sh</code> (AAudio).</li>
+    <li>Graphics: <code>mingw_check.sh</code> (WGL/D3D11/Vulkan) +
+    <code>android_check.sh</code> (EGL/GLES3/Vulkan).</li>
+    <li>Entity: <code>mingw_check.sh</code> + <code>android_check.sh</code>.</li>
+  </ul>
+
+  <div class="note">Все команды CI — те же скрипты, что проверяются локально
+  из корня фреймворка. Кросс-чеки — compile-only (полноценный
+  Windows/Android-рантайм требует устройства). Сабмодули вендоров
+  (stb) подтягиваются через <code>submodules: recursive</code>.</div>
+</div>
+</main>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

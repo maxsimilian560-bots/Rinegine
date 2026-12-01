@@ -15,6 +15,12 @@
  *
  * Кроссплатформенно: Linux/Android (mmap) и Windows (VirtualAlloc).
  *
+ * Связь с Allocator: та же head+tail-механика (общий SafeMemTail) доступна
+ * как compile-time режим основного Allocator — макрос RG_ALLOCATOR_SAFE
+ * (см. allocator.hpp). В этом режиме Array/String получают защиту границ
+ * без отдельного класса и без runtime-накладных расходов в быстром режиме.
+ * SafeAllocator остаётся всегда-безопасным изолированным (per-page) вариантом.
+ *
  * @author qwen4-max
  * @copyright Managed under the Rinemest License (see LICENSE file).
  * @ingroup Kernel

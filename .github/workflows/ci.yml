@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  push:
+    branches: [wip]
+  pull_request:
+    branches: [wip]
+
+jobs:
+  linux-native:
+    name: Linux native (clang) tests + docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            clang \
+            libasound2-dev \
+            libx11-dev libgl-dev libglu1-mesa-dev \
+            libfreetype-dev libvulkan-dev libshaderc-dev \
+            libwayland-dev libxkbcommon-dev \
+            xvfb x11-utils \
+            doxygen python3
+
+      - name: Kernel tests
+        run: |
+          bash tests/modules-wip/Kernel/build.sh
+          tests/modules-wip/Kernel/build/kernel_tests
+
+      - name: Kernel safe-allocator tests
+        run: |
+          bash tests/modules-wip/Kernel/build_safe.sh
+          tests/modules-wip/Kernel/build-safe/kernel_tests_safe
+
+      - name: Graphics tests (Xvfb)
+        run: bash tests/modules-wip/Graphics/run_tests.sh
+
+      - name: Sound tests
+        run: |
+          bash tests/modules-wip/Sound/build.sh
+          bash tests/modules-wip/Sound/run_tests.sh
+
+      - name: Entity tests
+        run: |
+          bash tests/modules-wip/Entity/build.sh
+          bash tests/modules-wip/Entity/run_tests.sh
+
+      - name: Doxygen (0 errors)
+        run: |
+          doxygen Doxyfile 2> doxygen.log
+          if grep -iE 'error:|error generated|fatal' doxygen.log; then
+            echo "doxygen reported errors"; exit 1
+          fi
+
+      - name: Docs link check
+        run: python3 scripts/docs_link_check.py
+
+  cross-checks:
+    name: MinGW + Android NDK compile checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            clang g++-mingw-w64-x86-64 \
+            libfreetype-dev libvulkan-dev libshaderc-dev \
+            unzip wget
+
+      - name: Install Android NDK r26b
+        run: |
+          wget -q https://dl.google.com/android/repository/android-ndk-r26b-linux.zip -O /tmp/ndk.zip
+          sudo unzip -q /tmp/ndk.zip -d /opt
+          sudo ln -s /opt/android-ndk-r26b /opt/android-ndk
+
+      - name: Kernel cross-check (MinGW + NDK)
+        run: bash tests/modules-wip/Kernel/kernel_cross_check.sh /opt/android-ndk
+
+      - name: Sound cross-checks
+        run: |
+          bash tests/modules-wip/Sound/mingw_check.sh
+          bash tests/modules-wip/Sound/android_check.sh /opt/android-ndk
+
+      - name: Graphics cross-checks
+        run: |
+          bash tests/modules-wip/Graphics/mingw_check.sh
+          bash tests/modules-wip/Graphics/android_check.sh /opt/android-ndk
+
+      - name: Entity cross-checks
+        run: |
+          bash tests/modules-wip/Entity/mingw_check.sh
+          bash tests/modules-wip/Entity/android_check.sh /opt/android-ndk

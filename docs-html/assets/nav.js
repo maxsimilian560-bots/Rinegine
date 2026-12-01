@@ -11,7 +11,8 @@
       { title: "Точка входа и сборка", href: "basics/entry.html" },
       { title: "Примеры программ", href: "basics/examples.html" },
       { title: "Кроссплатформенность", href: "basics/crossplatform.html" },
-      { title: "rgctl (CLI)", href: "basics/rgctl.html" }
+      { title: "rgctl (CLI)", href: "basics/rgctl.html" },
+      { title: "CI (GitHub Actions)", href: "basics/ci.html" }
     ]},
     { section: "Модули", items: [
       { title: "Обзор модулей", href: "modules/index.html" },

@@ -49,6 +49,7 @@ namespace Rinegine::Kernel::Tests {
 #include "test_buffer.hpp"
 #include "test_allocator.hpp"
 #include "test_safe_allocator.hpp"
+#include "test_allocator_safe.hpp"
 #include "test_stream.hpp"
 #include "test_iostream.hpp"
 #include "test_fstream.hpp"
