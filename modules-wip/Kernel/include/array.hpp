@@ -30,11 +30,11 @@ namespace Rinegine {
       [[nodiscard]] inline BYTE& operator[](size_t index) {
 #ifdef RG_DEBUG
         if (index >= real_size) [[unlikely]] {
-          RG_LOG_FATAL(std::format("RawArray Out-of-Bounds: Index {:d} exceeds physical capacity {:d}!", index, real_size));
+          RG_LOG_FATAL(Buffer<256>("RawArray Out-of-Bounds: Index {:d} exceeds physical capacity {:d}!", index, real_size));
           __builtin_trap();
         }
         else if (index > size) [[unlikely]] {
-          RG_LOG_WARN(std::format("RawArray Bounds Warning: Index {:d} exceeds logical size {:d} (physical capacity is {:d}).", index, size, real_size));
+          RG_LOG_WARN(Buffer<256>("RawArray Bounds Warning: Index {:d} exceeds logical size {:d} (physical capacity is {:d}).", index, size, real_size));
         }
 #else
         __builtin_assume(index < real_size);
@@ -46,11 +46,11 @@ namespace Rinegine {
       [[nodiscard]] inline const BYTE& operator[](size_t index) const {
 #ifdef RG_DEBUG
         if (index >= real_size) [[unlikely]] {
-          RG_LOG_FATAL(std::format("RawArray Out-of-Bounds CRITICAL: Index {:d} exceeds physical capacity {:d}!", index, real_size));
+          RG_LOG_FATAL(Buffer<256>("RawArray Out-of-Bounds CRITICAL: Index {:d} exceeds physical capacity {:d}!", index, real_size));
           __builtin_trap();
         }
         else if (index > size) [[unlikely]] {
-          RG_LOG_WARN(std::format("RawArray Bounds Warning: Index {:d} exceeds logical size {:d}.", index, size));
+          RG_LOG_WARN(Buffer<256>("RawArray Bounds Warning: Index {:d} exceeds logical size {:d}.", index, size));
         }
 #else
         __builtin_assume(index < real_size);
@@ -95,7 +95,7 @@ namespace Rinegine {
         resize(other.size());
         if (size() > 0) [[likely]] {
           if constexpr (Rinegine::Kernel::Util::is_trivial_v<type>) {
-            std::memcpy(data(), other.data(), RawArray::size);
+            __builtin_memcpy(data(), other.data(), RawArray::size);
           }
           else {
             for (size_t i = 0; i < size(); ++i) {
@@ -106,13 +106,13 @@ namespace Rinegine {
         }
       }
 
-      Array(Array&& other) noexcept : RawArray(std::move(other)) {}
+      Array(Array&& other) noexcept : RawArray(Util::move(other)) {}
 
       Array(std::initializer_list<type> ilist) {
         reserve(ilist.size());
         RawArray::size = ilist.size() * sizeof(type);
         if constexpr (Rinegine::Kernel::Util::is_trivial_v<type>) {
-          std::memcpy(data(), ilist.begin(), RawArray::size);
+          __builtin_memcpy(data(), ilist.begin(), RawArray::size);
         }
         else {
           size_t i = 0;
@@ -131,7 +131,7 @@ namespace Rinegine {
         resize(other.size());
         if (size() > 0) [[likely]] {
           if constexpr (Rinegine::Kernel::Util::is_trivial_v<type>) {
-            std::memcpy(data(), other.data(), RawArray::size);
+            __builtin_memcpy(data(), other.data(), RawArray::size);
           }
           else {
             for (size_t i = 0; i < size(); ++i) {
@@ -147,7 +147,7 @@ namespace Rinegine {
         if (this == &other) [[unlikely]]
           return *this;
         clear();
-        RawArray::operator=(std::move(other));
+        RawArray::operator=(Util::move(other));
         return *this;
       }
       Array& operator=(std::initializer_list<type> ilist) {
@@ -156,7 +156,7 @@ namespace Rinegine {
         RawArray::size = ilist.size() * sizeof(type);
 
         if constexpr (Rinegine::Kernel::Util::is_trivial_v<type>) {
-          std::memcpy(data(), ilist.begin(), RawArray::size);
+          __builtin_memcpy(data(), ilist.begin(), RawArray::size);
         }
         else {
           size_t i = 0;
@@ -249,7 +249,7 @@ namespace Rinegine {
           if (RawArray::data != nullptr) [[unlikely]] {
             for (size_t i = 0; i < current_size; ++i) {
               new (Rinegine::Kernel::Util::addressof(new_objects[i]))
-                type(std::move(data()[i]));
+                type(Util::move(data()[i]));
               data()[i].~type();
             }
             Kernel::Allocator::GetDefault().deallocate(RawArray::data);
@@ -316,7 +316,7 @@ namespace Rinegine {
           reserve(current_size == 0 ? 1 : current_size * 2);
         }
         new (static_cast<void*>(Rinegine::Kernel::Util::addressof(
-          data()[current_size]))) type(std::move(type()));
+          data()[current_size]))) type(Util::move(type()));
         RawArray::size += sizeof(type);
       }
 
@@ -327,7 +327,7 @@ namespace Rinegine {
           reserve(current_size == 0 ? 1 : current_size * 2);
         }
         new (static_cast<void*>(Rinegine::Kernel::Util::addressof(
-          data()[current_size]))) type(std::move(value));
+          data()[current_size]))) type(Util::move(value));
         RawArray::size += sizeof(type);
       }
 

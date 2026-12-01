@@ -22,6 +22,8 @@
 #include "include.hpp"
 #include "impl.hpp"
 #include "util.hpp"
+#include "format.hpp"
+#include "console_stream.hpp"
 #include "algo/set.hpp"
 #include "typedef.hpp"
 #include "char_traits.hpp"

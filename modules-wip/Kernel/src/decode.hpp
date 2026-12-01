@@ -87,7 +87,7 @@ namespace Rinegine {
 
     
     for (size_t i = 0; i < buf.size() / 2; i++) {
-      std::swap(buf[i], buf[buf.size() - 1 - i]);
+      Util::swap(buf[i], buf[buf.size() - 1 - i]);
     }
     return buf;
   }

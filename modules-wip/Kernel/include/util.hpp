@@ -153,6 +153,21 @@ namespace Rinegine::Kernel::Util {
     return static_cast<_Tp&&>(__t);
   }
 
+  /// Замена Util::move (без std).
+  template <typename T>
+  [[__nodiscard__, __gnu__::__always_inline__]]
+  inline constexpr remove_reference_t<T>&& move(T&& t) noexcept {
+    return static_cast<remove_reference_t<T>&&>(t);
+  }
+
+  /// Замена Util::swap (без std, без потокобезопасности).
+  template <typename T>
+  inline constexpr void swap(T& a, T& b) {
+    T tmp = static_cast<T&&>(a);
+    a = static_cast<T&&>(b);
+    b = static_cast<T&&>(tmp);
+  }
+
   template <bool Condition, typename T = void>
   struct enable_if {};
 

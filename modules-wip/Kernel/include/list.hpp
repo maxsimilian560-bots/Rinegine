@@ -124,7 +124,7 @@ namespace Rinegine::Kernel {
 
     RG_FORCEINLINE NODE<T>* push(T&& in) requires (sizeof(T) > 8 || !Rinegine::Kernel::Util::is_trivially_constructible_v<T>) {
       NODE<T>* node = push();
-      ::new (static_cast<void*>(Rinegine::Kernel::Util::addressof(node->data))) T(std::move(in)); 
+      ::new (static_cast<void*>(Rinegine::Kernel::Util::addressof(node->data))) T(Util::move(in)); 
       return node;
     }
 
@@ -149,7 +149,7 @@ namespace Rinegine::Kernel {
 
     RG_FORCEINLINE NODE<T>* push_front(T&& in) {
       NODE<T>* node = push_front();
-      ::new (static_cast<void*>(Rinegine::Kernel::Util::addressof(node->data))) T(std::move(in));
+      ::new (static_cast<void*>(Rinegine::Kernel::Util::addressof(node->data))) T(Util::move(in));
       return node;
     }
 
@@ -172,9 +172,9 @@ namespace Rinegine::Kernel {
     }
 
     RG_FORCEINLINE NODE<T>* insert_before(NODE<T>* pos, T&& in) {
-      if (!pos) return push(std::move(in));
+      if (!pos) return push(Util::move(in));
       NODE<T>* node = reinterpret_cast<NODE<T>*>(Rinegine::Kernel::Allocator::GetDefault().allocate(sizeof(NODE<T>)));
-      ::new (static_cast<void*>(Rinegine::Kernel::Util::addressof(node->data))) T(std::move(in));
+      ::new (static_cast<void*>(Rinegine::Kernel::Util::addressof(node->data))) T(Util::move(in));
 
       node->prev = pos->prev;
       node->next = pos;

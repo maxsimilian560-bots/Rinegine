@@ -20,24 +20,24 @@ namespace Rinegine {
 
     namespace low_level { //[done?]
       //[get system page size]
-      inline std::size_t get_page_size() noexcept {//[done]
+      inline size_t get_page_size() noexcept {//[done]
 #if defined(__linux__) || defined(__ANDROID__)
         long ps = sysconf(_SC_PAGESIZE);
-        return (ps > 0) ? static_cast<std::size_t>(ps) : 4096;
+        return (ps > 0) ? static_cast<size_t>(ps) : 4096;
 #elif defined(_WIN32)
         SYSTEM_INFO si;
         GetSystemInfo(&si);
-        return static_cast<std::size_t>(si.dwPageSize);
+        return static_cast<size_t>(si.dwPageSize);
 #endif
       }
       //[align some num by some alignment]
-      inline constexpr  std::size_t align_to_page(std::size_t size, std::size_t alignment) noexcept {//[done]
+      inline constexpr  size_t align_to_page(size_t size, size_t alignment) noexcept {//[done]
         return (size + alignment - 1) & ~(alignment - 1);
       }
       //[useless yet]
-      inline constexpr  std::size_t clz64(std::size_t x) noexcept {//[done]
+      inline constexpr  size_t clz64(size_t x) noexcept {//[done]
 #if defined(__GNUC__) || defined(__clang__)
-        return static_cast<std::size_t>(__builtin_clzll(x));
+        return static_cast<size_t>(__builtin_clzll(x));
 #elif defined(_MSC_VER)
         unsigned long idx;
         _BitScanReverse64(&idx, x);
@@ -49,37 +49,37 @@ namespace Rinegine {
       extern const size_t CACHE_LINE_SIZE;
 
 
-      constexpr std::size_t align_to_cache_line(std::size_t n) noexcept {
+      constexpr size_t align_to_cache_line(size_t n) noexcept {
         return (n + CACHE_LINE_SIZE - 1) & ~(CACHE_LINE_SIZE - 1);
       }
-      constexpr bool is_cache_aligned(std::size_t n) noexcept {
+      constexpr bool is_cache_aligned(size_t n) noexcept {
         return (n & (CACHE_LINE_SIZE - 1)) == 0;
       }
 
-      constexpr std::size_t align_to(std::size_t n, size_t align) noexcept {
+      constexpr size_t align_to(size_t n, size_t align) noexcept {
         return (n + align - 1) & ~(align - 1);
       }
       template<typename T>
-      constexpr std::size_t align_to(std::size_t n) noexcept {
+      constexpr size_t align_to(size_t n) noexcept {
         return (n + alignof(T) - 1) & ~(alignof(T) - 1);
       }
       template<typename T>
       constexpr T* align_ptr_to_cache_line(T* ptr) noexcept {
         return reinterpret_cast<T*>(
-          align_to_cache_line(reinterpret_cast<std::size_t>(ptr))
+          align_to_cache_line(reinterpret_cast<size_t>(ptr))
           );
       }
 
       template<typename T>
       constexpr T* align_ptr_to(T* ptr, size_t align) noexcept {
         return reinterpret_cast<T*>(
-          align_to(reinterpret_cast<std::size_t>(ptr), align)
+          align_to(reinterpret_cast<size_t>(ptr), align)
           );
       }
       template<class T2, typename T>
       constexpr T* align_ptr_to(T* ptr) noexcept {
         return reinterpret_cast<T*>(
-          align_to<T2>(reinterpret_cast<std::size_t>(ptr))
+          align_to<T2>(reinterpret_cast<size_t>(ptr))
           );
       }
     }
@@ -154,21 +154,21 @@ namespace Rinegine {
     //[operators for correct work flags]
     constexpr MEM_FLAG operator|(MEM_FLAG a, MEM_FLAG b) {//[done]
       return static_cast<MEM_FLAG>(
-        static_cast<std::underlying_type_t<MEM_FLAG>>(a) |
-        static_cast<std::underlying_type_t<MEM_FLAG>>(b)
+        static_cast<__underlying_type(MEM_FLAG)>(a) |
+        static_cast<__underlying_type(MEM_FLAG)>(b)
         );
     }
 
     constexpr MEM_FLAG operator&(MEM_FLAG a, MEM_FLAG b) {//[done]
       return static_cast<MEM_FLAG>(
-        static_cast<std::underlying_type_t<MEM_FLAG>>(a) &
-        static_cast<std::underlying_type_t<MEM_FLAG>>(b)
+        static_cast<__underlying_type(MEM_FLAG)>(a) &
+        static_cast<__underlying_type(MEM_FLAG)>(b)
         );
     }
 
     constexpr MEM_FLAG operator~(MEM_FLAG a) {//[done]
       return static_cast<MEM_FLAG>(
-        ~static_cast<std::underlying_type_t<MEM_FLAG>>(a)
+        ~static_cast<__underlying_type(MEM_FLAG)>(a)
         );
     }
 

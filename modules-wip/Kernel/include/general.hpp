@@ -204,10 +204,10 @@ namespace Rinegine::Kernel {
 
     /**
      * @def rg_cout
-     * @brief Regular output stream (`std::cout`) in non-Unicode mode.
+     * @brief Regular output stream (`(Rinegine::Kernel::g_cout)`) in non-Unicode mode.
      *
      * The kernel offers three output paths; pick one per use case:
-     * - `rg_cout` (std::cout): buffered C++ stream, best for general
+     * - `rg_cout` ((Rinegine::Kernel::g_cout)): buffered C++ stream, best for general
      *   formatted output and `operator<<` chaining. Flush before mixing
      *   with the raw paths below.
      * - `Console::Write` / `Console::WriteLine`: unbuffered writes through
@@ -216,15 +216,15 @@ namespace Rinegine::Kernel {
      *   need Stream semantics (flags, seek/tell on files, custom backends).
      * @ingroup config
      */
-#define rg_cout std::cout
+#define rg_cout (Rinegine::Kernel::g_cout)
 
 
       /**
        * @def rg_cin
-       * @brief Regular input stream (`std::cin`).
+       * @brief Regular input stream (`(Rinegine::Kernel::g_cin)`).
        * @ingroup config
        */
-#define rg_cin std::cin
+#define rg_cin (Rinegine::Kernel::g_cin)
 
 
 
@@ -305,7 +305,7 @@ namespace Rinegine::Kernel {
  */
 #define RG_COUNT                                                               \
   rg_cout << (Rinegine::Kernel::DebugCount::Temp++) << ", " << __FILE__ << ":" << __LINE__ \
-          << std::endl
+          << Rinegine::Kernel::endl
 
  /**
   * @def RG_COUNT_CLEAR

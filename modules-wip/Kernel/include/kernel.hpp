@@ -198,7 +198,7 @@ namespace Rinegine {
         return;
       type* temp = s_new<type>(n_size);
       for (int i = 0; i < Min(size, n_size); i++) {
-        temp[i] = std::move(in[i]);
+        temp[i] = Util::move(in[i]);
       }
       s_delete<type>(in);
       in = temp;

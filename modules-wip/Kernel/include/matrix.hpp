@@ -209,12 +209,12 @@ namespace Rinegine::Kernel {
     type& operator[](Kernel::vec2<size_t> pos) {
       if (pos.x >= width) {
         rg_cout << "ERROR! Width matrix loss then 'pos.x' in get(Kernel::vec2<size_t>pos)\n";
-        rg_cout << "Width = " << width << " pos.x = " << pos.x << std::endl;
+        rg_cout << "Width = " << width << " pos.x = " << pos.x << Rinegine::Kernel::endl;
         exit(-1);
       }
       if (pos.y >= height) {
         rg_cout << "ERROR! Height matrix loss then 'pos.y' in get(Kernel::vec2<size_t>pos)\n";
-        rg_cout << "Height = " << height << " pos.y = " << pos.y << std::endl;
+        rg_cout << "Height = " << height << " pos.y = " << pos.y << Rinegine::Kernel::endl;
         exit(-1);
       }
 
@@ -224,12 +224,12 @@ namespace Rinegine::Kernel {
     type& get(size_t x, size_t y) {
       if (x >= width) {
         rg_cout << "ERROR! Width matrix loss then 'x' in get(x,y)\n";
-        rg_cout << "Width = " << width << " x = " << x << std::endl;
+        rg_cout << "Width = " << width << " x = " << x << Rinegine::Kernel::endl;
         exit(-1);
       }
       if (y >= height) {
         rg_cout << "ERROR! Height matrix loss then 'y' in get(x,y)\n";
-        rg_cout << "Height = " << height << " y = " << y << std::endl;
+        rg_cout << "Height = " << height << " y = " << y << Rinegine::Kernel::endl;
         exit(-1);
       }
       return matrix[y * width + x];
@@ -237,12 +237,12 @@ namespace Rinegine::Kernel {
     type& get(Kernel::vec2<size_t> pos) {
       if (pos.x >= width) {
         rg_cout << "ERROR! Width matrix loss then 'pos.x' in get(Kernel::vec2<size_t>pos)\n";
-        rg_cout << "Width = " << width << " pos.x = " << pos.x << std::endl;
+        rg_cout << "Width = " << width << " pos.x = " << pos.x << Rinegine::Kernel::endl;
         exit(-1);
       }
       if (pos.y >= height) {
         rg_cout << "ERROR! Height matrix loss then 'pos.y' in get(Kernel::vec2<size_t>pos)\n";
-        rg_cout << "Height = " << height << " pos.y = " << pos.y << std::endl;
+        rg_cout << "Height = " << height << " pos.y = " << pos.y << Rinegine::Kernel::endl;
         exit(-1);
       }
 
@@ -251,12 +251,12 @@ namespace Rinegine::Kernel {
     type& operator()(size_t x, size_t y) {
       if (x >= width) {
         rg_cout << "ERROR! Width matrix loss then 'x' in get(x,y)\n";
-        rg_cout << "Width = " << width << " x = " << x << std::endl;
+        rg_cout << "Width = " << width << " x = " << x << Rinegine::Kernel::endl;
         exit(-1);
       }
       if (y >= height) {
         rg_cout << "ERROR! Height matrix loss then 'y' in get(x,y)\n";
-        rg_cout << "Height = " << height << " y = " << y << std::endl;
+        rg_cout << "Height = " << height << " y = " << y << Rinegine::Kernel::endl;
         exit(-1);
       }
       return matrix[y * width + x];
@@ -264,12 +264,12 @@ namespace Rinegine::Kernel {
     type& operator()(Kernel::vec2<size_t> pos) {
       if (pos.x >= width) {
         rg_cout << "ERROR! Width matrix loss then 'pos.x' in get(Kernel::vec2<size_t>pos)\n";
-        rg_cout << "Width = " << width << " pos.x = " << pos.x << std::endl;
+        rg_cout << "Width = " << width << " pos.x = " << pos.x << Rinegine::Kernel::endl;
         exit(-1);
       }
       if (pos.y >= height) {
         rg_cout << "ERROR! Height matrix loss then 'pos.y' in get(Kernel::vec2<size_t>pos)\n";
-        rg_cout << "Height = " << height << " pos.y = " << pos.y << std::endl;
+        rg_cout << "Height = " << height << " pos.y = " << pos.y << Rinegine::Kernel::endl;
         exit(-1);
       }
 
@@ -280,7 +280,7 @@ namespace Rinegine::Kernel {
         for (size_t j = 0; j < width;j++) {
           rg_cout << get(j, i) << " ";
         }
-        rg_cout << std::endl;
+        rg_cout << Rinegine::Kernel::endl;
       }
       
     }
@@ -739,7 +739,7 @@ namespace Rinegine::Kernel {
         }
         else {
           rg_cout << "ERROR! Size 3D matrix loss then 'i' in operator[](size_t i)\n";
-          rg_cout << "Size = " << matrix.size() << " | i = " << i << std::endl;
+          rg_cout << "Size = " << matrix.size() << " | i = " << i << Rinegine::Kernel::endl;
           exit(-1);
         }
       }
@@ -749,7 +749,7 @@ namespace Rinegine::Kernel {
         }
         else {
           rg_cout << "ERROR! Size 3D matrix loss then 'size + i' in operator[](size_t i)\n";
-          rg_cout << "Size = " << matrix.size() << " i = " << i << std::endl;
+          rg_cout << "Size = " << matrix.size() << " i = " << i << Rinegine::Kernel::endl;
           exit(-1);
         }
       }
@@ -758,17 +758,17 @@ namespace Rinegine::Kernel {
     type& get(size_t x, size_t y, size_t z) {
       if (x >= width) {
         rg_cout << "ERROR! Width matrix loss then 'x' in get(x,y,z)\n";
-        rg_cout << "Width = " << width << " x = " << x << std::endl;
+        rg_cout << "Width = " << width << " x = " << x << Rinegine::Kernel::endl;
         exit(-1);
       }
       if (y >= height) {
         rg_cout << "ERROR! Height matrix loss then 'y' in get(x,y,z)\n";
-        rg_cout << "Height = " << height << " y = " << y << std::endl;
+        rg_cout << "Height = " << height << " y = " << y << Rinegine::Kernel::endl;
         exit(-1);
       }
       if (z >= length) {
         rg_cout << "ERROR! Length matrix loss then 'z' in get(x,y,z)\n";
-        rg_cout << "Length = " << length << " z = " << x << std::endl;
+        rg_cout << "Length = " << length << " z = " << x << Rinegine::Kernel::endl;
         exit(-1);
       }
       return matrix[z * height * width + y * width + x];
@@ -776,17 +776,17 @@ namespace Rinegine::Kernel {
     type& get(Kernel::vec3<size_t>pos) {
       if (pos.x >= width) {
         rg_cout << "ERROR! Width matrix loss then 'pos.x' in get(Kernel::vec3<size_t> pos)\n";
-        rg_cout << "Width = " << width << " pos.x = " << pos.x << std::endl;
+        rg_cout << "Width = " << width << " pos.x = " << pos.x << Rinegine::Kernel::endl;
         exit(-1);
       }
       if (pos.y >= height) {
         rg_cout << "ERROR! Height matrix loss then 'pos.y' in get(Kernel::vec3<size_t> pos)\n";
-        rg_cout << "Height = " << height << " pos.y = " << pos.y << std::endl;
+        rg_cout << "Height = " << height << " pos.y = " << pos.y << Rinegine::Kernel::endl;
         exit(-1);
       }
       if (pos.z >= length) {
         rg_cout << "ERROR! Length matrix loss then 'pos.z' in get(Kernel::vec3<size_t> pos)\n";
-        rg_cout << "Length = " << length << " pos.z = " << pos.x << std::endl;
+        rg_cout << "Length = " << length << " pos.z = " << pos.x << Rinegine::Kernel::endl;
         exit(-1);
       }
       return matrix[pos.z * height * width + pos.y * width + pos.x];

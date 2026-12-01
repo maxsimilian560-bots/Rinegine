@@ -51,9 +51,9 @@ static_assert(true, "Rinegine Framework requires C++23 or higher.");
 
 
 
-#define rg_cout std::cout
+#define rg_cout (Rinegine::Kernel::g_cout)
 
-#define rg_cin std::cin
+#define rg_cin (Rinegine::Kernel::g_cin)
 #define RG_L
 
 

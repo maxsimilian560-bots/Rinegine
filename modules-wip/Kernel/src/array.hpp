@@ -20,7 +20,7 @@ namespace Rinegine {
     RawArray::RawArray(const RawArray& other) :data(nullptr), real_size(0), size(0) {
       resize(other.size);
       if (size > 0) [[likely]] {
-        std::memcpy(data, other.data, size);
+        __builtin_memcpy(data, other.data, size);
       }
     }
 
@@ -47,7 +47,7 @@ namespace Rinegine {
     }
     RawArray& RawArray::operator=(RawArray&& other) noexcept {
       if (this == &other) [[unlikely]] return *this;
-      RG_LOG_LOCK_MEM(std::format("RawArray operator=: {:d} size deallocate", RawArray::size));
+      RG_LOG_LOCK_MEM(Buffer<256>("RawArray operator=: {:d} size deallocate", RawArray::size));
       Kernel::Allocator::GetDefault().deallocate(data);
       data = other.data;
       real_size = other.real_size;
@@ -65,10 +65,10 @@ namespace Rinegine {
       else {
         size_t backsize = RawArray::size;
         BYTE* ndata = Kernel::Allocator::GetDefault().allocate(nreal_size);
-        RG_LOG_LOCK_MEM(std::format("RawArray resize: {:d} size allocate", backsize));
+        RG_LOG_LOCK_MEM(Buffer<256>("RawArray resize: {:d} size allocate", backsize));
         if (data != nullptr)
           memcpy(ndata, data, size);
-        RG_LOG_LOCK_MEM(std::format("RawArray resize: {:d} size deallocate", RawArray::size));
+        RG_LOG_LOCK_MEM(Buffer<256>("RawArray resize: {:d} size deallocate", RawArray::size));
         Kernel::Allocator::GetDefault().deallocate(data);
         real_size = nreal_size;
         size = nsize;
@@ -80,10 +80,10 @@ namespace Rinegine {
       if (real_size < nreal_size) {
         size_t backsize = RawArray::size;
         BYTE* ndata = Kernel::Allocator::GetDefault().allocate(nreal_size);
-        RG_LOG_LOCK_MEM(std::format("RawArray resize: {:d} size allocate", backsize));
+        RG_LOG_LOCK_MEM(Buffer<256>("RawArray resize: {:d} size allocate", backsize));
         if (data != nullptr)
           memcpy(ndata, data, size);
-        RG_LOG_LOCK_MEM(std::format("RawArray reserve: {:d} size deallocate", RawArray::size));
+        RG_LOG_LOCK_MEM(Buffer<256>("RawArray reserve: {:d} size deallocate", RawArray::size));
         Kernel::Allocator::GetDefault().deallocate(data);
         real_size = nreal_size;
         data = ndata;
@@ -92,10 +92,10 @@ namespace Rinegine {
     // BYTE& RawArray::operator[](size_t i) {
     //   if (i >= size) {
     //     if (i >= real_size) {
-    //       RG_LOG_CRITICAL(std::format("RG::K::Array index error: iterator {:d} > real size {:d}", i, real_size));
+    //       RG_LOG_CRITICAL(Buffer<256>("RG::K::Array index error: iterator {:d} > real size {:d}", i, real_size));
     //     }
     //     else {
-    //       RG_LOG_WARNING(std::format("RG::K::Array index error: iterator {:d} > size {:d}", i, size));
+    //       RG_LOG_WARNING(Buffer<256>("RG::K::Array index error: iterator {:d} > size {:d}", i, size));
     //     }
     //   }
     //   return data[i];
@@ -103,10 +103,10 @@ namespace Rinegine {
     // const BYTE& RawArray::operator[](size_t i) const {
     //   if (i >= size) {
     //     if (i >= real_size) {
-    //       RG_LOG_CRITICAL(std::format("RG::K::Array index error: iterator {:d} > real size {:d}", i, real_size));
+    //       RG_LOG_CRITICAL(Buffer<256>("RG::K::Array index error: iterator {:d} > real size {:d}", i, real_size));
     //     }
     //     else {
-    //       RG_LOG_WARNING(std::format("RG::K::Array index error: iterator {:d} > size {:d}", i, size));
+    //       RG_LOG_WARNING(Buffer<256>("RG::K::Array index error: iterator {:d} > size {:d}", i, size));
     //     }
     //   }
     //   return data[i];
@@ -135,7 +135,7 @@ namespace Rinegine {
     }
     RawArray::~RawArray() {
       if (data != nullptr) {
-        RG_LOG_LOCK_MEM(std::format("RawArray delete: {:d} size deallocate", RawArray::size));
+        RG_LOG_LOCK_MEM(Buffer<256>("RawArray delete: {:d} size deallocate", RawArray::size));
         Kernel::Allocator::GetDefault().deallocate(data);
       }
     }

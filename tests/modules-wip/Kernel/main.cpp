@@ -76,6 +76,7 @@ namespace Rinegine::Kernel::Tests {
 #include "test_atomic.hpp"
 #include "test_mutex.hpp"
 #include "test_thread.hpp"
+#include "test_format.hpp"
 
 // Strong override of the weak EarlyInit() from src/earlyinit.hpp; the
 // library's constructor(101) must call it before main() starts.

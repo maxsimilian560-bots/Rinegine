@@ -13,7 +13,7 @@ namespace Rinegine::Kernel {
   inline bool IsColorSupported() noexcept {
 #ifdef RG_SYS_LINUX
     if (!isatty(1)) return false;
-    const char* term = std::getenv("TERM");
+    const char* term = ::getenv("TERM");
     if (term && std::string_view(term) == "dumb") return false;
     return true;
 #elif defined(RG_SYS_WINDOWS)

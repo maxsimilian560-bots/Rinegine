@@ -196,17 +196,17 @@ namespace Rinegine {
       bool operator==(const Base_String& other) const {
         if (size() != other.size())
           return false;
-        return std::strcmp(c_str(), other.c_str()) == 0;
+        return __builtin_strcmp(c_str(), other.c_str()) == 0;
       }
 
       bool operator==(const type* str) const {
         if (str == nullptr)
           return false;
-        return std::strcmp(c_str(), str) == 0;
+        return __builtin_strcmp(c_str(), str) == 0;
       }
 
       bool operator<(const Base_String& other) const {
-        return std::strcmp(c_str(), other.c_str()) < 0;
+        return __builtin_strcmp(c_str(), other.c_str()) < 0;
       }
       bool operator!=(const Base_String& other) const { return !(*this == other); }
       bool operator!=(const type* str) const { return !(*this == str); }
@@ -218,7 +218,7 @@ namespace Rinegine {
       }
       size_t find(const type* needle, size_t pos = 0) const {
         if (needle == nullptr) return npos;
-        size_t nlen = std::strlen(needle);
+        size_t nlen = __builtin_strlen(needle);
         if (nlen == 0) return pos <= size() ? pos : npos;
         if (pos + nlen > size()) return npos;
         const type* hit = Algo::search(c_str() + pos, c_str() + size(),
@@ -238,13 +238,13 @@ namespace Rinegine {
       }
       bool starts_with(const Base_String& prefix) const {
         return prefix.size() <= size() &&
-          std::memcmp(c_str(), prefix.c_str(), prefix.size() * sizeof(type)) == 0;
+          __builtin_memcmp(c_str(), prefix.c_str(), prefix.size() * sizeof(type)) == 0;
       }
       bool starts_with(const type* prefix) const {
         if (prefix == nullptr) return false;
-        size_t nlen = std::strlen(prefix);
+        size_t nlen = __builtin_strlen(prefix);
         return nlen <= size() &&
-          std::memcmp(c_str(), prefix, nlen * sizeof(type)) == 0;
+          __builtin_memcmp(c_str(), prefix, nlen * sizeof(type)) == 0;
       }
       bool contains(const Base_String& needle) const { return find(needle) != npos; }
       bool contains(const type* needle) const { return find(needle) != npos; }
@@ -363,7 +363,7 @@ namespace Rinegine {
         m_buffer.reserve(in.size() + 1);
         m_buffer.resize(in.size());
         if (!in.empty()) {
-          std::memcpy(m_buffer.data(), in.data(), in.size());
+          __builtin_memcpy(m_buffer.data(), in.data(), in.size());
         }
         m_buffer[m_buffer.size()] = '\0';
         return *this;
@@ -459,7 +459,7 @@ namespace Rinegine {
       bool is_negative = false;
       uint64_t absolute_value = 0;
 
-      if constexpr (std::is_signed_v<IntegerType>) {
+      if constexpr (__is_signed(IntegerType)) {
         if (value < 0) {
           is_negative = true;
           absolute_value = static_cast<uint64_t>(-(value + 1)) + 1;
@@ -494,9 +494,9 @@ namespace Rinegine {
 
     // Floating-point overloads (shortest round-trip representation).
     template <typename FloatType>
-      requires std::is_floating_point_v<FloatType>
+      requires __is_floating_point(FloatType)
     inline Base_String<char> to_string(FloatType value) {
-      return Base_String<char>(std::format("{}", value).c_str());
+      return Base_String<char>(Buffer<256>("{}", value).c_str());
     }
 
     // typedef Base_String<char> String;

@@ -36,16 +36,16 @@
 
 #ifdef RG_UTF
 
-#define rg_cout std::wcout
+#define rg_cout (Rinegine::Kernel::g_cout)
 
-#define rg_cin std::wcin
+#define rg_cin (Rinegine::Kernel::g_cin)
 
 #define RG_L L""
 #else
 
-#define rg_cout std::cout
+#define rg_cout (Rinegine::Kernel::g_cout)
 
-#define rg_cin std::cin
+#define rg_cin (Rinegine::Kernel::g_cin)
 
 #define RG_L
 #endif

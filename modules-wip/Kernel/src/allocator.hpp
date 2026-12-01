@@ -17,7 +17,7 @@ namespace Rinegine::Kernel {
 
 
 
-  const std::size_t low_level::CACHE_LINE_SIZE = CACHE_LINE_SIZE_BYTE;
+  const size_t low_level::CACHE_LINE_SIZE = CACHE_LINE_SIZE_BYTE;
 
   static_assert((low_level::CACHE_LINE_SIZE& (low_level::CACHE_LINE_SIZE - 1)) == 0, "CACHE_LINE_SIZE must be a power of 2");
 
@@ -144,7 +144,7 @@ namespace Rinegine::Kernel {
     while (!(ptr > head && ptr < ((ChainNode*)head)->end)) {
       head = ((ChainNode*)head)->prev;
       if (head == nullptr) [[unlikely]] {
-        RG_LOG_LOCK_WARN(std::format("deallocate get a ptr, but this allocator hasn't this"));
+        RG_LOG_LOCK_WARN(Buffer<256>("deallocate get a ptr, but this allocator hasn't this"));
         return;
       }
     }

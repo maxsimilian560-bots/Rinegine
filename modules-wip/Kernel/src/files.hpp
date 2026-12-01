@@ -37,7 +37,7 @@ namespace Rinegine::Kernel {
 		if (path[0] == '"') {
 			path.erase(0, 1);
 			path.erase(path.size() - 1, 1);
-			rg_cout << std::endl << (path.c_str()) << std::endl;
+			rg_cout << Rinegine::Kernel::endl << (path.c_str()) << Rinegine::Kernel::endl;
 		}
 		Rinegine::Kernel::String text;
 

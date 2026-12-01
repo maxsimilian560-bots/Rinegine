@@ -9,8 +9,6 @@
  */
 
 
-#include <format>
-
 namespace Rinegine {
   namespace Kernel {
     template <size_t MAX_CAPACITY>
@@ -23,10 +21,11 @@ namespace Rinegine {
       }
 
       template <typename... Args>
-      Buffer(std::format_string<Args...> fmt, Args&&... args) {
-        auto [out, count] = std::format_to_n(reinterpret_cast<char*>(buf), MAX_CAPACITY - 1, fmt, std::forward<Args>(args)...);
-        *out = '\0';
-        current_size = (static_cast<size_t>(count) < MAX_CAPACITY - 1) ? static_cast<size_t>(count) : (MAX_CAPACITY - 1);
+      Buffer(const char* fmt, const Args&... args) {
+        const size_t count = FormatToN(reinterpret_cast<char*>(buf),
+          MAX_CAPACITY - 1, fmt, args...);
+        buf[count] = 0;
+        current_size = count;
       }
 
       void resize(size_t new_size) {
