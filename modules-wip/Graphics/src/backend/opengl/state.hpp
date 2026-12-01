@@ -26,6 +26,7 @@ namespace Rinegine::Graphics::OpenGL {
     }
 
     void SyncFixedFunctionMatrices() {
+#ifndef RG_OPENGL_ES
       State& s = GetState();
       if (!s.init || s.version >= 330) return;
       glMatrixMode(GL_PROJECTION);
@@ -33,6 +34,7 @@ namespace Rinegine::Graphics::OpenGL {
       glMatrixMode(GL_MODELVIEW);
       const mat4 mv = s.view * s.model;
       glLoadMatrixf(mv.ptr());
+#endif
     }
 
     void UploadMatrices() {

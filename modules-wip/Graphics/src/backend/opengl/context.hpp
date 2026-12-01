@@ -1,8 +1,12 @@
 #pragma once
 /**
  * @file
- * @brief OpenGL: контекст GLX (2.0 compat / 3.3 core / 4.6 core), Init/Shutdown,
- * Present, vsync, сведения о драйвере.
+ * @brief OpenGL: нейтральный Init/Shutdown/Present/SetVSync.
+ *
+ * Платформенный контекст (GLX/WGL/EGL) создаётся в context_*.hpp через
+ * detail::CreateContext/DestroyContext/SwapBuffers/SetVSyncPlatform. Общая
+ * часть Init (загрузчик функций, сведения о драйвере, встроенный шейдер,
+ * scratch VAO/VBO, состояние GL) платформенно-независима.
  * @author qwen4-max
  * @copyright Managed under the Rinemest License (see LICENSE file).
  * @ingroup GraphicsBackend
@@ -16,118 +20,19 @@ namespace Rinegine::Graphics::OpenGL {
       return state;
     }
 
-    /// Выбрать FBConfig с заданным MSAA (или без) и вернуть его визуал.
-    static GLXFBConfig ChooseFBConfig(Display* d, int screen, int msaa, XVisualInfo** out_vi) {
-      const int base[] = {
-        GLX_X_RENDERABLE, True,
-        GLX_DRAWABLE_TYPE, GLX_WINDOW_BIT,
-        GLX_RENDER_TYPE, GLX_RGBA_BIT,
-        GLX_DOUBLEBUFFER, True,
-        GLX_DEPTH_SIZE, 24,
-        GLX_STENCIL_SIZE, 8,
-        None
-      };
-      int count = 0;
-      GLXFBConfig* configs = glXChooseFBConfig(d, screen, base, &count);
-      if (!configs || count == 0) return nullptr;
-
-      GLXFBConfig best = nullptr;
-      int best_samples = -1;
-      for (int i = 0; i < count; ++i) {
-        int samples = 0, sample_buffers = 0;
-        glXGetFBConfigAttrib(d, configs[i], GLX_SAMPLES, &samples);
-        glXGetFBConfigAttrib(d, configs[i], GLX_SAMPLE_BUFFERS, &sample_buffers);
-        if (msaa > 0) {
-          if (sample_buffers && samples >= msaa && samples > best_samples) {
-            best = configs[i];
-            best_samples = samples;
-          }
-        }
-        else if (best == nullptr) {
-          best = configs[i];
-        }
-      }
-      if (!best && msaa > 0) best = configs[0]; // MSAA недоступен — берём первый
-      if (best && out_vi) *out_vi = glXGetVisualFromFBConfig(d, best);
-      XFree(configs);
-      return best;
-    }
-
   } // namespace detail
-
-  XVisualInfo* ChooseVisual(void* native_display, int msaa) {
-    Display* d = static_cast<Display*>(native_display);
-    if (!d) return nullptr;
-    XVisualInfo* vi = nullptr;
-    detail::ChooseFBConfig(d, DefaultScreen(d), msaa, &vi);
-    return vi;
-  }
 
   bool Init(const BackendInitParams& params) {
     using namespace detail;
     State& s = GetState();
     if (s.init) return true;
 
-    Display* d = static_cast<Display*>(params.native_display);
-    if (!d || params.native_window == nullptr) {
-      RG_LOGPOST_ERROR(Kernel::String("OpenGL::Init: native_display/native_window are required (X11/GLX)").c_str());
-      return false;
-    }
-    const int screen = DefaultScreen(d);
-    XVisualInfo* vi = nullptr;
-    GLXFBConfig fb = ChooseFBConfig(d, screen, params.msaa, &vi);
-    if (!fb || !vi) {
-      RG_LOGPOST_ERROR(Kernel::String("OpenGL::Init: no suitable GLX FBConfig/visual").c_str());
-      return false;
-    }
-
-    // Загрузить расширения GLX до создания контекста.
-    glXCreateContextAttribsARB =
-      reinterpret_cast<PFNGLXCREATECONTEXTATTRIBSARBPROC>(
-        glXGetProcAddressARB(reinterpret_cast<const GLubyte*>("glXCreateContextAttribsARB")));
-
-    GLXContext ctx = nullptr;
     uint32_t version = 0;
     bool core = false;
-
-    const uint32_t try_versions[3] = { 460, 330, 200 };
-    for (int i = 0; i < 3; ++i) {
-      const uint32_t want = params.gl_version != 0 ? params.gl_version : try_versions[i];
-      if (params.gl_version != 0 && i > 0) break; // явная версия — без fallback
-      if (want >= 330 && glXCreateContextAttribsARB) {
-        const int major = static_cast<int>(want / 100);
-        const int minor = static_cast<int>((want % 100) / 10);
-        const int attribs[] = {
-          GLX_CONTEXT_MAJOR_VERSION_ARB, major,
-          GLX_CONTEXT_MINOR_VERSION_ARB, minor,
-          GLX_CONTEXT_PROFILE_MASK_ARB, GLX_CONTEXT_CORE_PROFILE_BIT_ARB,
-          None
-        };
-        ctx = glXCreateContextAttribsARB(d, fb, nullptr, True, attribs);
-        if (ctx) { version = want; core = true; break; }
-      }
-      else if (want == 200) {
-        ctx = glXCreateContext(d, vi, nullptr, True);
-        if (ctx) { version = 200; core = false; break; }
-      }
-      if (params.gl_version != 0) break;
-    }
-    XFree(vi);
-    if (!ctx) {
-      RG_LOGPOST_ERROR(Kernel::String("OpenGL::Init: failed to create GLX context").c_str());
-      return false;
-    }
-    if (!glXMakeCurrent(d, static_cast<Window>(reinterpret_cast<uintptr_t>(params.native_window)), ctx)) {
-      RG_LOGPOST_ERROR(Kernel::String("OpenGL::Init: glXMakeCurrent failed").c_str());
-      glXDestroyContext(d, ctx);
-      return false;
-    }
+    if (!CreateContext(params, s.ctx, version, core)) return false;
 
     LoadGLFunctions();
 
-    s.display = d;
-    s.window = static_cast<Window>(reinterpret_cast<uintptr_t>(params.native_window));
-    s.context = ctx;
     s.version = version;
     s.core = core;
     s.width = params.width;
@@ -147,7 +52,7 @@ namespace Rinegine::Graphics::OpenGL {
     s.default_shader = CreateShader(DefaultShaderSource(version));
     if (s.default_shader == 0) {
       RG_LOGPOST_ERROR(Kernel::String("OpenGL::Init: default shader compilation failed").c_str());
-      glXDestroyContext(d, ctx);
+      DestroyContext(s.ctx);
       return false;
     }
     s.current_shader = s.default_shader;
@@ -164,7 +69,10 @@ namespace Rinegine::Graphics::OpenGL {
     glDepthFunc(GL_LEQUAL);
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+#ifndef RG_OPENGL_ES
+    // В ES мультисэмплинг задаётся EGL-конфигом, glEnable(GL_MULTISAMPLE) нет.
     if (params.msaa > 0) glEnable(GL_MULTISAMPLE);
+#endif
 
     glViewport(0, 0, static_cast<GLsizei>(params.width), static_cast<GLsizei>(params.height));
     SetVSync(params.vsync);
@@ -178,7 +86,6 @@ namespace Rinegine::Graphics::OpenGL {
     using namespace detail;
     State& s = GetState();
     if (!s.init) return;
-    glXMakeCurrent(s.display, None, nullptr);
     if (s.version >= 330) {
       glDeleteBuffers(1, &s.scratch_ebo);
       glDeleteBuffers(1, &s.scratch_vbo);
@@ -202,7 +109,7 @@ namespace Rinegine::Graphics::OpenGL {
     s.buffers.clear();
     s.fonts.clear();
     s.textures.clear();
-    glXDestroyContext(s.display, s.context);
+    DestroyContext(s.ctx);
     s = State{};
   }
 
@@ -212,7 +119,7 @@ namespace Rinegine::Graphics::OpenGL {
 
   void Present() {
     detail::State& s = detail::GetState();
-    if (s.init) glXSwapBuffers(s.display, s.window);
+    if (s.init) detail::SwapBuffers(s.ctx);
   }
 
   void SetVSync(bool on) {
@@ -220,11 +127,7 @@ namespace Rinegine::Graphics::OpenGL {
     State& s = GetState();
     s.vsync = on;
     if (!s.init) return;
-    const int interval = on ? 1 : 0;
-    if (glXSwapIntervalEXT)
-      glXSwapIntervalEXT(s.display, s.window, interval);
-    else if (glXSwapIntervalSGI)
-      glXSwapIntervalSGI(interval);
+    SetVSyncPlatform(s.ctx, on);
   }
 
 } // namespace Rinegine::Graphics::OpenGL

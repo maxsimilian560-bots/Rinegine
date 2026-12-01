@@ -5,8 +5,9 @@
  *
  * Профили: OpenGL 2.0 (compat, fixed-function + шейдеры), 3.3 core, 4.6 core.
  * Версия выбирается BackendInitParams::gl_version (200/330/460, 0 = авто:
- * пробуется 4.6 → 3.3 → 2.0). Контекст создаётся через GLX на нативном
- * окне X11 (этап платформы x11); Win32/WGL — этап win32.
+ * пробуется 4.6 → 3.3 → 2.0). Контекст платформенный: GLX (Linux X11),
+ * WGL (Win32), EGL/OpenGL ES 3.0 (Android — профиль всегда ES3,
+ * fixed-function отсутствует, RG_OPENGL_ES).
  *
  * Матрицы: три слота (model/view/projection) хранятся как статические mat4.
  * В профиле 2.0 слоты синхронизируются с fixed-function стеком GL; в 3.3+
@@ -33,9 +34,9 @@ namespace Rinegine::Graphics::OpenGL {
   /// Сведения о драйвере/версии.
   BackendInfo GetInfo();
 
-#ifndef RG_OPENGL_UNAVAILABLE
+#if !defined(_WIN32) && !defined(__ANDROID__)
   /// Выбрать XVisualInfo для окна (окно должно быть создано с этим визуалом).
-  /// Вызывается ДО Init платформой/тестом; nullptr при ошибке.
+  /// Вызывается ДО Init платформой/тестом; nullptr при ошибке. Только GLX.
   XVisualInfo* ChooseVisual(void* native_display, int msaa);
 #endif
 
@@ -148,7 +149,6 @@ namespace Rinegine::Graphics::OpenGL {
   /// Выключить клиентский массив.
   void DisableClientState(int array);
 
-#ifndef RG_OPENGL_UNAVAILABLE
   namespace detail {
     /// Запись шейдерной программы.
     struct ShaderRecord {
@@ -188,10 +188,8 @@ namespace Rinegine::Graphics::OpenGL {
     /// Внутреннее состояние бэкенда (одна штука на процесс).
     struct State {
       bool init = false;             ///< Init прошёл успешно
-      Display* display = nullptr;    ///< X11 display
-      Window window = 0;             ///< X11 window
-      GLXContext context = nullptr;  ///< GLX-контекст
-      uint32_t version = 0;          ///< 200/330/460
+      GLContext ctx;                 ///< платформенный контекст (GLX/WGL/EGL)
+      uint32_t version = 0;          ///< 200/330/460 (Android ES3: 330)
       bool core = false;             ///< core profile (3.3+)
       BackendInfo info;              ///< сведения о драйвере
       uint32_t width = 0, height = 0;///< размер поверхности
@@ -228,6 +226,5 @@ namespace Rinegine::Graphics::OpenGL {
     /// Настроить атрибуты вершин на scratch VBO (3.3+).
     void SetupVertexAttributes();
   } // namespace detail
-#endif // RG_OPENGL_UNAVAILABLE
 
 } // namespace Rinegine::Graphics::OpenGL

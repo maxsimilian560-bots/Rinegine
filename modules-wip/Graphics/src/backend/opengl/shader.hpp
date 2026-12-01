@@ -79,6 +79,43 @@ namespace Rinegine::Graphics::OpenGL {
 
   ShaderSource DefaultShaderSource(uint32_t version) {
     ShaderSource out;
+#ifdef RG_OPENGL_ES
+    // OpenGL ES 3.0: #version 300 es + precision (fixed-function отсутствует).
+    (void)version;
+    out.vertex =
+      "#version 300 es\n"
+      "precision highp float;\n"
+      "uniform mat4 projMat;\n"
+      "uniform mat4 viewMat;\n"
+      "uniform mat4 modelMat;\n"
+      "in vec3 inVertex;\n"
+      "in vec4 inColor;\n"
+      "in vec2 inTexCoord;\n"
+      "out vec4 color;\n"
+      "out vec2 texCoord;\n"
+      "void main() {\n"
+      "  color = inColor;\n"
+      "  texCoord = inTexCoord;\n"
+      "  gl_Position = projMat * viewMat * modelMat * vec4(inVertex, 1.0);\n"
+      "}\n";
+    out.fragment =
+      "#version 300 es\n"
+      "precision highp float;\n"
+      "uniform sampler2D tex_2d;\n"
+      "uniform int setTexture;\n"
+      "uniform int ColorSet;\n"
+      "in vec4 color;\n"
+      "in vec2 texCoord;\n"
+      "out vec4 Frag;\n"
+      "void main() {\n"
+      "  Frag = color;\n"
+      "  if (setTexture > 0) {\n"
+      "    Frag *= texture(tex_2d, texCoord);\n"
+      "    if (ColorSet == 1) Frag.rgb = color.rgb;\n"
+      "  }\n"
+      "}\n";
+    return out;
+#else
     if (version < 330) {
       out.vertex =
         "#version 120\n"
@@ -140,6 +177,7 @@ namespace Rinegine::Graphics::OpenGL {
         "  }\n"
         "}\n";
     }
+#endif
     return out;
   }
 

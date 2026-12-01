@@ -30,7 +30,9 @@ namespace Rinegine::Graphics::OpenGL {
     }
 
     /// Отрисовка клиентского массива через fixed-function (2.0).
+    /// В OpenGL ES fixed-function отсутствует — no-op (профиль всегда 3.3+).
     static void DrawClientFixed(DrawMode mode, const Vertex* vertices, size_t count) {
+#ifndef RG_OPENGL_ES
       // Fixed-function требует отсутствие активной shader-программы.
       if (glUseProgram) glUseProgram(0);
       SyncFixedFunctionMatrices();
@@ -42,6 +44,9 @@ namespace Rinegine::Graphics::OpenGL {
         glVertex3f(v.position.x, v.position.y, v.position.z);
       }
       glEnd();
+#else
+      (void)mode; (void)vertices; (void)count;
+#endif
     }
 
   } // namespace detail
@@ -86,6 +91,7 @@ namespace Rinegine::Graphics::OpenGL {
         DrawClientFixed(DrawMode::Triangles, verts, count);
       }
       else {
+#ifndef RG_OPENGL_ES
         if (glUseProgram) glUseProgram(0); // fixed-function путь
         SyncFixedFunctionMatrices();
         glBegin(GL_TRIANGLES);
@@ -96,6 +102,7 @@ namespace Rinegine::Graphics::OpenGL {
           glVertex3f(v.position.x, v.position.y, v.position.z);
         }
         glEnd();
+#endif
       }
       return;
     }
@@ -151,30 +158,51 @@ namespace Rinegine::Graphics::OpenGL {
 
   // --- legacy: клиентские массивы (профиль 2.0) ---
 
+  // Клиентские массивы (GL 1.1) отсутствуют в OpenGL ES — no-op.
   void VertexPointer(int size, int type, int stride, const void* pointer) {
+#ifndef RG_OPENGL_ES
     glVertexPointer(size, type, stride, pointer);
+#else
+    (void)size; (void)type; (void)stride; (void)pointer;
+#endif
   }
   void ColorPointer(int size, int type, int stride, const void* pointer) {
+#ifndef RG_OPENGL_ES
     glColorPointer(size, type, stride, pointer);
+#else
+    (void)size; (void)type; (void)stride; (void)pointer;
+#endif
   }
   void TexCoordPointer(int size, int type, int stride, const void* pointer) {
+#ifndef RG_OPENGL_ES
     glTexCoordPointer(size, type, stride, pointer);
+#else
+    (void)size; (void)type; (void)stride; (void)pointer;
+#endif
   }
   void EnableClientState(int array) {
+#ifndef RG_OPENGL_ES
     switch (array) {
       case 0: glEnableClientState(GL_VERTEX_ARRAY); break;
       case 1: glEnableClientState(GL_COLOR_ARRAY); break;
       case 2: glEnableClientState(GL_TEXTURE_COORD_ARRAY); break;
       default: break;
     }
+#else
+    (void)array;
+#endif
   }
   void DisableClientState(int array) {
+#ifndef RG_OPENGL_ES
     switch (array) {
       case 0: glDisableClientState(GL_VERTEX_ARRAY); break;
       case 1: glDisableClientState(GL_COLOR_ARRAY); break;
       case 2: glDisableClientState(GL_TEXTURE_COORD_ARRAY); break;
       default: break;
     }
+#else
+    (void)array;
+#endif
   }
 
 } // namespace Rinegine::Graphics::OpenGL

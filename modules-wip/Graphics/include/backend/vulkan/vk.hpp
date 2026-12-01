@@ -7,6 +7,10 @@
  * (софтверный драйвер llvmpipe для headless-тестов), shaderc
  * (libshaderc_shared — runtime-компиляция GLSL → SPIR-V).
  *
+ * Поверхность платформенная: VK_KHR_xlib_surface (Linux),
+ * VK_KHR_win32_surface (Win32), VK_KHR_android_surface (Android) —
+ * см. detail::PlatformSurfaceExtension / CreatePlatformSurface.
+ *
  * Конвенции: универсальный API принимает матрицы в GL-конвенции
  * (z ∈ [-1,1], Y вверх); бэкенд сам приводит их к Vulkan (Y-flip +
  * z ∈ [0,1]) при загрузке в UBO — см. detail::ClipFix.
@@ -16,20 +20,59 @@
  * @ingroup GraphicsBackend
  */
 
-#if defined(_WIN32) || defined(__ANDROID__)
-  // Win32-поверхность (VK_KHR_win32_surface) и Android-поверхность
-  // (VK_KHR_android_surface) — этапы платформ win32/android; до тех пор
-  // бэкенд Vulkan на этих ОС — заглушка. Desktop-Linux использует Xlib.
-  #define RG_VULKAN_UNAVAILABLE 1
+#include <vulkan/vulkan.h>
+#if defined(_WIN32)
+  // Win32-поверхность (VK_KHR_win32_surface).
+  #include <windows.h>
+  #include <vulkan/vulkan_win32.h>
+#elif defined(__ANDROID__)
+  // Android-поверхность (VK_KHR_android_surface).
+  #include <android/native_window.h>
+  #include <vulkan/vulkan_android.h>
 #else
-  #include <vulkan/vulkan.h>
+  // Desktop-Linux: Xlib-поверхность (VK_KHR_xlib_surface).
   #include <vulkan/vulkan_xlib.h>
-  #include <shaderc/shaderc.h>
 #endif
+#include <shaderc/shaderc.h>
 
-#ifndef RG_VULKAN_UNAVAILABLE
 namespace Rinegine::Graphics::Vulkan {
   namespace detail {
+
+    /// Имя платформенного расширения поверхности (VK_KHR_*_surface).
+    inline const char* PlatformSurfaceExtension() {
+#if defined(_WIN32)
+      return VK_KHR_WIN32_SURFACE_EXTENSION_NAME;
+#elif defined(__ANDROID__)
+      return VK_KHR_ANDROID_SURFACE_EXTENSION_NAME;
+#else
+      return VK_KHR_XLIB_SURFACE_EXTENSION_NAME;
+#endif
+    }
+
+    /// Создать платформенную поверхность на нативном окне.
+    /// Win32: native_display=HINSTANCE, native_window=HWND.
+    /// Android: native_window=ANativeWindow*. Linux: Display* + Window.
+    inline bool CreatePlatformSurface(VkInstance inst, const BackendInitParams& p,
+                                      VkSurfaceKHR& out) {
+#if defined(_WIN32)
+      VkWin32SurfaceCreateInfoKHR sci{};
+      sci.sType = VK_STRUCTURE_TYPE_WIN32_SURFACE_CREATE_INFO_KHR;
+      sci.hinstance = static_cast<HINSTANCE>(p.native_display);
+      sci.hwnd = static_cast<HWND>(p.native_window);
+      return vkCreateWin32SurfaceKHR(inst, &sci, nullptr, &out) == VK_SUCCESS;
+#elif defined(__ANDROID__)
+      VkAndroidSurfaceCreateInfoKHR sci{};
+      sci.sType = VK_STRUCTURE_TYPE_ANDROID_SURFACE_CREATE_INFO_KHR;
+      sci.window = static_cast<ANativeWindow*>(p.native_window);
+      return vkCreateAndroidSurfaceKHR(inst, &sci, nullptr, &out) == VK_SUCCESS;
+#else
+      VkXlibSurfaceCreateInfoKHR sci{};
+      sci.sType = VK_STRUCTURE_TYPE_XLIB_SURFACE_CREATE_INFO_KHR;
+      sci.dpy = static_cast<Display*>(p.native_display);
+      sci.window = static_cast<Window>(reinterpret_cast<uintptr_t>(p.native_window));
+      return vkCreateXlibSurfaceKHR(inst, &sci, nullptr, &out) == VK_SUCCESS;
+#endif
+    }
 
     inline constexpr uint32_t MaxFramesInFlight = 2;
 
@@ -90,8 +133,8 @@ namespace Rinegine::Graphics::Vulkan {
     /// Внутреннее состояние бэкенда.
     struct State {
       bool init = false;
-      Display* display = nullptr;
-      Window window = 0;
+      void* native_display = nullptr; ///< платформенный дисплей (Display*/HINSTANCE)
+      void* native_window = nullptr;  ///< платформенное окно (Window/HWND/ANativeWindow*)
       uint32_t width = 0, height = 0;
       bool vsync = true;
       BackendInfo info;
@@ -224,4 +267,3 @@ namespace Rinegine::Graphics::Vulkan {
 
   } // namespace detail
 } // namespace Rinegine::Graphics::Vulkan
-#endif // RG_VULKAN_UNAVAILABLE

@@ -39,7 +39,7 @@
   <table class="params">
     <tr><th>Модуль</th><th>Linux</th><th>Windows (MinGW)</th><th>Android (NDK)</th><th>Скрипт</th></tr>
     <tr><td>Kernel</td><td>нативно + тесты</td><td>полный Kernel.cpp ✔</td><td>полный Kernel.cpp ✔</td><td><code>tests/modules-wip/Kernel/kernel_cross_check.sh</code></td></tr>
-    <tr><td>Graphics</td><td>нативно + тесты (Xvfb)</td><td>полный Graphics.cpp (D3D11) ✔</td><td>полный Graphics.cpp + platform probe ✔</td><td><code>mingw_check.sh</code> / <code>android_check.sh</code></td></tr>
+    <tr><td>Graphics</td><td>нативно + тесты (Xvfb)</td><td>полный Graphics.cpp (D3D11 + WGL + Vulkan) + Win32 probe ✔</td><td>полный Graphics.cpp (EGL/GLES3 + Vulkan) + platform probe ✔</td><td><code>mingw_check.sh</code> / <code>android_check.sh</code></td></tr>
     <tr><td>Sound</td><td>нативно + тесты (ALSA null)</td><td>полный Sound.cpp (WASAPI) ✔</td><td>полный Sound.cpp (AAudio) ✔</td><td><code>mingw_check.sh</code> / <code>android_check.sh</code></td></tr>
   </table>
   <p>Все чеки — <b>compile-only</b>: полноценный рантайм Windows требует
@@ -50,8 +50,8 @@
   <h2>Доступность бэкендов по платформам</h2>
   <table class="params">
     <tr><th>Бэкенд</th><th>Linux</th><th>Windows</th><th>Android</th></tr>
-    <tr><td>Graphics OpenGL</td><td>GLX ✔</td><td>заглушка (WGL — этап win32)</td><td>заглушка (EGL — этап android)</td></tr>
-    <tr><td>Graphics Vulkan</td><td>Xlib ✔</td><td>заглушка (Win32 surface — этап)</td><td>заглушка (VK-android — этап)</td></tr>
+    <tr><td>Graphics OpenGL</td><td>GLX ✔</td><td>WGL ✔ (desktop GL)</td><td>EGL / OpenGL ES 3.0 ✔</td></tr>
+    <tr><td>Graphics Vulkan</td><td>Xlib ✔</td><td>VK_KHR_win32_surface ✔</td><td>VK_KHR_android_surface ✔</td></tr>
     <tr><td>Graphics DirectX</td><td>заглушка</td><td>D3D11 ✔</td><td>заглушка</td></tr>
     <tr><td>Sound ALSA</td><td>✔ (null для headless)</td><td>заглушка</td><td>заглушка</td></tr>
     <tr><td>Sound WASAPI</td><td>заглушка</td><td>✔</td><td>заглушка</td></tr>
@@ -59,7 +59,50 @@
   </table>
   <p>Недоступный бэкенд собирается как безопасная заглушка
   (<code>Available() = false</code>, Init вежливо отказывает); модуль
-  остаётся работоспособным (offline-микшер Sound, software-путь Graphics).</p>
+  остаётся работоспособным (offline-микшер Sound, software-путь Graphics).
+  OpenGL и Vulkan более не заглушки на Win32/Android: реализованы
+  платформенные пути рендера (см. ниже).</p>
+
+  <h2>Платформенный слой окна</h2>
+  <table class="params">
+    <tr><th>Платформа</th><th>Пространство имён</th><th>Нативные хэндлы</th></tr>
+    <tr><td>Linux X11</td><td><code>Graphics::X11::Window</code></td><td><code>Display*</code> + <code>::Window</code></td></tr>
+    <tr><td>Linux Wayland</td><td><code>Graphics::Wayland::Window</code></td><td><code>wl_display*</code> + <code>wl_surface*</code></td></tr>
+    <tr><td>Windows</td><td><code>Graphics::Win32::Window</code></td><td><code>HINSTANCE</code> + <code>HWND</code></td></tr>
+    <tr><td>Android</td><td><code>Graphics::Android::Window</code></td><td><code>ANativeWindow*</code> + <code>AInputQueue*</code></td></tr>
+  </table>
+  <p>Win32-окно — <code>CreateWindowExW</code> + message-loop
+  (<code>PeekMessage</code>), события WM_SIZE/WM_CLOSE/WM_KEY*/WM_MOUSE*/
+  WM_MOUSEWHEEL раскладываются в общую очередь <code>Event</code>
+  (контракт <code>platform/api.hpp</code>, как X11::Window). Fullscreen —
+  <code>WS_POPUP</code> на весь монитор, borderless — <code>WS_POPUP</code>.</p>
+
+  <h2>Кроссплатформенный рендер (этап win32/android)</h2>
+  <ul>
+    <li><b>OpenGL/WGL (Win32):</b> pixel format
+    (<code>ChoosePixelFormat</code>/<code>SetPixelFormat</code>), контекст
+    <code>wglCreateContextAttribsARB</code> (3.3+/4.6 core) с fallback на
+    compat <code>wglCreateContext</code>; функции GL 2.0+ грузятся через
+    <code>wglGetProcAddress</code> (opengl32.dll экспортирует только GL 1.1 —
+    вызовы через указатели <code>rg_*</code>); vsync —
+    <code>wglSwapIntervalEXT</code>.</li>
+    <li><b>OpenGL/EGL (Android):</b> <code>eglGetDisplay</code> →
+    <code>eglInitialize</code> → <code>eglChooseConfig</code>
+    (<code>EGL_OPENGL_ES3_BIT</code>) → <code>eglCreateWindowSurface</code>
+    (<code>ANativeWindow*</code>) → <code>eglCreateContext</code>
+    (<code>EGL_CONTEXT_CLIENT_VERSION=3</code>) → <code>eglMakeCurrent</code>;
+    vsync — <code>eglSwapInterval</code>. Профиль всегда ES3
+    (<code>RG_OPENGL_ES</code>): fixed-function (GL 1.1) в ES отсутствует —
+    legacy-пути выключены, встроенные шейдеры — <code>#version 300 es</code>.</li>
+    <li><b>Vulkan:</b> поверхность создаётся платформенным хелпером
+    <code>CreatePlatformSurface</code> — <code>vkCreateXlibSurfaceKHR</code>
+    (Linux), <code>vkCreateWin32SurfaceKHR</code> (Win32),
+    <code>vkCreateAndroidSurfaceKHR</code> (Android); расширение поверхности
+    выбирается <code>PlatformSurfaceExtension()</code>.</li>
+    <li>Guard'ы <code>RG_OPENGL_UNAVAILABLE</code> /
+    <code>RG_VULKAN_UNAVAILABLE</code> удалены — бэкенды компилируются на всех
+    трёх платформах; заглушки OpenGL/Vulkan убраны.</li>
+  </ul>
 
   <h2>Найденные и исправленные проблемы</h2>
   <ul>
@@ -73,8 +116,10 @@
     <li><code>Open(std::wstring)</code> — перегрузка без объявления →
     добавлено объявление под <code>RG_SYS_WINDOWS</code>.</li>
     <li>OpenGL/Vulkan guard'ы (<code>RG_OPENGL_UNAVAILABLE</code> /
-    <code>RG_VULKAN_UNAVAILABLE</code>) расширены на <code>__ANDROID__</code>
-    → полный Graphics.cpp компилируется под NDK.</li>
+    <code>RG_VULKAN_UNAVAILABLE</code>) сначала расширены на
+    <code>__ANDROID__</code>, а на этапе win32/android — полностью удалены:
+    реализованы WGL/EGL-контексты и Win32/Android-поверхности Vulkan,
+    fixed-function пути выключены для OpenGL ES (<code>RG_OPENGL_ES</code>).</li>
   </ul>
 
   <h2>Статус модулей-заглушек</h2>
@@ -95,8 +140,11 @@
   <code>safe_allocator</code>, 8 кейсов).</p>
 
   <div class="note">Итог: ядро, Graphics и Sound компилируются под все три
-  платформы; рантайм проверен на Linux. Windows/Android-рантайм и
-  EGL/WGL/VK-android бэкенды — следующие этапы. Команды чеков:
+  платформы; рантайм проверен на Linux (Graphics 100/100 SSE2+AVX под Xvfb,
+  Kernel 275, Sound 76). Графика Win32 (WGL + VK_KHR_win32_surface) и Android
+  (EGL/GLES3 + VK_KHR_android_surface) реализована и проверяется
+  <b>compile-only</b> (MinGW/NDK); полноценный Windows/Android-рантайм
+  требует Windows / устройства. Команды чеков:
   <code>tests/modules-wip/Kernel/kernel_cross_check.sh</code>,
   <code>tests/modules-wip/Graphics/{mingw,android}_check.sh</code>,
   <code>tests/modules-wip/Sound/{mingw,android}_check.sh</code>.</div>

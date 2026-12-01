@@ -28,9 +28,9 @@ namespace Rinegine::Graphics {
 
   /// Идентификатор бэкенда рендера.
   enum class Api {
-    OpenGL,   ///< OpenGL 2.0/3.3/4.6 (GLX)
-    Vulkan,   ///< Vulkan 1.x (Xlib surface)
-    DirectX   ///< Direct3D 11 (Win32; на Linux — заглушка)
+    OpenGL,   ///< OpenGL 2.0/3.3/4.6 (GLX/WGL) или ES3 (EGL, Android)
+    Vulkan,   ///< Vulkan 1.x (Xlib/Win32/Android surface)
+    DirectX   ///< Direct3D 11 (Win32; на Linux/Android — заглушка)
   };
 
   /// Имя бэкенда ("OpenGL"/"Vulkan"/"DirectX").

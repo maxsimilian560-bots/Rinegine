@@ -5,6 +5,29 @@
 Ветка `main` и релизные теги не трогаются. Хеши — после чистки истории
 (старые хеши до 2026-11-28 недействительны).
 
+# [0.3.0/crossplatform-graphics] — 2026-12-01 (`HEAD`)
+
+## ADD
+
+> Кроссплатформенная графика (пункт №1 бэклога улучшений): Win32 + Android путь рендера
+
+- **Платформа Win32** — `Graphics/include/platform/win32/window.hpp` (`Graphics::Win32::Window`, header-only): `CreateWindowExW` + message-loop (`PeekMessageW`/`DispatchMessageW`), оконная процедура раскладывает WM_SIZE/WM_CLOSE/WM_KEYDOWN/WM_KEYUP/WM_MOUSEMOVE/WM_*BUTTON/WM_MOUSEWHEEL в общую очередь `Event` (контракт `platform/api.hpp`, как `X11::Window`). Fullscreen — `WS_POPUP` на весь монитор (`GetMonitorInfoW`), borderless — `WS_POPUP`; `set_title`/`resize`/`set_fullscreen`/`show`/`hide`. Нативные хэндлы: `native_display()` = `HINSTANCE`, `native_window()` = `HWND`. Заголовок UTF-8 → UTF-16 конвертером ядра. `platform/set.hpp` подключает win32 под `_WIN32`.
+- **OpenGL/WGL (Win32)** — `src/backend/opengl/context_wgl.hpp`: pixel format (`ChoosePixelFormat`/`SetPixelFormat`, double-buffer RGBA8 depth24 stencil8), контекст `wglCreateContextAttribsARB` (4.6→3.3 core) с fallback на compat `wglCreateContext` (2.0); временный контекст для загрузки `wglGetProcAddress`; vsync `wglSwapIntervalEXT`. Функции GL 2.0+ вызываются через указатели `rg_*` (макросы-ремапы `gl*`→`rg_gl*`): opengl32.dll экспортирует только GL 1.1.
+- **OpenGL/EGL (Android)** — `src/backend/opengl/context_egl.hpp`: `eglGetDisplay(EGL_DEFAULT_DISPLAY)`→`eglInitialize`→`eglChooseConfig` (`EGL_OPENGL_ES3_BIT`, RGBA8 depth24 stencil8)→`eglCreateWindowSurface` (`ANativeWindow*`)→`eglBindAPI(EGL_OPENGL_ES_API)`→`eglCreateContext` (`EGL_CONTEXT_CLIENT_VERSION=3`)→`eglMakeCurrent`; vsync `eglSwapInterval`. Профиль всегда ES3 (`version=330`).
+- **OpenGL ES 3.0** — `RG_OPENGL_ES` (Android): fixed-function (GL 1.1) в ES отсутствует — legacy-пути (`SyncFixedFunctionMatrices`, `DrawClientFixed`, клиентские массивы, legacy-ветки DrawMesh/DrawText) выключены гардами; `GL_LUMINANCE`/`GL_MULTISAMPLE` заменены core-форматами/EGL-конфигом; встроенные шейдеры — `#version 300 es` + `precision highp float` (`DefaultShaderSource`/`TextFragmentSource`).
+- **Vulkan Win32/Android поверхности** — `vk.hpp`: `PlatformSurfaceExtension()` + `CreatePlatformSurface()` (`vkCreateWin32SurfaceKHR` / `vkCreateAndroidSurfaceKHR` / `vkCreateXlibSurfaceKHR`); `Vulkan::Init` использует платформенный хелпер, State хранит нейтральные `native_display`/`native_window`.
+- Платформенный контекст GL абстрагирован: `gl.hpp` — заголовки GLX/WGL/EGL+GLES3, `GLContext` (нативные хэндлы), `GetGLProcAddress`; `context_glx.hpp`/`context_wgl.hpp`/`context_egl.hpp` — `CreateContext`/`DestroyContext`/`SwapBuffers`/`SetVSyncPlatform`; нейтральный `context.hpp` — Init/Shutdown/Present/SetVSync. Загрузчик `LoadGLFunctions` платформенный (`decltype(rg_*)`).
+- Кросс-чеки Graphics расширены: `mingw_check.sh` — Win32 platform probe + полный Graphics.cpp (D3D11+WGL+Vulkan) + проверка символов (`D3D11CreateDevice`/`vkCreateWin32SurfaceKHR`/`wglCreateContext`); `android_check.sh` — platform probe + полный Graphics.cpp (EGL/GLES3+Vulkan) + символы (`eglGetDisplay`/`eglCreateContext`/`vkCreateAndroidSurfaceKHR`). NDK: shaderc через локальный symlink (без host glibc).
+
+## REMOVE
+
+- Guard'ы `RG_OPENGL_UNAVAILABLE`/`RG_VULKAN_UNAVAILABLE` удалены — OpenGL/Vulkan компилируются на Linux/Win32/Android; заглушки `src/backend/opengl/stub.hpp` и `src/backend/vulkan/stub.hpp` удалены (более не используются).
+
+## CHORE
+
+- Проверено (compile-only Win/Android, рантайм Linux): Graphics mingw_check rc=0 + android_check rc=0 (символы реальных бэкендов присутствуют, Win32-символы отсутствуют в Android-объекте); **Graphics 100/100 (SSE2+AVX)** под Xvfb, **Kernel 275/275**, **Sound 76/76** после чистой пересборки; Linux GLX/Xlib без регрессий. doxygen 0 ошибок, docs-html 0 битых ссылок; `basics/crossplatform.html` обновлён (Win32/Android — не заглушки, платформенный слой окна, кроссплатформенный рендер).
+- Ограничения (compile-only): WGL MSAA — best-effort (базовый `ChoosePixelFormat`); рантайм Windows/Android требует Windows / устройства и проверяется пользователем отдельно.
+
 # [0.3.0/wip-removal] — 2026-12-01 (`fc536b6` и далее)
 
 ## REMOVE

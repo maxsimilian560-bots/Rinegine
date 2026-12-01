@@ -343,17 +343,22 @@ namespace Rinegine::Graphics::Vulkan {
     using namespace detail;
     State& s = GetState();
     if (s.init) return true;
-    Display* d = static_cast<Display*>(params.native_display);
-    if (!d || params.native_window == nullptr) {
-      RG_LOGPOST_ERROR(Kernel::String("Vulkan::Init: native_display/native_window are required (X11)").c_str());
+    if (params.native_window == nullptr) {
+      RG_LOGPOST_ERROR(Kernel::String("Vulkan::Init: native_window is required").c_str());
       return false;
     }
+#if !defined(_WIN32) && !defined(__ANDROID__)
+    if (params.native_display == nullptr) {
+      RG_LOGPOST_ERROR(Kernel::String("Vulkan::Init: native_display (Display*) is required (X11)").c_str());
+      return false;
+    }
+#endif
 
     VkApplicationInfo app{};
     app.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
     app.pApplicationName = "Rinegine";
     app.apiVersion = VK_API_VERSION_1_0;
-    const char* inst_ext[2] = { VK_KHR_SURFACE_EXTENSION_NAME, VK_KHR_XLIB_SURFACE_EXTENSION_NAME };
+    const char* inst_ext[2] = { VK_KHR_SURFACE_EXTENSION_NAME, PlatformSurfaceExtension() };
     VkInstanceCreateInfo ici{};
     ici.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
     ici.pApplicationInfo = &app;
@@ -369,12 +374,8 @@ namespace Rinegine::Graphics::Vulkan {
       return false;
     }
 
-    VkXlibSurfaceCreateInfoKHR sci{};
-    sci.sType = VK_STRUCTURE_TYPE_XLIB_SURFACE_CREATE_INFO_KHR;
-    sci.dpy = d;
-    sci.window = static_cast<Window>(reinterpret_cast<uintptr_t>(params.native_window));
-    if (vkCreateXlibSurfaceKHR(s.instance, &sci, nullptr, &s.surface) != VK_SUCCESS) {
-      RG_LOGPOST_ERROR(Kernel::String("Vulkan::Init: vkCreateXlibSurfaceKHR failed").c_str());
+    if (!CreatePlatformSurface(s.instance, params, s.surface)) {
+      RG_LOGPOST_ERROR(Kernel::String("Vulkan::Init: platform surface creation failed").c_str());
       vkDestroyInstance(s.instance, nullptr);
       s.instance = VK_NULL_HANDLE;
       return false;
@@ -446,8 +447,8 @@ namespace Rinegine::Graphics::Vulkan {
     }
     vkGetDeviceQueue(s.device, s.queue_family, 0, &s.queue);
 
-    s.display = d;
-    s.window = sci.window;
+    s.native_display = params.native_display;
+    s.native_window = params.native_window;
     s.width = params.width;
     s.height = params.height;
     s.vsync = params.vsync;

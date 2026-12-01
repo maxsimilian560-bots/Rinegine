@@ -24,8 +24,17 @@ namespace Rinegine::Graphics::OpenGL {
     }
 
     /// GL internal format / format / type для формата текстуры и профиля.
+    /// В OpenGL ES 3.0 всегда core-форматы (GL_LUMINANCE отсутствует).
     static void TextureFormats(TextureFormat fmt, bool core330,
                                GLint& internal, GLenum& format) {
+#ifdef RG_OPENGL_ES
+      (void)core330;
+      switch (fmt) {
+        case TextureFormat::R8: internal = GL_R8; format = GL_RED; break;
+        case TextureFormat::RGB8: internal = GL_RGB8; format = GL_RGB; break;
+        default: internal = GL_RGBA8; format = GL_RGBA; break;
+      }
+#else
       switch (fmt) {
         case TextureFormat::R8:
           internal = core330 ? GL_R8 : GL_LUMINANCE;
@@ -40,6 +49,7 @@ namespace Rinegine::Graphics::OpenGL {
           format = GL_RGBA;
           break;
       }
+#endif
     }
 
     static uint32_t FormatChannels(TextureFormat fmt) {

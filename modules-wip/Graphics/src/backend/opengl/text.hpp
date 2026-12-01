@@ -32,6 +32,20 @@ namespace Rinegine::Graphics::OpenGL {
 
     /// Фрагментный шейдер текста: alpha = u_color.a * растр атласа.
     static Kernel::String TextFragmentSource(uint32_t version) {
+#ifdef RG_OPENGL_ES
+      (void)version;
+      return
+        "#version 300 es\n"
+        "precision highp float;\n"
+        "uniform sampler2D tex_2d;\n"
+        "uniform vec4 u_color;\n"
+        "in vec4 color;\n"
+        "in vec2 texCoord;\n"
+        "out vec4 Frag;\n"
+        "void main() {\n"
+        "  Frag = vec4(u_color.rgb, u_color.a * texture(tex_2d, texCoord).r);\n"
+        "}\n";
+#else
       if (version < 330) {
         return
           "#version 120\n"
@@ -52,6 +66,7 @@ namespace Rinegine::Graphics::OpenGL {
         "void main() {\n"
         "  Frag = vec4(u_color.rgb, u_color.a * texture(tex_2d, texCoord).r);\n"
         "}\n";
+#endif
     }
 
     /// Найти/растеризовать глиф; false если глиф недоступен.
@@ -213,6 +228,7 @@ namespace Rinegine::Graphics::OpenGL {
     if (verts.empty()) return;
 
     if (s.version < 330) {
+#ifndef RG_OPENGL_ES
       if (glUseProgram) glUseProgram(0); // fixed-function путь
       SyncFixedFunctionMatrices();
       BindTexture(f.atlas, 0);
@@ -225,6 +241,7 @@ namespace Rinegine::Graphics::OpenGL {
       }
       glEnd();
       glDisable(GL_TEXTURE_2D);
+#endif
       return;
     }
 

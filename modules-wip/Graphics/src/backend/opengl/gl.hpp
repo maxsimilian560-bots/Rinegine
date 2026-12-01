@@ -1,7 +1,11 @@
 #pragma once
 /**
  * @file
- * @brief OpenGL: реализация загрузчика функций GL 2.0+ и GLX-расширений.
+ * @brief OpenGL: реализация загрузчика функций GL 2.0+.
+ *
+ * Адреса берутся через платформенный GetGLProcAddress (GLX/WGL/EGL).
+ * Контекстные расширения (glXCreateContextAttribsARB / wglCreateContextAttribsARB /
+ * eglSwapInterval) грузятся в платформенном слое контекста.
  * @author qwen4-max
  * @copyright Managed under the Rinemest License (see LICENSE file).
  * @ingroup GraphicsBackend
@@ -11,21 +15,11 @@ namespace Rinegine::Graphics::OpenGL {
   namespace detail {
 
     void LoadGLFunctions() {
+      // decltype(rg_##name) — тип указателя на функцию (не зависит от ремапов).
       #define RG_GL_LOAD(name) \
-        rg_##name = reinterpret_cast<decltype(&name)>( \
-          glXGetProcAddressARB(reinterpret_cast<const GLubyte*>(#name)));
+        rg_##name = reinterpret_cast<decltype(rg_##name)>(GetGLProcAddress(#name));
       RG_GL_FUNCS(RG_GL_LOAD)
       #undef RG_GL_LOAD
-
-      glXCreateContextAttribsARB =
-        reinterpret_cast<PFNGLXCREATECONTEXTATTRIBSARBPROC>(
-          glXGetProcAddressARB(reinterpret_cast<const GLubyte*>("glXCreateContextAttribsARB")));
-      glXSwapIntervalEXT =
-        reinterpret_cast<PFNGLXSWAPINTERVALEXTPROC>(
-          glXGetProcAddressARB(reinterpret_cast<const GLubyte*>("glXSwapIntervalEXT")));
-      glXSwapIntervalSGI =
-        reinterpret_cast<PFNGLXSWAPINTERVALSGIPROC>(
-          glXGetProcAddressARB(reinterpret_cast<const GLubyte*>("glXSwapIntervalSGI")));
     }
 
   } // namespace detail
