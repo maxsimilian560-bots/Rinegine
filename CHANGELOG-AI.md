@@ -5,6 +5,23 @@
 Ветка `main` и релизные теги не трогаются. Хеши — после чистки истории
 (старые хеши до 2026-11-28 недействительны).
 
+# [0.3.0/sound-formats] — 2026-12-01 (`ff670278` и далее)
+
+## ADD
+
+> MP3/FLAC в Sound без ffmpeg (пункт №3 бэклога) + vendor-build.py под dr_libs
+
+- **Sound MP3/FLAC**: `format/mp3.hpp` (`Mp3Decoder`, `LoadMp3`) и `format/flac.hpp` (`FlacDecoder`, `LoadFlac`) — стриминг `Read`/`Seek` по интерфейсу `Decoder`. `LoadAudio`/`OpenDecoder` диспетчеризуют по расширению `.mp3`/`.flac` (ветки добавлены в `vorbis.hpp`). Интерфейс `Decoder` расширяем — ffmpeg-бэкенд возможен позже без слома API.
+- **Вендор dr_libs**: `vendor/include/dr_libs/{dr_mp3.h,dr_flac.h}` (public domain / MIT-0, снапшот upstream mackron/dr_libs). Реализация `DR_MP3_IMPLEMENTATION`/`DR_FLAC_IMPLEMENTATION` — только в TU библиотеки (`RinegineLib`), пользовательские TU и Entity-интегратор получают декларации (без дубля символов, как со stb_vorbis). Системный ffmpeg не требуется; без std в обёртках.
+- **vendor-build.py**: `ensure_dr_libs()` (проверка наличия + загрузка из upstream при отсутствии) вызывается из `copy_header_libs()`; исправлен баг выбора компилятора в `--auto` (необъявленная `name`/`compiler_name`). cmake-путь glfw/freetype/glad и мульти-таргеты сохранены без изменений.
+- **.gitignore**: whitelist `!vendor/include/dr_libs/` — снапшот коммитится в форк (как stb).
+- **Тесты formats**: +7 кейсов — `flac_decode_tone` (lossless verbatim-тон 440 Гц, точное совпадение сэмплов + Гёрцель), `flac_stereo` (L440/R880), `flac_decoder_stream`, `mp3_decode_silence` (3 silent-кадра MPEG1 Layer3, 3456 кадров), `mp3_decoder_stream`, `mp3_flac_bad`, `load_audio_dispatch_mp3_flac`. Ассеты синтезируются в коде (FLAC STREAMINFO + VERBATIM-сабфреймы с CRC-8/16; MP3 silent-кадры) — без системных энкодеров. Sound **83/83**.
+- **Документация**: `docs-html/modules/sound/{formats,index}.html`, `modules/index.html`, `modules-wip/Sound/README.md` — MP3/FLAC (dr_libs, без ffmpeg), счёт тестов 83.
+
+## CHORE
+
+- Проверено после чистой пересборки: **Kernel 293/293**, **Graphics 100/100 (SSE2+AVX)** под Xvfb, **Sound 83/83**, **Entity 27/27**, **rgctl 73/73**; Sound mingw/android rc=0 (WASAPI/AAudio + dr_libs компилируются), Entity mingw/android rc=0; doxygen 0 ошибок; docs-html 175 ссылок / 0 битых. Исходники rgctl в форк не коммитятся.
+
 # [0.3.0/audit-gaps] — 2026-12-01 (`4156047d` и далее)
 
 ## ADD
