@@ -133,7 +133,7 @@ namespace Rinegine {
     };
 
     //[mem flags]
-    enum class MEM_FLAG :uint32_t {//[todo more]
+    enum class MEM_FLAG :uint32_t {
       //[MAIN AND SYSTEM]
       INIT = 1 << 0,
       IS_USED = 1 << 1,
@@ -221,7 +221,7 @@ namespace Rinegine {
 
       ptr->size = align;
       ptr->magic = RG_MAG_NUM;
-      ptr->flags = static_cast<uint32_t>(MEM_FLAG::IS_USED | MEM_FLAG::IS_POOL);//[todo | i think it should changing in time some time on time or on always (sor)]
+      ptr->flags = static_cast<uint32_t>(MEM_FLAG::IS_USED | MEM_FLAG::IS_POOL);
       return ptr;
     }
 

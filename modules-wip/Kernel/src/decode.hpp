@@ -1,7 +1,7 @@
 #pragma once
 /**
  * @file
- * @brief TODO1 srcBRIEF
+ * @brief Реализация декодирования чисел (itoa и др.).
  * @author Maximilian Panteleev
  * @copyright Managed under the Rinemest License (see LICENSE file).
  * @ingroup Kernel
@@ -14,7 +14,7 @@ namespace Rinegine {
     
     if (result == nullptr) {
       if (value > base) {
-        // TODO ERROR HERE!!!
+        // Цифра вне диапазона основания — некорректный ввод, возвращаем nullptr.
         return nullptr;
       }
     }

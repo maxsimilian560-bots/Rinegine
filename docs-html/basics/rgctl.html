@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rgctl — Rinegine</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    rgctl
+  </div><br>
+  <p><b>rgctl</b> — универсальный CLI экосистемы Rinegine, замена
+  <code>rgcmd</code>. Собирает проекты по тому же синтаксису
+  <code>.rgset</code>, инициализирует проекты, разбирает аргументы
+  универсальным FSM-лекстером. Бинарник: <code>bin/rgctl</code>.</p>
+
+  <h2>Команды</h2>
+  <table class="params">
+    <tr><th>Команда</th><th>Назначение</th></tr>
+    <tr><td><code>-h</code>, <code>--help</code></td><td>справка</td></tr>
+    <tr><td><code>-f &lt;path&gt;</code>, <code>--file</code>, <code>--build</code></td><td>сборка по .rgset (также слитно <code>-fpath</code>, <code>--file=path</code>, bare <code>file.rgset</code>)</td></tr>
+    <tr><td><code>--parse &lt;path&gt;</code></td><td>показать разбор .rgset</td></tr>
+    <tr><td><code>-rg</code>, <code>--rgset</code></td><td>справка по синтаксису .rgset</td></tr>
+    <tr><td><code>--init [--name N] [--target arch]</code></td><td>создать проект (main.cpp + .rgset + README)</td></tr>
+    <tr><td><code>--version</code></td><td>версия</td></tr>
+  </table>
+  <p>Неизвестная команда → подсказка «вы имели в виду …?» (префикс +
+  расстояние Левенштейна).</p>
+
+  <h2>Синтаксис .rgset (совместим с rgcmd)</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">set { mode { debug, console, createlib, static, shared, clear }, var { compilator = "clang++", source = "main.cpp", name = "proj", bit = 64, flags = "-g -std=c++23", include = "-I...", libs = "-L...", link = "-lrg-wip-kernel", run = false } }<span class="click-tooltip">Нажмите для копирования</span></code>
+  <p>Блоки <code>set</code> (overwrite) и <code>add</code> (append);
+  комментарии <code>//</code>; значения quoted/bare/число/bool; adjuster'ы
+  <code>{NAME}</code> <code>{BIT}</code> <code>{SOURCE}</code>
+  <code>{RINEGINE_FOL}</code> <code>{PROJECT_FOL}</code>. Режимы: debug
+  (<code>-DRG_DEBUG</code>), utf (<code>-DRG_UTF</code>), createlib+static
+  (<code>ar rc lib&lt;name&gt;.a</code>), createlib+shared
+  (<code>-fPIC -shared</code> → .so), console, clear. 32-bit:
+  <code>name32/flags32/compilator32</code>, <code>bit=32/all</code>.</p>
+
+  <h2>Примеры</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">rgctl -f linux-wkernel.rgset<span class="click-tooltip">Нажмите для копирования</span></code><br>
+  <code class="clickable-code" onclick="copyClickableText(this)">rgctl --init --name demo && rgctl -f demo/demo.rgset<span class="click-tooltip">Нажмите для копирования</span></code>
+
+  <h2>Сборка и тесты</h2>
+  <p>Исходники — в отдельном репозитории Rinemest/rgctl (без std, на
+  WIP-ядре). Сборка: <code>build.sh</code> (rgctl + тесты + Windows
+  <code>rgctl.exe</code> через MinGW). Тесты: <code>build/rgctl_tests</code>
+  — 73 кейса (лексер/CLI/парсер .rgset/build-движок).</p>
+
+  <div class="note">В форк Rinegine коммитится только бинарник
+  <code>bin/rgctl</code>; исходники rgctl живут в Rinemest и не
+  коммитятся в форк.</div>
+</div>
+</main>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

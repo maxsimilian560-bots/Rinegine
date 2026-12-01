@@ -1,18 +1,111 @@
 #pragma once
 /**
  * @file
- * @brief Implementation of the Map type
- * @todo Not implemented
+ * @brief Map<K,V> — хеш-таблица (метод цепочек) на Kernel::Array.
+ *
+ * Ассоциативный контейнер ключ→значение: Insert/Find/Contains/Remove/
+ * operator[]/Size/Clear. Хеширование через Util::Hash<K> (FNV-1a для
+ * строк), разрешение коллизий — цепочки в бакетах, автоматический
+ * rehash при load factor > 2. Без std.
+ *
  * @author Maximilian Panteleev
  * @copyright Managed under the Rinemest License (see LICENSE file).
  * @ingroup Kernel
  */
 
-
-
 namespace Rinegine {
   namespace Kernel {
-    
-    
+
+    namespace Util {
+      /// Хеш Kernel::String (FNV-1a по байтам).
+      template <>
+      struct Hash<Kernel::String> {
+        inline size_t operator()(const Kernel::String& key) const noexcept {
+          return static_cast<size_t>(Algo::fnv1a_bytes(key.c_str(), key.size()));
+        }
+      };
+    }
+
+    /// Ассоциативный массив ключ→значение (хеш-таблица, цепочки).
+    template <class K, class V, class Hash = Util::Hash<K>>
+    class Map {
+      struct Entry {
+        K key;
+        V value;
+      };
+      Array<Array<Entry>> buckets_;
+      size_t size_ = 0;
+      Hash hash_;
+
+      /// Перестроить бакеты под новую ёмкость.
+      void Rehash(size_t newcap) {
+        Array<Array<Entry>> newb;
+        newb.resize(newcap);
+        for (size_t i = 0; i < buckets_.size(); ++i)
+          for (size_t j = 0; j < buckets_[i].size(); ++j) {
+            const Entry& e = buckets_[i][j];
+            newb[hash_(e.key) % newcap].push_back(e);
+          }
+        buckets_ = static_cast<Array<Array<Entry>>&&>(newb);
+      }
+
+    public:
+      Map() { buckets_.resize(8); }
+
+      /// Число элементов.
+      size_t Size() const { return size_; }
+      /// Пуста ли таблица.
+      bool Empty() const { return size_ == 0; }
+
+      /// Найти значение по ключу; nullptr если нет.
+      V* Find(const K& key) {
+        if (buckets_.empty()) return nullptr;
+        Array<Entry>& b = buckets_[hash_(key) % buckets_.size()];
+        for (size_t i = 0; i < b.size(); ++i)
+          if (b[i].key == key) return &b[i].value;
+        return nullptr;
+      }
+      /// Найти (const).
+      const V* Find(const K& key) const {
+        if (buckets_.empty()) return nullptr;
+        const Array<Entry>& b = buckets_[hash_(key) % buckets_.size()];
+        for (size_t i = 0; i < b.size(); ++i)
+          if (b[i].key == key) return &b[i].value;
+        return nullptr;
+      }
+      /// Есть ли ключ.
+      bool Contains(const K& key) const { return Find(key) != nullptr; }
+
+      /// Вставить/обновить пару.
+      void Insert(const K& key, const V& value) {
+        if (V* p = Find(key)) { *p = value; return; }
+        if (size_ >= buckets_.size() * 2) Rehash(buckets_.size() * 2);
+        buckets_[hash_(key) % buckets_.size()].push_back(Entry{ key, value });
+        ++size_;
+      }
+
+      /// Доступ по ключу (вставляет V{} если нет).
+      V& operator[](const K& key) {
+        if (V* p = Find(key)) return *p;
+        Insert(key, V{});
+        return *Find(key);
+      }
+
+      /// Удалить ключ; true если был.
+      bool Remove(const K& key) {
+        if (buckets_.empty()) return false;
+        Array<Entry>& b = buckets_[hash_(key) % buckets_.size()];
+        for (size_t i = 0; i < b.size(); ++i)
+          if (b[i].key == key) { b.erase(i); --size_; return true; }
+        return false;
+      }
+
+      /// Очистить.
+      void Clear() {
+        for (size_t i = 0; i < buckets_.size(); ++i) buckets_[i].clear();
+        size_ = 0;
+      }
+    };
+
   }
 }

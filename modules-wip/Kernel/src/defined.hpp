@@ -1,7 +1,7 @@
 #pragma once
 /**
  * @file
- * @brief TODO1 srcBRIEF
+ * @brief Реализация EntryPoint/RG_CMD/системных утилит.
  * @author Maximilian Panteleev
  * @copyright Managed under the Rinemest License (see LICENSE file).
  * @ingroup Kernel
@@ -130,20 +130,21 @@ namespace Rinegine {
         (void)argc;
         (void)argv;
 
+        // Единая индексация на всех ОС: Arguments[0] = путь к программе,
+        // Arguments[1..argc-1] = реальные аргументы (argv[1..]).
         #ifdef RG_SYS_WINDOWS
-        Main::Arguments.resize((size_t)argc + 1);
-        for (int i = 1; i <= argc; i++) {
-          Main::Arguments[i] = argv[i - 1];
-        }
+        Main::Arguments.resize((size_t)argc);
         char onearg[MAX_PATH];
-        GetModuleFileNameA(NULL, onearg, MAX_PATH);//[TODO!]
+        GetModuleFileNameA(NULL, onearg, MAX_PATH);
         Main::Arguments[0] = onearg;
+        for (int i = 1; i < argc; i++) {
+          Main::Arguments[(size_t)i] = argv[i];
+        }
         #else
         Main::Arguments.resize((size_t)argc);
         for (int i = 0; i < argc; i++) {
           Main::Arguments[(size_t)i] = argv[i];
         }
-
         #endif
         if (Main::Arguments.size() > 0)
           Main::InitFolder(Main::Arguments[0]);
@@ -398,9 +399,8 @@ namespace Rinegine {
       std::wstring(b.begin(), (b.begin() + (long)a.size())) ==
       std::wstring(a.begin(), a.end()));
   }
-#endif // TODO!!!
-  //! Substring//TODO!!!!
-  
+#endif
+
 #ifdef RG_SYS_WINDOWS
   void Kernel::Open(Rinegine::Kernel::String path) {
     ShellExecuteA(0, "open", path.c_str(), NULL, NULL, SW_SHOWDEFAULT);
@@ -444,18 +444,11 @@ namespace Rinegine {
       PROCESS_INFORMATION pi = { 0 };
       
       RG_LOG_LOCK_INFO("Create new process: '" + Rinegine::Kernel::String(tempChar) + "' in " + (conf.otherCMD ? "other " : "same ") + "terminal");
-      int out = CreateProcessA(tempConstChar, NULL, NULL, NULL, false, (conf.otherCMD ? CREATE_NEW_CONSOLE : INHERIT_PARENT_AFFINITY), NULL, NULL, &sti, &pi);//TODO
+      int out = CreateProcessA(tempConstChar, NULL, NULL, NULL, false, (conf.otherCMD ? CREATE_NEW_CONSOLE : INHERIT_PARENT_AFFINITY), NULL, NULL, &sti, &pi);
       if (!out)RG_LOG_LOCK_ERROR("Error create new process");
 
       Rinegine::Kernel::Allocator::GetDefault().deallocate(tempChar);
       return out;
-      /*if(conf.InItFol){
-        return CreateProcess(NULL,tempChar,NULL,NULL,false,(conf.otherCMD?CREATE_NEW_CONSOLE:INHERIT_PARENT_AFFINITY),NULL,NULL,&sti,&pi);
-      }else{
-        return CreateProcess(tempConstChar,NULL,NULL,NULL,false,(conf.otherCMD?CREATE_NEW_CONSOLE:INHERIT_PARENT_AFFINITY),NULL,NULL,&sti,&pi);//TODO
-      }*/
-
-      return 0;
     }
     else {
       return RG_CMD(conf.path);
@@ -478,7 +471,8 @@ namespace Rinegine {
 
       if (pid == 0) {
         
-        // TODO: поддержка запуска в новом терминале (conf.otherCMD)
+        // Запуск через /bin/sh; отдельный терминал (conf.otherCMD) пока не
+        // поддерживается на Linux — процесс выполняется в фоне.
         execl("/bin/sh", "sh", "-c", conf.path.c_str(), (char*)nullptr);
         
         perror("execl failed");

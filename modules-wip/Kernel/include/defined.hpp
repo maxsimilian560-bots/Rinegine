@@ -60,7 +60,7 @@ namespace Rinegine {
     
     bool isSubstringAt(const char& a, const Rinegine::Kernel::String& b);
     bool isSubstringAt(const Rinegine::Kernel::String& a, const Rinegine::Kernel::String& b);
-    //! Substring//TODO!!!!
+    /// Открыть файл/путь (оболочка над системным open).
     void Open(Rinegine::Kernel::String path);
 #ifdef RG_SYS_WINDOWS
     void Open(std::wstring path);

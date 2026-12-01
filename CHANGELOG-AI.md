@@ -5,6 +5,25 @@
 Ветка `main` и релизные теги не трогаются. Хеши — после чистки истории
 (старые хеши до 2026-11-28 недействительны).
 
+# [0.3.0/audit-gaps] — 2026-12-01 (`HEAD`)
+
+## ADD
+
+> Закрытие пробелов аудита + TODO ядра + улучшение чтения аргументов
+
+- **Аргументы**: `Main::Arguments` унифицирован на всех ОС (`[0]`=программа, `[1..]`=аргументы; исправлен Windows-сдвиг в `EntryPoint`). `Main::Folder` теперь каталог программы с разделителем (был полный путь к exe — ломал `Debug::init` Folder+"Logs"). Новый `Kernel::ArgReader` (include/main.hpp): `Has`/`Value` («--flag value» и «--flag=value»)/`Positional`/`Count`/`At` — удобное чтение из rg_main. `Kernel::init()` реализован (ручная инициализация аллокатора).
+- **Умные указатели** (include/pointer.hpp, были мёртвой заглушкой): `UniquePtr<T>` (move-only RAII), `SharedPtr<T>` (счётчик ссылок), `MakeUnique`/`MakeShared` (Allocator + placement new), `Raw_Pointer` реализован.
+- **Map<K,V>** (include/map.hpp, был пуст): хеш-таблица (цепочки), `Insert`/`Find`/`Contains`/`Remove`/`operator[]`/`Size`/`Clear`, rehash при load factor > 2; `Util::Hash<String>` (FNV-1a).
+- **Entity кросс-чеки**: `tests/modules-wip/Entity/mingw_check.sh` + `android_check.sh` (MinGW/NDK rc=0).
+- **Документация**: README модулей Kernel/Graphics/Sound; страница `docs-html/basics/rgctl.html` + запись в nav.js.
+- **bin/rgctl**: Linux-бинарник rgctl в форке (замена rgcmd). Исходники rgctl остаются в Rinemest (не коммитятся в форк).
+- Тесты Kernel: +18 кейсов (pointer 8, map 6, argreader 4); обновлён `kernel.main_folder`.
+
+## CHORE
+
+- Закрыты/обоснованы все значимые `@todo`/TODO ядра (include+src): doc-заглушки «TODO1 srcBRIEF» заменены описаниями, мёртвый код src/map.hpp и src/pointer.hpp удалён, stray-комментарии очищены, Windows/Linux-заметки оформлены как описания ограничений. grep TODO по Kernel include+src пуст.
+- Проверено: **Kernel 293/293**, **Graphics 100/100 (SSE2+AVX)**, **Sound 76/76**, **Entity 27/27**, **rgctl 73/73**; Entity MinGW+NDK rc=0; doxygen 0 ошибок; docs-html 175 ссылок / 0 битых; bin/rgctl запускается (--version/--parse).
+
 # [0.3.0/entity] — 2026-12-01 (`1e135492` и далее)
 
 ## ADD

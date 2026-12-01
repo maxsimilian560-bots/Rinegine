@@ -61,8 +61,8 @@ static_assert(true, "Rinegine Framework requires C++23 or higher.");
 
 #define elif else if
 
-#define to_rvalue(type) const type & //todo 
-#define to_rrvalue(type) const type //todo 
+#define to_rvalue(type) const type &
+#define to_rrvalue(type) const type
 
 
 
@@ -174,7 +174,6 @@ typedef __UINT64_TYPE__ uint64;
 #define __AVX__ 1
 #define __BIGGEST_ALIGNMENT__ 16
 #define __BITINT_MAXWIDTH__ 8388608
-//[todo]
 #define __BMI2__ 1
 #define __BMI__ 1
 #define __BOOL_WIDTH__ 1

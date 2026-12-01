@@ -1,7 +1,7 @@
 #pragma once
 /**
  * @file
- * @brief TODO1 srcBRIEF
+ * @brief Реализация GetVersion (версия фреймворка).
  * @author Maximilian Panteleev
  * @copyright Managed under the Rinemest License (see LICENSE file).
  * @ingroup Kernel

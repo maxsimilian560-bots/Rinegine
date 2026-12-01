@@ -12,9 +12,7 @@ typedef short SHORT;
 
 
 
-//TODO^description
-
-
+// GET_MACRO: выбор варианта макроса по числу аргументов.
 #define GET_MACRO(_1, _2, NAME, ...) NAME
 
 #define RG_LOG_FATAL(...)                                                      \

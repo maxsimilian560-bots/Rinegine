@@ -1,7 +1,7 @@
 #pragma once
 /**
  * @file
- * @brief TODO1 srcBRIEF
+ * @brief Ранняя инициализация (constructor(101), EarlyInit).
  * @author Maximilian Panteleev
  * @copyright Managed under the Rinemest License (see LICENSE file).
  * @ingroup Kernel

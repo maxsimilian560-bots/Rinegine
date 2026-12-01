@@ -1,7 +1,7 @@
 #pragma once
 /**
  * @file
- * @brief TODO1 srcBRIEF
+ * @brief Реализация вспомогательных макросов и определений.
  * @author Maximilian Panteleev
  * @copyright Managed under the Rinemest License (see LICENSE file).
  * @ingroup Kernel
@@ -65,5 +65,5 @@
 
 #define elif else if
 
-#define to_rvalue(type) const type & //todo 
-#define to_rrvalue(type) const type //todo 
+#define to_rvalue(type) const type &
+#define to_rrvalue(type) const type

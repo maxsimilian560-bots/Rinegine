@@ -10,7 +10,8 @@
       { title: "Что нужно знать", href: "basics/essentials.html" },
       { title: "Точка входа и сборка", href: "basics/entry.html" },
       { title: "Примеры программ", href: "basics/examples.html" },
-      { title: "Кроссплатформенность", href: "basics/crossplatform.html" }
+      { title: "Кроссплатформенность", href: "basics/crossplatform.html" },
+      { title: "rgctl (CLI)", href: "basics/rgctl.html" }
     ]},
     { section: "Модули", items: [
       { title: "Обзор модулей", href: "modules/index.html" },

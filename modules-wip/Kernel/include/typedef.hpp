@@ -136,7 +136,7 @@ namespace Rinegine {
         { t.size() }  -> Util::same_as<size_t>;
         { t.empty() } -> Util::same_as<bool>;
     };
-    struct StdStringViewLike {//[TODO]
+    struct StdStringViewLike {
       const char* _c_str;
       size_t  _size;
       bool  _empty;

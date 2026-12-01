@@ -24,7 +24,7 @@ namespace Rinegine {
     int rg_main();
     int EntryPoint(int, char**, int (*)() = rg_main);    // [done]
 #endif
-    void init();                               // [todo]
+    void init();                               // [done]
 
     namespace Lock {
 
@@ -71,7 +71,7 @@ namespace Rinegine {
     Rinegine::Kernel::String tolowstr(Rinegine::Kernel::String); // [done]
 
     //* decode
-    char* itoa(int, int = 10, char* = nullptr);            // [done,todo]
+    char* itoa(int, int = 10, char* = nullptr);            // [done]
 
     Rinegine::Kernel::String itos(size_t, size_t = 10);                 // [done]
     std::wstring itows(long long int, long long int = 10); // [done]

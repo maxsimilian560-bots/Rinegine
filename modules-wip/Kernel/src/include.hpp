@@ -1,7 +1,7 @@
 #pragma once
 /**
  * @file
- * @brief TODO1 srcBRIEF
+ * @brief Реализация системных include-обёрток.
  * @author Maximilian Panteleev
  * @copyright Managed under the Rinemest License (see LICENSE file).
  * @ingroup Kernel
@@ -47,7 +47,6 @@
 #include <cstdlib>
 #include <typeinfo>
 
-// TODO
 #include <cerrno>
 #include <cstdio>
 #include <cstring>

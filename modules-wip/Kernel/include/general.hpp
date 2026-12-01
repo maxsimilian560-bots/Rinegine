@@ -201,8 +201,6 @@ namespace Rinegine::Kernel {
 #define RG_RevFOR_CYCLE(type, name, count)                                     \
   for (type name = count; name-- > 0;)
 
-                //todo
-
 
     /**
      * @def rg_cout
@@ -249,9 +247,9 @@ namespace Rinegine::Kernel {
             */
 #define elif else if
 
-#define to_rvalue(type) const type & // todo
+#define to_rvalue(type) const type &
 
-#define to_rrvalue(type) const type  // todo
+#define to_rrvalue(type) const type
 
 
 
@@ -340,7 +338,7 @@ namespace Rinegine::Kernel {
 
 
 
-  //TODO description
+  // Макросы журналирования RG_LOG_* (вариативные, через GET_MACRO).
 
 
 
@@ -378,9 +376,7 @@ namespace Rinegine::Kernel {
 
 
 
-//TODO^description
-
-
+// GET_MACRO: выбор варианта макроса по числу аргументов.
 #define GET_MACRO(_1, _2, NAME, ...) NAME
 
 #define RG_LOG_FATAL(...)                                                      \

@@ -1,7 +1,7 @@
 #pragma once
 /**
  * @file
- * @brief TODO1 srcBRIEF
+ * @brief Реализация FileLoad/RG_IsFile (файловые утилиты).
  * @author Maximilian Panteleev
  * @copyright Managed under the Rinemest License (see LICENSE file).
  * @ingroup Kernel
@@ -86,7 +86,7 @@ namespace Rinegine::Kernel {
 
 #ifdef RG_SYS_WINDOWS
 
-	//[TODO this is probably doesn't work]
+	// Win32 FileFinder: eof() возвращает флаг конца обхода (требует проверки на Windows).
 	bool FileFinder::eof() { return _eof; }
 
 	FileFindType* FileFinder::init(const String& path) {

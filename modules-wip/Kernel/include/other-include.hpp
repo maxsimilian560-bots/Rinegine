@@ -16,7 +16,7 @@
 #undef RG_HERE_FILE_NAME
 #define RG_HERE_FILE_NAME "kernel/kernel"
 
-#include "predefine.hpp" //[TODO]
+#include "predefine.hpp"
 #include "general.hpp"
 #include "setup.hpp"
 #include "include.hpp"

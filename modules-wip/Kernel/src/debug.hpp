@@ -1,7 +1,7 @@
 #pragma once
 /**
  * @file
- * @brief TODO1 srcBRIEF
+ * @brief Реализация Debug (логирование, уровни, файл лога).
  * @author Maximilian Panteleev
  * @copyright Managed under the Rinemest License (see LICENSE file).
  * @ingroup Kernel
@@ -162,8 +162,8 @@ namespace Rinegine::Kernel {
 #ifdef RG_DEBUG
     if (print) {
 #ifdef RG_SYS_WINDOWS
-      if (type ==
-        Log::CRITICAL)   // todo add color enum for windows like on the linux
+      // Цвета Windows задаются кодами SetColorTCMD (аналог Linux ANSI).
+      if (type == Log::CRITICAL)
         SetColorTCMD(0x5);
       if (type == Log::ERR)
         SetColorTCMD(0x4);

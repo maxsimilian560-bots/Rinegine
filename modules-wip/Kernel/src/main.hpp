@@ -1,7 +1,7 @@
 #pragma once
 /**
  * @file
- * @brief TODO1 srcBRIEF
+ * @brief Реализация Main::Arguments/Folder/init.
  * @author Maximilian Panteleev
  * @copyright Managed under the Rinemest License (see LICENSE file).
  * @ingroup Kernel
@@ -24,14 +24,24 @@ namespace Rinegine {
 
     void Main::InitFolder(const Rinegine::Kernel::String& exePath) {
       if (folders_initialized) return;
-
-      
-      new (storage_Folder) Rinegine::Kernel::String(exePath);
-      
-      
-
-
+      // Folder — каталог программы с завершающим разделителем (не полный
+      // путь к exe): Debug::init делает Folder + "Logs". Без разделителя
+      // в пути — текущий каталог "./".
+      size_t last = 0;
+      bool found = false;
+      for (size_t i = 0; i < exePath.size(); ++i) {
+        if (exePath[i] == '/' || exePath[i] == '\\') { last = i + 1; found = true; }
+      }
+      Rinegine::Kernel::String folder =
+        found ? exePath.substr(0, last) : Rinegine::Kernel::String("./");
+      new (storage_Folder) Rinegine::Kernel::String(folder);
       folders_initialized = true;
+    }
+
+    /// Ручная инициализация ядра (аллокатор). EntryPoint вызывает её сам;
+    /// доступна пользователю для явного init до rg_main. Идемпотентна.
+    void init() {
+      Allocator::GetDefault().init();
     }
 
   }

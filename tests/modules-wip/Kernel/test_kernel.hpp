@@ -29,7 +29,13 @@ RGT_CASE(kernel, entry_point_arguments) {
 
 RGT_CASE(kernel, main_folder) {
   RGT_CHECK(!Main::Folder.empty());
-  RGT_CHECK(Main::Folder == Main::Arguments[0]);
+  // Folder — каталог программы с завершающим разделителем.
+  const String& exe = Main::Arguments[0];
+  size_t last = 0;
+  for (size_t i = 0; i < exe.size(); ++i)
+    if (exe[i] == '/' || exe[i] == '\\') last = i + 1;
+  String expected = (last > 0) ? exe.substr(0, last) : String("./");
+  RGT_CHECK(Main::Folder == expected);
 }
 
 RGT_CASE(kernel, tolowstr) {
