@@ -5,6 +5,14 @@
 Ветка `main` и релизные теги не трогаются. Хеши — после чистки истории
 (старые хеши до 2026-11-28 недействительны).
 
+# [0.3.0/gitignore-copy-fix] — 2026-12-03
+
+## FIX
+
+> Пользователь (Termux): сборка rgctl против свежего клона форка падает — `algo/set.hpp:17: fatal error: 'copy.hpp' file not found`
+
+- **`modules-wip/Kernel/include/algo/copy.hpp` не был в git**: паттерн `.gitignore` `*copy*` игнорировал любой файл с «copy» в имени, поэтому созданный при std-удалении заголовок (Algo swap/move/copy/fill/reverse/equal/destroy, 161 строка) жил только локально и отсутствовал в клонах. Паттерн сужен до `* copy*` / `* - Copy*` (резервные копии с пробелом), `copy.hpp` добавлен в git. Проверено чистым клоном wip: сборка ядра, rgctl (RG_FORK=клон) и примера через rgctl — rc=0.
+
 # [0.3.0/readme-rework] — 2026-12-02
 
 ## CHORE

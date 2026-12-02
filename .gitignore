@@ -22,7 +22,10 @@ vendor/.venv/
 modules/Kernel/include/kernel old.h
 *.o
 *.obj
-*copy*
+# Резервные копии с пробелом в имени ("file copy.hpp"); НЕ трогать
+# исходники вроде algo/copy.hpp (паттерн *copy* прятал их от git).
+* copy*
+* - Copy*
 
 !vendor/
 !vendor/include/
