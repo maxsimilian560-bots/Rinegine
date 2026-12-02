@@ -187,7 +187,10 @@ namespace Rinegine::Kernel {
           ((ChainNode*)(((ChainNode*)head)->prev))->next = ((ChainNode*)head)->next;
         if (((ChainNode*)head)->next)
           ((ChainNode*)(((ChainNode*)head)->next))->prev = ((ChainNode*)head)->prev;
-        Rinegine::Kernel::SYS_DEL_RAW_MEM(heap.ptr, size_t(((ChainNode*)heap.ptr)->end - heap.ptr));
+        // Освобождаем именно опустевшую СТАРУЮ страницу (head), а не
+        // текущую (heap.ptr): иначе активная страница munmap-ится,
+        // heap.ptr обнуляется и следующие allocate пишут в unmapped.
+        Rinegine::Kernel::SYS_DEL_RAW_MEM(head, size_t(((ChainNode*)head)->end - head));
       }
       else {
         heap.next = Rinegine::Kernel::low_level::align_ptr_to_cache_line(heap.ptr + sizeof(ChainNode));

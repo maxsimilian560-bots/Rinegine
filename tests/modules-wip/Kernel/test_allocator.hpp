@@ -178,3 +178,23 @@ RGT_CASE(allocator, try_extend_invalid) {
   RGT_CHECK(!a.try_extend(p, 64, 32));
   a.deallocate(p);
 }
+
+RGT_CASE(allocator, free_empty_old_page) {
+  // Регрессия: когда пустеет СТАРАЯ страница, deallocate обязан освобождать
+  // её (head), а не текущую (heap.ptr). Иначе активная страница munmap-ится,
+  // heap.ptr обнуляется и следующий allocate пишет в unmapped-память.
+  Allocator a;
+  BYTE* small = a.allocate(64);            // страница 1 (16 МБ)
+  RGT_CHECK(small != nullptr);
+  small[0] = 7;
+  BYTE* big = a.allocate(17 * 1024 * 1024); // > 16 МБ → страница 2
+  RGT_CHECK(big != nullptr);
+  big[0] = 9;
+  a.deallocate(big);   // страница 2 (текущая) пустеет — rewind bump
+  a.deallocate(small); // страница 1 (старая) пустеет — освободить именно её
+  BYTE* p = a.allocate(64); // должна вернуться валидная память
+  RGT_CHECK(p != nullptr);
+  p[0] = 42; p[63] = 43;
+  RGT_CHECK(p[0] == 42 && p[63] == 43);
+  a.deallocate(p);
+}

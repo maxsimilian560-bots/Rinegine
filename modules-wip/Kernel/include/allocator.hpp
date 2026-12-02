@@ -85,7 +85,7 @@ namespace Rinegine {
     }
     class Allocator {
       struct ChainNode;
-      size_t size_of_allocate;
+      size_t size_of_allocate = 0;
       static size_t allocator_count;
       struct pool {
         BYTE* next = nullptr;
