@@ -1,111 +1,154 @@
-# Rinegine [<img alt="Rinegine Release" src="https://img.shields.io/badge/Rinegine-v0.2.1-green">](../../releases)  <!-- [<img alt="Rinegine WIP" src="https://img.shields.io/badge/Rinegine-v0.2.1 WIP-green">]() -->
-Используется:  
-[<img alt="GLFW site"       src="https://img.shields.io/badge/v3.4.0-red?&logoColor=fc5a20&label=GLFW&labelColor=fc5a20&color=222222&link=https%3A%2F%2Fglfw.org%2F">](https://glfw.org)
-[<img alt="FreeType site"   src="https://img.shields.io/badge/v2.13.2-red?&logoColor=fc5a20&label=FreeType&labelColor=0c465d&color=222222&link=https%3A%2F%2Ffreetype.org%2F">](https://freetype.org)
-[<img alt="MinGW site"      src="https://img.shields.io/badge/v13.2.0-red?logo=MinGW-w64&logoColor=fc5a20&label=MinGW-w64&labelColor=1f222a&color=222222&link=https://github.com/niXman/mingw-builds-binaries/releases">](https://github.com/niXman/mingw-builds-binaries/releases)
-[<img alt="glad site"       src="https://img.shields.io/badge/v3.3.0-red?logo=OpenGL&logoColor=fc5a20&label=GLAD&labelColor=aaaaaa&color=222222&link=https%3A%2F%2Fglad.dav1d.de%2F">](https://glad.dav1d.de)
-[<img alt="OpenAL site"     src="https://img.shields.io/badge/v1.23.1-red?&logoColor=fc5a20&label=(WIP)OpenAL&labelColor=30a1d9&color=222222&link=https://github.com/kcat/openal-soft">](https://github.com/kcat/openal-soft)
-[<img alt="stb site"        src="https://img.shields.io/badge/v1.0.0-red?&logoColor=fc5a20&label=STB&labelColor=000000&color=222222&link=https%3A%2F%2Fgithub.com%2Fnothings%2Fstb">](https://github.com/nothings/stb)
-[<img alt="curl site"       src="https://img.shields.io/badge/v8.8.0-red?logo=curl&logoColor=fc5a20&label=(WIP)CURL&labelColor=111111&color=222222&link=https://curl.se/windows/">](https://curl.se/windows)
+# Rinegine
 
-Связь с разработчиком:  
-[<img alt="Telegram"        src="https://img.shields.io/badge/Rinemest-green?logo=Telegram&logoColor=ffffff&label=Telegram&labelColor=24A1DE&color=222222&link=https%3A%2F%2Ft.me%2Frinemest">](https://t.me/Rinemest)
-[<img alt="Telegram"        src="https://img.shields.io/badge/Rinemest-green?logo=Telegram&logoColor=ffffff&label=Telegram&labelColor=24A1DE&color=333333&link=https%3A%2F%2Ft.me%2Frinemest">](https://t.me/T_Rinemest)
-[<img alt="Telegram"        src="https://img.shields.io/badge/Rinegine-green?logo=Telegram&logoColor=ffffff&label=Telegram&labelColor=24A1DE&color=444444&link=https://t.me/Rinegine">](https://t.me/Rinegine)  
-Официальный сайт: [rinemest.com](https://rinemest.com)
-### Прежде чем начать работу с фреймворком советую установить [расширение](https://marketplace.visualstudio.com/items?itemName=maxsimilian560.rg-extens) для VS Code которое упрощает работу с фреймворком! Инструкция на странице расширения.
+**Лёгкий, простой и полностью самодостаточный фреймворк для программ и игр
+с 2D/3D-графикой.** Собственные инструменты ядра без зависимости от std,
+аппаратная графика (OpenGL/Vulkan/DirectX), системный звук напрямую через
+API ОС и модульная архитектура.
 
-### *Теперь можно следить за самой последней версией фреймворка в ветке WIP. [Там](https://github.com/maximilian560/rinegine/tree/wip) будет храниться самая новая, но не готовая версия фреймворка!*
+[![C++23](https://img.shields.io/badge/C%2B%2B-23-blue?logo=cplusplus&logoColor=white&color=00599C)](https://en.cppreference.com/w/cpp/23)
+[![clang](https://img.shields.io/badge/compiler-clang%20%7C%20GCC-orange?logo=llvm&logoColor=white&color=222222)](tests/modules-wip/Kernel/README.md)
+[![CI](https://github.com/maxsimilian560-bots/Rinegine/actions/workflows/ci.yml/badge.svg?branch=wip)](https://github.com/maxsimilian560-bots/Rinegine/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-Rinemest-green)](LICENSE)
+[![FreeType](https://img.shields.io/badge/FreeType-2.13.2-red?labelColor=0c465d&color=222222)](https://freetype.org)
+[![stb](https://img.shields.io/badge/stb-vendored-red?labelColor=000000&color=222222)](https://github.com/nothings/stb)
+[![MinGW-w64](https://img.shields.io/badge/MinGW--w64-cross--check-red?labelColor=1f222a&color=222222)](https://github.com/niXman/mingw-builds-binaries/releases)
 
-## Rinegine это
-Лёгкий, простой и полностью самодостаточный фреймворк для программ и игр с 2-х/3-х мерной графикой!
-
-Всё самое интересное во вкладке [Wiki](https://github.com/Maximilian560/Rinegine/wiki)!  
-Новости по фреймворку и прочим проектам в моём [X (Twitter)](https://x.com/Rinemest) и на официальном сайте [rinemest.com](https://rinemest.com/news)!
-
-### Почему Вам стоит использовать Rinegine вместо других фреймворков/движков?  
-### Вот несколько причин:  
-* Фреймворк активно развивается, вы можете поучаствовать в его развитии и оставить след!
-* Мы преследуем самые важные цели — удобство в разработке, скорость разработки, производительность программ!
-* Фреймворк имеет модульную систему и систему аддонов, вы можете написать свой аддон и скорее всего он пойдёт как часть фреймворк (будет указано авторство, так же не забудьте написать об этом мне в [телеграме](https://t.me/maxsimilian560))!
-* Вы можете напрямую связаться со мной если возникнут какие-нибудь вопросы или идеи!
-* В фреймворк реализованны классы которые есть в обычном STD, но работающие быстрее!
-* Возможно разработка как игр так и других приложений с графикой и без с большим функционалом фреймворка!
-
-### Что может предложить фреймворк?
-### Вот самое важное:
-* Аппаратную работу с графикой и текстом. Всё, что отображается на экране, обрабатывается только на GPU!
-* Компактный код! Минимальная графическая программа может уместиться примерно в 60 строк!
-
-### Чего ждать в будущем?
-### Только большего!
-* Программа для ещё более простой разработки программ и удобной установки или обновления фреймворка! Ноды, сцены, моделирование, всё в одном!
-* Больше оптимизации! С каждой строчкой кода наши навыки растут и с ними улучшается сам фреймворк!
-* Больше возможностей! Новые технологии, старые, но ещё не реализованные технологии, свои технологии!
-
-### Сравнение некоторых типов
-![benchmark](https://github.com/maxsimilian560/rinegine-benchmark/blob/main/list/fast/chart.svg)
-Подробнее - https://github.com/maxsimilian560/rinegine-benchmark
-
-## Мы очень ждём ваши отзывы и пожелания!
-
+> 💡 Рекомендуем установить [расширение для VS Code](https://marketplace.visualstudio.com/items?itemName=maxsimilian560.rg-extens),
+> которое упрощает работу с фреймворком. Инструкция — на странице расширения.
 
 ---
 
-### ℹ️ Статус ветки WIP
+## 📬 Контакты и ресурсы
 
-Ветка **wip** является основной средой активной разработки: здесь сосредоточены незавершённые модули (`modules-wip`), включая ядро новой архитектуры, которое ещё не готово к включению в релиз из-за недоступности графического бэкенда. Ветка может содержать нестабильные состояния и пересобираемые артефакты; для продакшн-разработки используйте ветку **main** (стабильный релиз).
+| Ресурс | Ссылка |
+|---|---|
+| Официальный сайт | [rinemest.com](https://rinemest.com) |
+| Новости | [rinemest.com/news](https://rinemest.com/news) |
+| Telegram-каналы | [@Rinemest](https://t.me/Rinemest) · [@T_Rinemest](https://t.me/T_Rinemest) · [@Rinegine](https://t.me/Rinegine) |
+| X (Twitter) | [@Rinemest](https://x.com/Rinemest) |
+| Wiki | [github.com/Maximilian560/Rinegine/wiki](https://github.com/Maximilian560/Rinegine/wiki) |
+| Связь с разработчиком | [@maxsimilian560](https://t.me/maxsimilian560) |
 
----
+## 🍴 О форке
 
-### 🤖 Статус форка (агентное рабочее пространство)
+Этот форк ([maxsimilian560-bots/Rinegine](https://github.com/maxsimilian560/Rinegine))
+обслуживается автономным кодовым агентом **Qwen Coder** и является изолированной
+средой активной разработки: вся работа идёт в ветке **wip**, изменения не
+вливаются в [оригинальный репозиторий](https://github.com/Maximilian560/Rinegine)
+без явного решения мейнтейнера. История изменений агента — в
+[CHANGELOG-AI.md](CHANGELOG-AI.md); стабильный релиз — в ветке **main**.
 
-Данный форк обслуживается автономным кодовым агентом (Qwen Coder) и используется как изолированная среда экспериментальной работы: отладка сборки, тестирование инструментов модуля ядра (`modules-wip`), прототипирование и временные артефакты. Изменения в оригинальный репозиторий из этого форка не вливаются без явного решения мейнтейнера.
+## 🧩 Модули
 
----
+| Модуль | Назначение | Статус |
+|---|---|---|
+| **Kernel** (`modules-wip/Kernel`) | Собственные инструменты без std: контейнеры (`Array`, `List`, `Map`, `String`), аллокатор (бамп-пул + safe-режим), умные указатели, потоки (`Thread`/`Mutex`/`Atomic`), форматирование, консоль, файлы, время, алгоритмы | ✅ активная разработка |
+| **Graphics** (`modules-wip/Graphics`) | Аппаратный рендер: OpenGL, Vulkan, DirectX (Win32); окна X11/Wayland/Win32/Android; объекты, сцены, камера, GUI-крепление к краям экрана | ✅ активная разработка |
+| **Sound** (`modules-wip/Sound`) | Системный звук напрямую через API ОС: ALSA/WASAPI/AAudio, микшер, DSP (панорама, Доплер, окклюзия, реверберация, HRTF), WAV/OGG/MP3/FLAC | ✅ активная разработка |
+| **Entity** (`modules-wip/Entity`) | Интегратор Graphics+Sound: сущности, мир, компоненты, коллизии, игрок | ✅ активная разработка |
+| Tokenize / Net / Neural / WebCore / Audio | Заготовки модулей | 🚧 пусто |
+
+Подробная документация по интерфейсу — в [docs-html](docs-html/index.html)
+(локально) и через Doxygen (`Doxyfile`).
+
+## 📊 Текущее состояние wip
+
+- **Ядро полностью без std**: собственный `initializer_list`, строки,
+  контейнеры, потоки, форматирование; `rg_cout`/`rg_cin`/`rg_main` и
+  `RG_`-макросы сохранены для совместимости.
+- **Кроссплатформенность**: Linux — полноценный рантайм (тесты и примеры,
+  Graphics под Xvfb, Sound через ALSA null); Windows (MinGW) и Android (NDK) —
+  compile-чеки всех модулей, рендер WGL/EGL и Vulkan-поверхности реализованы.
+- **CI**: GitHub Actions — нативные прогоны + кросс-чеки на каждый push в `wip`.
+
+| Набор тестов | Кейсов |
+|---|---|
+| Kernel (clang и GCC) | **380** |
+| Kernel, safe-аллокатор (`-DRG_ALLOCATOR_SAFE`) | **385** |
+| Graphics (SSE2 + AVX, под Xvfb) | **103 × 2** |
+| Sound (ALSA null) | **91** |
+| Entity | **31** |
+| rgctl (CLI экосистемы) | **73** |
 
 ## 🚀 Быстрый старт (Linux, clang)
 
-Все команды выполняются **из корня фреймворка**. Основной компилятор — clang
-(штатный путь через `bin/rgcmd`); GCC поддерживается как fallback.
+Все команды выполняются **из корня фреймворка**. Основной компилятор — clang;
+GCC поддерживается как fallback. Сборщик — **rgctl** (пришёл на смену rgcmd,
+синтаксис `.rgset` сохранён).
 
 ```bash
-# 1. Собрать WIP-ядро (librg-wip-kernel.a)
-echo linux-wkernel.rgset | ./bin/rgcmd
+# 1. WIP-ядро + тесты (библиотека собирается в tests/modules-wip/Kernel/build)
+bash tests/modules-wip/Kernel/build.sh
+./tests/modules-wip/Kernel/build/kernel_tests            # все 380 кейсов
+./tests/modules-wip/Kernel/build/kernel_tests array      # один сюит
+./tests/modules-wip/Kernel/build/kernel_tests --list     # список кейсов
 
-# 2. Примеры: по одному на каждый инструмент ядра + демо входа Run()
-echo kernel_tools.rgset | ./bin/rgcmd && ./kernel_tools
-echo run_demo.rgset     | ./bin/rgcmd && ./run_demo
-
-# 3. Тесты инструментов ядра (183 кейса, 20 сюитов)
-echo tests/modules-wip/Kernel/kernel_tests.rgset | ./bin/rgcmd
-./tests/modules-wip/Kernel/kernel_tests            # все тесты
-./tests/modules-wip/Kernel/kernel_tests array      # один сюит
-./tests/modules-wip/Kernel/kernel_tests --list     # список кейсов
+# 2. Примеры инструментов ядра через rgctl
+./bin/rgctl -f kernel_tools.rgset && ./kernel_tools
+./bin/rgctl -f run_demo.rgset     && ./run_demo
 ```
 
-Альтернатива без rgcmd: `./tests/modules-wip/Kernel/build.sh` — сам выбирает
-clang++ (GCC с compat-механизмами — только если clang недоступен).
-Подробности: `tests/modules-wip/Kernel/README.md`, примеры: `examples/`.
+Для графических/звуковых примеров сначала соберите соответствующие библиотеки
+(`bash tests/modules-wip/Graphics/build.sh`, `.../Sound/build.sh`,
+`.../Entity/build.sh`); GUI-примеры запускаются под Xvfb
+(`xvfb-run -a ./gui_demo --frames=3`). Подробности — в
+[tests/modules-wip/Kernel/README.md](tests/modules-wip/Kernel/README.md).
 
-### Соглашения фронтенда (wip)
+## 🎯 Примеры (21)
 
-- **Вход**: `<Rinegine/WIP/Kernel.hpp>` (без `#define RG_WIP`) или привычный
-  `<Rinegine/Kernel>`; у всех входных заголовков есть `.hpp`-алиасы для IDE.
+Все примеры собираются через `rgctl` и проверены headless-прогоном;
+каталог с описаниями — [docs-html/basics/examples.html](docs-html/basics/examples.html).
+
+| Группа | Примеры |
+|---|---|
+| Ядро (8) | `demo`, `kernel_tools`, `own_tools`, `run_demo`, `config_demo`, `mod_loader`, `threading_demo`, `containers_demo` |
+| Графика (5) | `graphics_demo`, `graphics_teapot`, `graphics_effects`, `cursor_position`, `gui_demo` |
+| Звук (5) | `sound_demo`, `music_player`, `pro_sound`, `spatial_audio`, `dsp_synth` |
+| Entity (3) | `entity_world`, `scene_demo`, `fullstack_demo` (Entity+Graphics+Sound вместе) |
+
+## 🏎️ Бенчмарки
+
+Сравнение типов ядра с `std`, Boost и EASTL (Google Benchmark, SVG-графики,
+полные и быстрые прогоны) — в отдельном репозитории
+[rinegine-benchmark](https://github.com/maxsimilian560-bots/rinegine-benchmark):
+связный список, аллокатор, строка, массив, map, умные указатели.
+
+![benchmark](https://github.com/maxsimilian560-bots/rinegine-benchmark/blob/main/list/fast/chart.svg)
+
+## ❓ Почему Rinegine?
+
+- **Самодостаточность**: собственные инструменты ядра, работающие быстрее
+  аналогов из std, без внешних зависимостей рантайма.
+- **Производительность**: всё, что отображается на экране, обрабатывается на GPU.
+- **Компактность**: минимальная графическая программа умещается примерно в 60 строк.
+- **Модульность и аддоны**: можно написать свой аддон — он может стать частью
+  фреймворка (с указанием авторства; напишите разработчику в
+  [Telegram](https://t.me/maxsimilian560)).
+- **Открытая разработка**: фреймворк активно развивается — можно участвовать
+  и оставить след; вопросы и идеи можно обсудить напрямую с разработчиком.
+- **Не только игры**: подходы и модули подходят для любых приложений с
+  графикой и звуком — от симуляций до инструментов.
+
+В планах — ещё более простая разработка (ноды, сцены, моделирование в одном
+инструменте), больше оптимизации и новых технологий. **Мы очень ждём ваши
+отзывы и пожелания!**
+
+## 🧭 Соглашения фронтенда (wip)
+
+- **Вход**: `<Rinegine/Kernel>` с `#define RG_WIP` (или прямой
+  `<Rinegine/WIP/Kernel>`); у входных заголовков есть `.hpp`-алиасы для IDE.
 - **Точка входа**: `RG_MAIN() { ... }`, либо `int Rinegine::Kernel::rg_main()`,
-  либо свой `main()` + `Rinegine::Kernel::Run(argc, argv, fn)` (см. `examples/run_demo.cpp`).
-- **Алиасы неймспейсов**: `Shorts` даёт `rg`/`RG` (= Rinegine) и `K`/`G`/… внутри него.
-- **Имена**: типы PascalCase (`List`, `Matrix3D` — алиасы `LIST`, `RG_3DMatrix`),
-  методы snake_case (`SysTime::year()`, `Console::write_line()`,
-  `Allocator::get_default()`); старые имена полностью сохранены.
-- **String**: `empty() const`, `find/substr/starts_with/contains`, `npos`,
+  либо свой `main()` + `Rinegine::Kernel::Run(argc, argv, fn)`
+  (см. [examples/run_demo.cpp](examples/run_demo.cpp)).
+- **Алиасы неймспейсов**: `Shorts` даёт `rg`/`RG` (= Rinegine) и `K`/`G`/… внутри.
+- **Имена**: новый код — CamelCase + namespaces (без `RG_`-типов); старые имена
+  сохранены как алиасы (`LIST`/`List`, `RG_3DMatrix`/`Matrix3D`), `rg_cout`,
+  `rg_cin`, `rg_main` и `RG_`-макросы не удаляются.
+- **String**: `empty()`, `find/substr/starts_with/contains`, `npos`,
   симметричные `"abc" == s` / `"abc" + s`, `to_string` для дробных.
-- **Array**: `Array<T>(array_reserve, n)` (ёмкость без элементов),
-  `insert/erase`, `operator==`/`!=`.
+- **Array**: `Array<T>(array_reserve, n)`, `insert/erase`, `fill/fillfull`,
+  `operator==`/`!=`.
 
-Отложено (сознательно, чтобы не ломать стабильность): слияние
-`modules/` и `modules-wip/` в одно дерево, полностью самостоятельные
-пер-инструментные заголовки, настраиваемая политика реакции на выход за
-границы контейнеров (сейчас `exit`/`trap`), массовое переименование старых
-имён (алиасы выше — первый шаг перехода; deprecated-пометка появится
-через пару релизов).
+## 📄 Лицензия
+
+Rinemest License — см. [LICENSE](LICENSE).
