@@ -151,3 +151,30 @@ RGT_CASE(allocator, mem_flag_ops) {
   Flags::clear(raw, MEM_FLAG::INIT);
   RGT_CHECK(!Flags::has(raw, MEM_FLAG::INIT));
 }
+
+RGT_CASE(allocator, try_extend_last_block) {
+  Allocator& a = Allocator::GetDefault();
+  BYTE* p = a.allocate(64);
+  p[0] = 1; p[63] = 2;
+  // p is the last block: extends in place, data preserved
+  RGT_CHECK(a.try_extend(p, 64, 128));
+  RGT_CHECK(p[0] == 1 && p[63] == 2);
+  p[127] = 3;
+  RGT_CHECK(p[127] == 3);
+  // a newer allocation makes p no longer the last block
+  BYTE* q = a.allocate(64);
+  RGT_CHECK(!a.try_extend(p, 128, 256));
+  // q is last: extend works
+  RGT_CHECK(a.try_extend(q, 64, 128));
+  a.deallocate(q);
+  a.deallocate(p);
+}
+
+RGT_CASE(allocator, try_extend_invalid) {
+  Allocator& a = Allocator::GetDefault();
+  RGT_CHECK(!a.try_extend(nullptr, 64, 128));
+  BYTE* p = a.allocate(64);
+  RGT_CHECK(!a.try_extend(p, 64, 64)); // new <= old
+  RGT_CHECK(!a.try_extend(p, 64, 32));
+  a.deallocate(p);
+}

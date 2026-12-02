@@ -44,7 +44,9 @@
         { title: "FormatToN (формат)", href: "modules/kernel/format.html" },
         { title: "OutStream / InStream", href: "modules/kernel/console_stream.html" },
         { title: "Action (callable)", href: "modules/kernel/action.html" },
-        { title: "initializer_list", href: "modules/kernel/initializer_list.html" }
+        { title: "initializer_list", href: "modules/kernel/initializer_list.html" },
+        { title: "Умные указатели", href: "modules/kernel/pointer.html" },
+        { title: "Map", href: "modules/kernel/map.html" }
       ]},
       { title: "Graphics", href: "modules/graphics/index.html", children: [
         { title: "Математика (mat4)", href: "modules/graphics/math.html" },

@@ -36,6 +36,9 @@ namespace Rinegine {
     }
     Action(const Action&) = delete;
     Action& operator=(const Action&) = delete;
+    /// Пуст ли callable (после default-ctor или move-from).
+    bool Empty() const { return p_ == nullptr; }
+    explicit operator bool() const { return p_ != nullptr; }
     void operator()() { p_->call(); }
   };
 

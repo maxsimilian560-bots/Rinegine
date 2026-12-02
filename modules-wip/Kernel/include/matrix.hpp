@@ -90,7 +90,8 @@ namespace Rinegine::Kernel {
     }
     void fill(size_t x, size_t y, type mat) {
       clear();
-      matrix.fillfull(x * y, mat);
+      resize(x, y);
+      matrix.fill(mat);
     }
 
     void randomBoolFill(double porog, double max = 1) {

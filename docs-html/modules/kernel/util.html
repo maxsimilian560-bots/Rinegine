@@ -40,6 +40,33 @@ void Util::swap(T& a, T& b);</span>
 Util::Hash&lt;String&gt;{}(str);     // FNV-1a 64 по байтам строки
 // типы с методом size_t hash() const → вызывают его
 // char32-последовательности: Algo::fnv1a_range(first, last)</span>
+  <div class="note"><code>Util::HasInternalHash&lt;T&gt;</code> — концепт:
+  есть ли у T метод <code>hash()</code> (возвращает size_t); им выбирается
+  специализация <code>Hash&lt;T&gt;</code>. <code>Util::convertible_to&lt;From,To&gt;</code>
+  — концепт конвертируемости; <code>declval&lt;T&gt;()</code>,
+  <code>add_rvalue_reference</code>, <code>conditional</code> — служебные
+  трейты (без std).</div>
+
+  <h2>Трейты-структуры и концепты (справочник)</h2>
+  <span class="sig">// трейты-структуры (value / type), без std:
+Util::is_same&lt;A,B&gt;            Util::is_integral&lt;T&gt;
+Util::is_floating_point&lt;T&gt;    Util::is_trivial&lt;T&gt;
+Util::is_trivially_copyable&lt;T&gt;  Util::is_trivially_constructible&lt;T,Args...&gt;
+Util::is_lvalue_reference&lt;T&gt;  Util::remove_reference&lt;T&gt;
+Util::same_as&lt;A,B&gt;            // концепт-обёртка is_same
+// концепты ядра:
+Util::convertible_to&lt;From,To&gt;  Util::HasInternalHash&lt;T&gt;
+Convertible&lt;From,To&gt;          // stream.hpp: To(f) well-formed
+con_any_string&lt;T&gt; / con_string&lt;T&gt; / con_wstring&lt;T&gt;  // convert.hpp
+Base_String_Compare_Add&lt;T&gt; / Base_String_Compare_Convert&lt;T&gt;  // string.hpp
+std_string_like&lt;S&gt; / std_string_exist&lt;S&gt;  // typedef.hpp (interop)</span>
+  <div class="note"><code>con_any_string</code> требует у T
+  <code>value_type</code>, <code>data()/c_str()/size()/length()/empty()</code>;
+  <code>con_string</code>/<code>con_wstring</code> сужают до
+  <code>value_type</code> = char/wchar_t. <code>Base_String</code> имеет
+  <code>value_type</code> и const <code>data()</code>, поэтому удовлетворяет
+  <code>con_string</code>/<code>con_wstring</code>. Концепты проверяются
+  compile-time в <code>test_concepts.hpp</code>.</div>
 
   <h2>Flags</h2>
   <span class="sig">Flags::set(T& value, FlagT flag);

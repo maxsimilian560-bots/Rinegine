@@ -166,5 +166,8 @@ RGT_CASE(logpost, destructor_scope) {
     lp.log(Rinegine::Log::INFO, "scoped", false, "l");
     RGT_CHECK(!lp.empty());
   } // destructor frees the pages; must not crash
-  RGT_CHECK(true);
+  // allocator/pages still healthy: a fresh LogPost works after the scope
+  LogPost lp2;
+  lp2.log(Rinegine::Log::INFO, "after-scope", false, "l");
+  RGT_CHECK(Tests::Contains(String(lp2.c_str()), String("after-scope")));
 }

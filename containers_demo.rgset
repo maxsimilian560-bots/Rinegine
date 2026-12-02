@@ -1,0 +1,20 @@
+// Пример контейнеров/умных указателей (examples/containers_demo.cpp):
+// Map/UniquePtr/SharedPtr/List/Array+Algo. Сначала:
+//   bash tests/modules-wip/Kernel/build.sh
+// затем из корня: echo containers_demo.rgset | ./bin/rgcmd
+// Запуск: ./containers_demo
+set{
+  var{
+    name = containers_demo,
+    bit = 64,
+    source = "examples/containers_demo.cpp",
+    include = "-I./",
+    link = "-lrg-wip-kernel",
+    libs = "-L./",
+    flags = "-DRG_DEBUG -g -std=c++23",
+  },
+  mode{
+    debug,
+    console
+  }
+}

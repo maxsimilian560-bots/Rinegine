@@ -38,6 +38,25 @@
   backend/ (собственный загрузчик GL) и platform/ (X11/Wayland/Android).
   Вендор glfw остаётся в <code>vendor/</code>.</p>
 
+  <h2>Renderer (med/renderer.hpp)</h2>
+  <p><code>GetRenderer()</code> — глобальный диспетчер над таблицей
+  <code>BackendApi</code> (<code>GetBackendApi(Api)</code>). Публичные методы:
+  <code>Init(Api, BackendInitParams)</code>/<code>Shutdown</code>,
+  <code>Params()</code> (const BackendInitParams&amp;: width/height),
+  <code>SwitchBackend</code>, <code>BeginFrame</code>/<code>EndFrame</code>,
+  <code>SetViewport</code>, <code>SetMatrixMode</code>/<code>LoadIdentity</code>/
+  <code>LoadMatrixf</code>/<code>Translatef</code>/<code>Rotatef</code>/<code>Scalef</code>,
+  <code>Perspective</code>/<code>Frustum</code>/<code>Ortho</code>,
+  <code>SetVSync</code>, <code>CreateShader</code>/<code>UseShader</code>/
+  <code>DestroyShader</code>, <code>SetUniformFloat</code>/<code>SetUniformInt</code>/
+  <code>SetUniformMat4</code>/<code>SetUniformVec4</code>,
+  <code>CreateBuffer</code>/<code>CreateTexture</code>/<code>LoadFont</code>,
+  <code>DrawMesh</code>/<code>DrawText</code>, <code>ReadPixels</code>.
+  Высокий уровень: <code>Object</code>/<code>Object3D</code>/<code>Sprite</code>/
+  <code>Background</code>/<code>Text</code> (<code>SetTexture</code>,
+  <code>UpdateFramePixels</code>, <code>OnBackendChanged</code>),
+  <code>Camera::Apply</code>, <code>Scene::Draw</code>.</p>
+
   <h2>Быстрый старт</h2>
   <code class="clickable-code" onclick="copyClickableText(this)">echo "$PWD/linux-wkernel.rgset" | ./bin/rgcmd
 echo "$PWD/linux-wgraphics.rgset" | ./bin/rgcmd
@@ -60,7 +79,7 @@ echo "$PWD/graphics_demo.rgset" | ./bin/rgcmd
   <h2>Тесты</h2>
   <code class="clickable-code" onclick="copyClickableText(this)">tests/modules-wip/Graphics/build.sh
 tests/modules-wip/Graphics/run_tests.sh<span class="click-tooltip">Нажмите для копирования</span></code>
-  <p>100 кейсов в 16 сюитах (включая dispatch, objects и gui); <code>run_tests.sh</code> сам поднимает Xvfb
+  <p>103 кейса в 16 сюитах (включая dispatch, objects и gui); <code>run_tests.sh</code> сам поднимает Xvfb
   (Mesa llvmpipe / vulkan-swrast) и headless-weston. Для текста нужен
   <code>ttf-dejavu</code>. Подробный справочник сигнатур — в doxygen
   (<code>doxygen Doxyfile</code>).</p>

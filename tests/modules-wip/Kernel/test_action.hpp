@@ -46,8 +46,16 @@ RGT_CASE(action, move_assign) {
 
 RGT_CASE(action, default_empty) {
   Rinegine::Action a;
+  RGT_CHECK(a.Empty());
+  RGT_CHECK(!static_cast<bool>(a));
   Rinegine::Action b(Util::move(a));
-  RGT_CHECK(true); // moving an empty Action must be safe
+  RGT_CHECK(b.Empty()); // moving an empty Action stays empty, no crash
+  RGT_CHECK(a.Empty());
+  int v = 0;
+  b = Rinegine::Action([&v] { v = 1; });
+  RGT_CHECK(!b.Empty());
+  b();
+  RGT_CHECK(v == 1);
 }
 
 RGT_CASE(action, throw_propagates) {

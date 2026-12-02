@@ -29,6 +29,22 @@ echo "$PWD/linux-wgraphics.rgset" | ./bin/rgcmd    # librg-wip-graphics.a (дл�
     <tr><td><code>run_demo.rgset</code></td><td>свой main + Kernel::Run</td><td><code>./run_demo</code></td></tr>
     <tr><td><code>config_demo.rgset</code></td><td>Meta-конфиги: parse/parse_file, типизированные getter'ы, write_config round-trip; String split/trim/replace/to_lower</td><td><code>./config_demo [file.ini]</code></td></tr>
     <tr><td><code>mod_loader.rgset</code></td><td>система модов: ModManager грузит .so через <code>examples/mods/mods.ini</code>, вызывает экспорт мода</td><td><code>./examples/mods/build.sh &amp;&amp; ./mod_loader</code></td></tr>
+    <tr><td><code>own_tools.rgset</code></td><td>собственные версии стандартных инструментов: FormatToN/Buffer, OutStream/InStream, Action/TryCatch, WString, initializer_list, RemoveFolder (без std)</td><td><code>./own_tools</code></td></tr>
+    <tr><td><code>threading_demo.rgset</code></td><td>многопоточность: Thread (параллельная сумма), Mutex/LockGuard, SpinLock/SpinGuard, Atomic (FetchAdd/CAS), Action в потоке</td><td><code>./threading_demo</code></td></tr>
+    <tr><td><code>containers_demo.rgset</code></td><td>контейнеры/владение: Map&lt;String,UniquePtr&gt;, SharedPtr (UseCount), UniquePtr move, List, Array + Algo::sort/find/fnv1a</td><td><code>./containers_demo</code></td></tr>
+  </table>
+
+  <h2>Full-stack (Entity + Graphics + Sound)</h2>
+  <table class="params">
+    <tr><th>Пример</th><th>Что показывает</th><th>Запуск</th></tr>
+    <tr><td><code>entity_world.rgset</code></td><td>модуль Entity (консольная симуляция): World владеет сущностями с GraphicsComponent/SoundComponent, Player двигает тело с AABB-коллизиями, offline-микшер</td><td><code>./entity_world</code></td></tr>
+    <tr><td><code>fullstack_demo.rgset</code></td><td>полный стек с рендером: Entity World отрисовывается через <b>World::Draw()</b> (Scene+Camera), вращающийся куб Object3D, звуковой источник синхронизируется с позицией; headless под Xvfb</td><td><code>./fullstack_demo [--frames=N]</code></td></tr>
+  </table>
+
+  <h2>DSP / синтез</h2>
+  <table class="params">
+    <tr><th>Пример</th><th>Что показывает</th><th>Запуск</th></tr>
+    <tr><td><code>dsp_synth.rgset</code></td><td>низкоуровневый DSP: генерация волн (sine/square/saw), Biquad LowPass/HighPass, OnePole, DelayLine, SchroederReverb; offline-рендер, <code>--check</code> проверяет срезы фильтров</td><td><code>./dsp_synth [--check]</code></td></tr>
   </table>
 
   <h2>Графические (X11 + OpenGL, новый API)</h2>

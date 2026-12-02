@@ -31,6 +31,22 @@
     <tr><td><code>Player</code></td><td><code>player.hpp</code></td><td>контроллер: тело + камера сцены, движение через World с коллизиями, синхронизация камеры.</td></tr>
   </table>
 
+  <h2>Методы (публичный интерфейс)</h2>
+  <table class="params">
+    <tr><th>Тип</th><th>Методы</th></tr>
+    <tr><td><code>Transform</code></td><td>поля <code>position</code>/<code>rotation</code> (градусы)/<code>scale</code>.</td></tr>
+    <tr><td><code>Bounds</code></td><td><code>half</code> — полуразмеры локального AABB.</td></tr>
+    <tr><td><code>Aabb</code></td><td><code>min</code>/<code>max</code>; <code>From(Transform, Bounds)</code> — мировой AABB (position ± half*scale); <code>Overlaps(Aabb)</code> — пересечение. Свободная <code>Penetration(a, b)</code> — вектор минимального выталкивания.</td></tr>
+    <tr><td><code>Component</code></td><td>виртуальные <code>Update(dt)</code>/<code>Sync(Transform)</code>.</td></tr>
+    <tr><td><code>GraphicsComponent</code></td><td><code>Attach(Graphics::Object*)</code>, <code>GetObject()</code>, <code>Sync</code> (позиция/поворот/масштаб → объект).</td></tr>
+    <tr><td><code>SoundComponent</code></td><td><code>Attach(Sound::SoundEntity*)</code>, <code>GetSound()</code>, <code>Sync</code> (позиция → звук).</td></tr>
+    <tr><td><code>Entity</code></td><td>поля name/id/type/transform/bounds/color/visible/enabled/solid; <code>AddComponent(Component*)</code>, <code>GetGraphics()</code>, <code>GetSound()</code>, <code>ComponentCount()</code>, <code>GetComponent(i)</code>, <code>Update(dt)</code>, <code>SyncComponents()</code>, <code>GetAabb()</code>.</td></tr>
+    <tr><td><code>World</code></td><td><code>scene</code>/<code>audio</code>; <code>Add(Entity*)</code>, <code>Remove(Entity*)</code>, <code>Clear()</code>, <code>Count()</code>, <code>At(i)</code>, <code>Update(dt)</code>, <code>Draw()</code> (рендер сцены), <code>Move(e, delta)</code>, <code>SetPos(e, pos)</code>, <code>Collides(a, b)</code>; приватный <code>ResolveCollisions</code> вызывается из Move/SetPos.</td></tr>
+    <tr><td><code>Material</code></td><td>поля name/shader/tint/metallic/roughness; <code>SetShader</code>/<code>GetShader</code>, <code>SetTint</code>/<code>GetTint</code>, <code>Apply(Graphics::Object*)</code> (тинт → цвет).</td></tr>
+    <tr><td><code>Player</code></td><td><code>eye_height</code>; <code>ConnectToWorld(World&amp;, Entity*)</code>, <code>Disconnect()</code>, <code>IsConnected()</code>, <code>Move(delta)</code>, <code>SetPos(pos)</code>, <code>GetPos()</code>, <code>Update()</code> (камера = тело + eye_height), <code>GetBody()</code>, <code>GetCamera()</code>.</td></tr>
+    <tr><td><code>EntityType</code></td><td><code>Default</code>/<code>Static</code>/<code>Player</code> (defined.hpp).</td></tr>
+  </table>
+
   <h2>Владение</h2>
   <p><code>World</code> владеет сущностями (<code>Entity</code>); сущность
   владеет компонентами; объекты подсистем (<code>Graphics::Object</code>,
@@ -42,9 +58,11 @@
   <h2>Сборка и тесты</h2>
   <code class="clickable-code" onclick="copyClickableText(this)">rgctl -f linux-wentity.rgset<span class="click-tooltip">Нажмите для копирования</span></code>
   <p>Зависимости: WIP Graphics + WIP Sound + WIP Kernel. Тесты (headless,
-  без GPU): <code>tests/modules-wip/Entity/run_tests.sh</code> — 27 кейсов
-  (transform/AABB/компоненты/World/коллизии/Material/Player). Пример:
-  <code>rgctl -f entity_world.rgset &amp;&amp; ./entity_world</code>.</p>
+  без GPU): <code>tests/modules-wip/Entity/run_tests.sh</code> — 31 кейс
+  (transform/AABB/компоненты/Attach/GetAabb/GetComponent/World/коллизии/
+  Material/Player). Примеры: <code>entity_world</code> (консольная
+  симуляция) и <code>fullstack_demo [--frames=N]</code> (рендер мира через
+  World::Draw под Xvfb).</p>
 
   <div class="note">Entity — header-only модуль; <code>Entity.cpp</code> —
   unity-TU библиотеки. Kernel подключается первым с <code>RinegineLib</code>,

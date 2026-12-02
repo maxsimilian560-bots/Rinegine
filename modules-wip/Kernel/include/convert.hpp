@@ -296,6 +296,11 @@ namespace Rinegine {
       inline auto* base_utf8_to_utf16 = multi_byte_to_wide_char;
       inline auto* base_utf16_to_utf8 = wide_char_to_multi_byte;
 #endif
+      /// Windows-only convenience wrapper: вызывает MultiByteToWideChar
+      /// напрямую. На Linux примитивы multi_byte_to_wide_char /
+      /// wide_char_to_multi_byte работают с char16_t, а WString — с wchar_t
+      /// (4 байта), поэтому обёртка не инстанцируется под Linux; используйте
+      /// примитивы напрямую (покрыты test_convert) или utf8_decode/encode.
       template <con_string Tin, con_wstring Tout>
       Tout utf8_to_utf16(const Tin& utf8_str) {
         if (utf8_str.empty()) {

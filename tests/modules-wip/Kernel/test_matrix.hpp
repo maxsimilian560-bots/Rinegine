@@ -183,3 +183,97 @@ RGT_CASE(matrix, matrix3d_alias) {
   RGT_CHECK(m.get(1, 1, 1) == 42);
   RGT_CHECK(m.size(3) == 8);
 }
+
+RGT_CASE(matrix, fill_scalar) {
+  Matrix<int> m(3, 2);
+  m.fill(7);
+  for (size_t y = 0; y < 2; ++y)
+    for (size_t x = 0; x < 3; ++x)
+      RGT_CHECK(m.get(x, y) == 7);
+}
+
+RGT_CASE(matrix, fill_xy_scalar) {
+  Matrix<int> m;
+  m.fill(3, 2, 5);
+  RGT_CHECK(m.size(0) == 3);
+  RGT_CHECK(m.size(1) == 2);
+  for (size_t y = 0; y < 2; ++y)
+    for (size_t x = 0; x < 3; ++x)
+      RGT_CHECK(m.get(x, y) == 5);
+  Matrix<int> c(2, 2, 9); // ctor x,y,scalar
+  RGT_CHECK(c.get(0, 0) == 9);
+  RGT_CHECK(c.get(1, 1) == 9);
+}
+
+RGT_CASE(matrix, random_fill_range) {
+  srand(123);
+  Matrix<double> m(8, 8);
+  m.randomFill(1.0);
+  bool in_range = true;
+  for (size_t i = 0; i < 64; ++i)
+    if (m.get_mat()[i] < 0.0 || m.get_mat()[i] > 1.0) in_range = false;
+  RGT_CHECK(in_range);
+}
+
+RGT_CASE(matrix, random_bool_fill) {
+  srand(7);
+  Matrix<int> m(6, 6);
+  m.randomBoolFill(0.5);
+  bool binary = true;
+  for (size_t i = 0; i < 36; ++i)
+    if (m.get_mat()[i] != 0 && m.get_mat()[i] != 1) binary = false;
+  RGT_CHECK(binary);
+}
+
+RGT_CASE(matrix, random_add_fill_keeps_ones) {
+  srand(99);
+  Matrix<double> m(4, 4);
+  m.get(0, 0) = 1.0;
+  m.randomAddFill(0.3, 1.0);
+  RGT_CHECK(m.get(0, 0) == 1.0); // cells equal to 1 are never overwritten
+  bool ok = true;
+  for (size_t i = 0; i < 16; ++i) {
+    double v = m.get_mat()[i];
+    if (!(v == 0.0 || v == 1.0 || v > 0.3)) ok = false;
+  }
+  RGT_CHECK(ok);
+}
+
+RGT_CASE(matrix, random_bool_add_fill_keeps_ones) {
+  srand(55);
+  Matrix<int> m(4, 4);
+  m.get(2, 2) = 1;
+  m.randomBoolAddFill(0.5);
+  RGT_CHECK(m.get(2, 2) == 1);
+  bool binary = true;
+  for (size_t i = 0; i < 16; ++i)
+    if (m.get_mat()[i] != 0 && m.get_mat()[i] != 1) binary = false;
+  RGT_CHECK(binary);
+}
+
+RGT_CASE(matrix, smooth_scale_anchors) {
+  Matrix<double> m(2, 2);
+  m.get(0, 0) = 1; m.get(1, 0) = 2;
+  m.get(0, 1) = 3; m.get(1, 1) = 4;
+  m.smoothScale(2);
+  RGT_CHECK(m.size(0) == 4);
+  RGT_CHECK(m.size(1) == 4);
+  // anchors (multiples of the factor) keep the original values
+  RGT_CHECK(m.get(0, 0) == 1);
+  RGT_CHECK(m.get(2, 0) == 2);
+  RGT_CHECK(m.get(0, 2) == 3);
+  RGT_CHECK(m.get(2, 2) == 4);
+  // smoothing: (3,3) = m01/2 + m10/2 = 1.5 + 1 = 2.5; (1,1) has no
+  // in-range neighbours and stays 0
+  RGT_CHECK(m.get(3, 3) == 2.5);
+  RGT_CHECK(m.get(1, 1) == 0);
+}
+
+RGT_CASE(matrix, matrix3d_reinit_ptr) {
+  Matrix3D<int> m(2, 2, 2);
+  int arr[8] = { 1, 2, 3, 4, 5, 6, 7, 8 };
+  m.reInit(2, 2, 2, arr);
+  RGT_CHECK(m.get(0, 0, 0) == 1);
+  RGT_CHECK(m.get(1, 1, 1) == 8);
+  RGT_CHECK(m.size(3) == 8);
+}

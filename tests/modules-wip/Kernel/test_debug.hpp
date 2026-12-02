@@ -77,7 +77,10 @@ RGT_CASE(debug, critical_no_close) {
   Debug::addl(String("critical-marker"), Log::CRITICAL, true, "f", 1);
   String out = cap.finish();
   RGT_CHECK(Tests::Contains(out, String("critical-marker")));
-  RGT_CHECK(true); // still alive
+  // still alive: logging continues to work after a CRITICAL record
+  Tests::StdoutCapture cap2(String(".rgk_tmp/debug_after_critical.txt"));
+  Debug::addl(String("after-critical"), Log::INFO, true, "f", 2);
+  RGT_CHECK(Tests::Contains(cap2.finish(), String("after-critical")));
 }
 
 RGT_CASE(debug, null_text) {
@@ -99,7 +102,10 @@ RGT_CASE(debug, std_string_overload) {
 RGT_CASE(debug, update_safe) {
   Debug::init();
   Debug::update(); // textErr is empty in current sources: must be a no-op
-  RGT_CHECK(true);
+  Debug::update(); // repeated call is safe too
+  Tests::StdoutCapture cap(String(".rgk_tmp/debug_after_update.txt"));
+  Debug::addl(String("after-update"), Log::INFO, true, "f", 3);
+  RGT_CHECK(Tests::Contains(cap.finish(), String("after-update")));
 }
 
 RGT_CASE(debug, open_shell_flag) {
@@ -108,5 +114,8 @@ RGT_CASE(debug, open_shell_flag) {
   Debug::open_shell(true);
   Debug::open_log_after_error(true);
   Debug::open_shell(false); // leave disabled for the rest of the run
-  RGT_CHECK(true);
+  // logging still works after toggling the shell/log flags
+  Tests::StdoutCapture cap(String(".rgk_tmp/debug_after_flags.txt"));
+  Debug::addl(String("after-flags"), Log::INFO, true, "f", 4);
+  RGT_CHECK(Tests::Contains(cap.finish(), String("after-flags")));
 }

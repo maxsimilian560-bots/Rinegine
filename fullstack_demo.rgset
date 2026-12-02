@@ -1,0 +1,20 @@
+// Full-stack пример (examples/fullstack_demo.cpp): Entity World + Graphics
+// рендер (World::Draw) + Sound. Сначала:
+//   bash tests/modules-wip/{Kernel,Graphics,Sound,Entity}/build.sh
+// затем из корня: echo fullstack_demo.rgset | ./bin/rgcmd
+// Запуск: ./fullstack_demo [--frames=N] (под Xvfb)
+set{
+  var{
+    name = fullstack_demo,
+    bit = 64,
+    source = "examples/fullstack_demo.cpp",
+    include = "-I./ -Ivendor/include -I/usr/include/freetype2",
+    link = "-lrg-wip-entity -lrg-wip-graphics -lrg-wip-sound -lrg-wip-kernel",
+    libs = "-L./ -lfreetype -lGL -lX11 -lvulkan -lshaderc_shared -lwayland-client -lxkbcommon -lasound -lpthread",
+    flags = "-DRG_DEBUG -g -std=c++23",
+  },
+  mode{
+    debug,
+    console
+  }
+}

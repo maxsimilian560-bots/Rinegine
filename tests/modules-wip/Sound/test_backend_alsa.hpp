@@ -125,3 +125,55 @@ RST_CASE(backend, switch_backend_runtime) {
   RST_CHECK(dev.IsInit());
   dev.Shutdown();
 }
+
+RST_CASE(backend, public_api_types) {
+  // Публичные типы Sound: SoundEntity/AddEffect, Listener/Basis,
+  // GameSound/SetClip, Music/Close, DSP-фильтры, Voice, DeviceInfo, Effect.
+  SoundEntity e;
+  GainEffect g(0.5f);
+  e.AddEffect(&g);
+  e.position = { 1, 2, 3 };
+  Listener lis;
+  ListenerBasis b = lis.Basis();
+  RST_CHECK(b.forward.z == -1);
+  AudioClip clip = Tests::MakeSine(48000, 440.0f, 256, 1);
+  GameSound gs(&clip);
+  gs.SetClip(&clip);
+  Music mus;
+  mus.Close();
+  RST_CHECK(mus.track().empty()); // аксессор текущего трека
+  const BackendApi& api = GetBackendApi(Api::Alsa);
+  RST_CHECK(api.Init != nullptr);
+  CombFilter comb;
+  comb.Init(48000, 30.0f, 0.84f, 0.2f);
+  const float cs = comb.ProcessSample(0.5f, 0);
+  AllPassFilter ap;
+  ap.Init(48000, 5.0f);
+  const float as = ap.ProcessSample(cs);
+  RST_CHECK(as == as); // конечное значение
+  comb.Reset();
+  ap.Reset();
+  Voice v;
+  RST_CHECK(!v.active);
+  DeviceInfo info;
+  info.name = "null";
+  info.sample_rate = 48000;
+  RST_CHECK(info.sample_rate == 48000);
+  Effect* eff = &g;
+  RST_CHECK(eff->enabled);
+  FlacDecoder dec;
+  dec.Close(); // без открытия — безопасно
+  // AudioScene.InitDevice/ShutdownDevice через null-устройство.
+  if (Alsa::Available()) {
+    PullProbe::Reset();
+    AudioScene scene;
+    DeviceInitParams p;
+    p.pull = &PullProbe::Pull;
+    p.device_name = "null";
+    p.sample_rate = 48000;
+    p.period_frames = 256;
+    p.periods = 4;
+    RST_REQUIRE(scene.InitDevice(Api::Alsa, p));
+    scene.ShutdownDevice();
+  }
+}

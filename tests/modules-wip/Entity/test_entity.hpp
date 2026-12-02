@@ -91,6 +91,72 @@ ENT_CASE(entity, components_owned) {
 ENT_CASE(entity, update_disabled) {
   Entity::Entity e;
   e.enabled = false;
-  e.Update(0.016f); // не должен падать
-  ENT_CHECK(true);
+  e.transform.position = { 2, 3, 4 };
+  e.Update(0.016f); // disabled: must not crash nor move the entity
+  ENT_CHECK(e.transform.position.x == 2);
+  ENT_CHECK(e.transform.position.y == 3);
+  ENT_CHECK(e.transform.position.z == 4);
+}
+
+ENT_CASE(component, base_polymorphism) {
+  // Базовый Component: виртуальные Update/Sync, расширяемость (ИИ/логика).
+  struct Logic : Entity::Component {
+    int updates = 0;
+    K::vec3<float> synced{ 0, 0, 0 };
+    void Update(float) override { ++updates; }
+    void Sync(const Entity::Transform& t) override { synced = t.position; }
+  };
+  Logic logic;
+  Entity::Component* base = &logic; // полиморфизм через базовый интерфейс
+  base->Update(0.016f);
+  Entity::Transform t;
+  t.position = { 5, 6, 7 };
+  base->Sync(t);
+  ENT_CHECK(logic.updates == 1);
+  ENT_CHECK(Near3(logic.synced, { 5, 6, 7 }));
+  // Entity владеет компонентами (heap): Update проходит по всем.
+  Entity::Entity e;
+  e.AddComponent(new Logic());
+  e.Update(0.016f);
+  ENT_CHECK(e.ComponentCount() == 1);
+}
+
+ENT_CASE(component, attach_after_default) {
+  Entity::GraphicsComponent gc; // default: no object
+  ENT_CHECK(gc.GetObject() == nullptr);
+  auto* obj = new Graphics::Object();
+  gc.Attach(obj);
+  ENT_CHECK(gc.GetObject() == obj);
+  Entity::Transform t; t.position = { 1, 2, 3 };
+  gc.Sync(t);
+  ENT_CHECK(Near3(obj->position, { 1, 2, 3 }));
+  delete obj;
+
+  Entity::SoundComponent sc;
+  ENT_CHECK(sc.GetSound() == nullptr);
+  auto* snd = new Sound::SoundEntity();
+  sc.Attach(snd);
+  ENT_CHECK(sc.GetSound() == snd);
+  delete snd;
+}
+
+ENT_CASE(entity, get_aabb) {
+  Entity::Entity e;
+  e.transform.position = { 10, 0, 0 };
+  e.transform.scale = { 2, 1, 1 };
+  e.bounds.half = { 1, 1, 1 };
+  const Entity::Aabb a = e.GetAabb();
+  ENT_CHECK(Near3(a.min, { 8, -1, -1 }));
+  ENT_CHECK(Near3(a.max, { 12, 1, 1 }));
+}
+
+ENT_CASE(entity, get_component_index) {
+  Entity::Entity e;
+  auto* gc = e.AddComponent(new Entity::GraphicsComponent());
+  auto* sc = e.AddComponent(new Entity::SoundComponent());
+  ENT_CHECK(e.ComponentCount() == 2);
+  ENT_CHECK(e.GetComponent(0) == gc);
+  ENT_CHECK(e.GetComponent(1) == sc);
+  ENT_CHECK(e.AddComponent(nullptr) == nullptr); // null not stored
+  ENT_CHECK(e.ComponentCount() == 2);
 }

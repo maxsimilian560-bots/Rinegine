@@ -56,11 +56,35 @@
     <div class="tool-card"><b><a href="console_stream.html">OutStream / InStream</a></b>Потоки консоли без std (rg_cout/rg_cin).</div>
     <div class="tool-card"><b><a href="action.html">Action</a></b>Type-erased callable на Allocator (замена std::function).</div>
     <div class="tool-card"><b><a href="initializer_list.html">initializer_list</a></b>Собственный заголовок, brace-init {1,2,3}.</div>
+    <div class="tool-card"><b><a href="pointer.html">Умные указатели</a></b>UniquePtr/SharedPtr/Raw_Pointer на Allocator.</div>
+    <div class="tool-card"><b><a href="map.html">Map</a></b>Хеш-таблица K→V (цепочки, move-only значения).</div>
   </div>
+
+  <h2>Main / ArgReader (main.hpp)</h2>
+  <span class="sig">Main::Arguments   // Array&lt;String&gt;: [0]=программа, [1..]=аргументы
+Main::Folder      // каталог программы (с разделителем)
+Main::InitFolder(exePath)
+ArgReader(); ArgReader(const Array&lt;String&gt;&amp;)
+size_t Count() const; const String&amp; At(i) const;
+bool Has(flag) const;                 // точное присутствие флага
+String Value(flag, def = "") const;   // "--flag value" и "--flag=value"
+Array&lt;String&gt; Positional() const;    // аргументы без '-' (без программы)</span>
+
+  <h2>Нереализованные объявления (kernel.hpp)</h2>
+  <div class="note">В <code>kernel.hpp</code> объявлены, но не определены
+  (задокументированный пробел, тесты не применяются):
+  <code>Rand</code>/<code>RandRange</code>/<code>RG_Rand</code>/<code>RG_CRand</code>
+  (генерация случайных), <code>RG_ENCODE</code>/<code>RG_ENCODE_TYPE</code>/
+  <code>RG_ENCODE_VALUE</code>, <code>RG_List</code>, <code>RG_GetVersion</code>,
+  <code>RG_GetMainFolder</code>. Реализация — отдельная задача; использование
+  даёт ошибку линковки. <code>Matrix::operator*</code> зовёт несуществующую
+  <code>s_calloc</code> (см. README тестов).</div>
 
   <h2>Покрытие тестами</h2>
   <p>Все реализованные инструменты покрыты: <code>tests/modules-wip/Kernel/</code> —
-  309 кейсов, 36 сюитов (clang и GCC). Известные проблемы перечислены в README тестов.</p>
+  379 кейсов (clang и GCC), включая Fmt-внутренности, концепты, Map move-only,
+  Allocator::try_extend, Matrix random*/smoothScale. Известные проблемы и
+  нереализованные объявления перечислены в README тестов.</p>
 </div>
 </main>
 <script src="../../assets/nav.js"></script>

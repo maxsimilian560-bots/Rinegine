@@ -24,6 +24,20 @@ RGT_CASE(x11, create_close) {
   RGT_CHECK(!w.is_init());
 }
 
+RGT_CASE(x11, show_hide) {
+  X11::Window w;
+  G::WindowSettings s;
+  s.resolution = K::vec2<uint32_t>(120, 90);
+  RGT_REQUIRE(w.init(s));
+  w.show();
+  RGT_CHECK(w.is_init());
+  w.hide();
+  w.show();
+  RGT_CHECK(w.is_init());
+  w.close();
+  RGT_CHECK(!w.is_init());
+}
+
 RGT_CASE(x11, resize_event) {
   X11::Window w;
   G::WindowSettings s;

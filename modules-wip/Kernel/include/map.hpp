@@ -37,20 +37,25 @@ namespace Rinegine {
       size_t size_ = 0;
       Hash hash_;
 
-      /// Перестроить бакеты под новую ёмкость.
+    public:
+      Map() { buckets_.resize(8); }
+
+      /// Перестроить бакеты под новую ёмкость (все элементы сохраняются).
+      /// Вызывается автоматически при load factor > 2; доступен и явно.
       void Rehash(size_t newcap) {
+        if (newcap == 0) return;
         Array<Array<Entry>> newb;
         newb.resize(newcap);
         for (size_t i = 0; i < buckets_.size(); ++i)
           for (size_t j = 0; j < buckets_[i].size(); ++j) {
-            const Entry& e = buckets_[i][j];
-            newb[hash_(e.key) % newcap].push_back(e);
+            Entry& e = buckets_[i][j];
+            newb[hash_(e.key) % newcap].push_back(Util::move(e));
           }
         buckets_ = static_cast<Array<Array<Entry>>&&>(newb);
       }
 
-    public:
-      Map() { buckets_.resize(8); }
+      /// Число бакетов (ёмкость хеш-таблицы).
+      size_t BucketCount() const { return buckets_.size(); }
 
       /// Число элементов.
       size_t Size() const { return size_; }
@@ -76,11 +81,19 @@ namespace Rinegine {
       /// Есть ли ключ.
       bool Contains(const K& key) const { return Find(key) != nullptr; }
 
-      /// Вставить/обновить пару.
+      /// Вставить/обновить пару (копируемое значение).
       void Insert(const K& key, const V& value) {
         if (V* p = Find(key)) { *p = value; return; }
         if (size_ >= buckets_.size() * 2) Rehash(buckets_.size() * 2);
         buckets_[hash_(key) % buckets_.size()].push_back(Entry{ key, value });
+        ++size_;
+      }
+
+      /// Вставить/обновить пару (move-only значение, напр. UniquePtr).
+      void Insert(const K& key, V&& value) {
+        if (V* p = Find(key)) { *p = Util::move(value); return; }
+        if (size_ >= buckets_.size() * 2) Rehash(buckets_.size() * 2);
+        buckets_[hash_(key) % buckets_.size()].push_back(Entry{ key, Util::move(value) });
         ++size_;
       }
 

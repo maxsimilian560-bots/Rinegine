@@ -146,5 +146,6 @@ RGT_CASE(math_mat4, constexpr_paths) {
   static_assert(G::mat4(2.0f).inverted().at(0, 0) == 0.5f);
   constexpr G::mat4 cm = G::translation(K::vec3<float>(1, 2, 3));
   static_assert(cm.at(0, 3) == 1.0f);
-  RGT_CHECK(true);
+  RGT_CHECK(G::mat4().determinant() == 1.0f);
+  RGT_CHECK(cm.at(0, 3) == 1.0f);
 }

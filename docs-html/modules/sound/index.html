@@ -61,6 +61,28 @@ scene.Add(shot);
 shot-&gt;Play();
 // каждый кадр: scene.Update(dt); звук тянет поток устройства<span class="click-tooltip">Нажмите для копирования</span></code>
 
+  <h2>Публичный интерфейс (справочник)</h2>
+  <table class="params">
+    <tr><th>Тип</th><th>Методы / поля</th></tr>
+    <tr><td><code>Mixer</code> (med)</td><td><code>Init(rate, period)</code>, <code>Play(VoiceDesc)</code>→id, <code>Stop</code>/<code>StopAll</code>, <code>IsActive</code>/<code>ActiveCount</code>, <code>SetRate</code>/<code>SetGain</code>/<code>SetLoop</code>/<code>SetEffects</code>, <code>Underruns</code>, <code>SetMasterChain</code>/<code>SetMasterGain</code>, <code>SampleRate()</code>/<code>PeriodFrames()</code>, <code>Mix(out, frames)</code>; <code>MaxVoices=64</code>.</td></tr>
+    <tr><td><code>RingBuffer</code></td><td><code>Init(cap)</code>, <code>Available()</code>, <code>Push(src,n)</code>, <code>Pop(dst,n)</code>, <code>Clear()</code>; поля data/head/tail (Atomic).</td></tr>
+    <tr><td><code>VoiceDesc</code>/<code>Voice</code></td><td>clip/stream/raw, rate, gain_l/gain_r, loop, start_delay, effects; Voice — внутреннее состояние голоса (pos/underruns/src_buf).</td></tr>
+    <tr><td><code>detail::Cubic/SampleAt</code></td><td>Catmull-Rom интерполяция и сэмпл канала с loop/clamp (ресемплинг микшера).</td></tr>
+    <tr><td><code>SoundDevice</code> (med)</td><td><code>DeviceInfo</code>, <code>CurrentApi()</code>, <code>IsRunning()</code>, <code>SampleRate()</code>/<code>PeriodFrames()</code>, runtime-переключение бэкенда; стаб-диспетчер <code>StubAvailable/StubInit/StubStart/StubStop/StubShutdown/StubGetInfo/StubIsInit</code>.</td></tr>
+    <tr><td><code>Biquad</code> (dsp)</td><td><code>LowPass(rate,cutoff,q)</code>/<code>HighPass(...)</code>, <code>Reset()</code>, <code>Process(io,frames,channels)</code>; коэффициенты b0/b1/b2/a1/a2.</td></tr>
+    <tr><td><code>OnePole</code></td><td><code>SetCutoff(rate,cutoff)</code>, <code>Reset()</code>, <code>Process(...)</code>.</td></tr>
+    <tr><td><code>DelayLine</code></td><td><code>Init(max_samples)</code>, <code>Reset()</code>, <code>Write(src,n)</code>, <code>Read(delay_samples)</code> (дробное чтение).</td></tr>
+    <tr><td><code>SchroederReverb</code></td><td><code>Init(rate,room,damp,wet,dry)</code>, <code>Reset()</code>, <code>Process(...)</code>; <code>CombFilter</code>/<code>AllPassFilter</code> — <code>Init</code>/<code>Reset</code>/<code>ProcessSample</code>.</td></tr>
+    <tr><td><code>dsp/math</code></td><td><code>Clamp</code>/<code>Lerp</code>, <code>AttenuationModel</code>, <code>Direction</code>, <code>ListenerBasis</code>, <code>EqualPowerPan</code>, <code>ItdSeconds</code> (HRTF).</td></tr>
+    <tr><td><code>EffectChain</code></td><td><code>Add(Effect*)</code>, <code>Clear()</code>, <code>Process(...)</code>; <code>GainEffect</code>/<code>PannerEffect</code>/<code>LowPassEffect</code>/<code>ReverbEffect</code>/<code>HrtfEffect</code>.</td></tr>
+    <tr><td><code>Декодеры</code> (format)</td><td><code>WavDecoder</code>/<code>Mp3Decoder</code>/<code>FlacDecoder</code>/<code>VorbisDecoder</code>: <code>Open</code>/<code>Read</code>/<code>Seek</code>/<code>Close</code>; WAV-парсер <code>WavParseChunks</code>/<code>WavConvert</code>/<code>WavFormat</code>/<code>WavU16</code>/<code>WavU32</code>; <code>LoadWav/LoadMp3/LoadFlac/LoadAudio/OpenDecoder</code>.</td></tr>
+    <tr><td><code>Сущности</code> (high)</td><td><code>SoundEntity</code> (position/spatial/chain, <code>SyncSpatial</code>); <code>GameSound</code> (<code>SetClip</code>, <code>StartVoice</code>); <code>Music</code> (<code>SetTrack</code>, <code>track()</code>, <code>SwapPending</code>, <code>Close</code>, fade); <code>Ambient</code>; <code>ProSound</code> (<code>Push</code>, <code>SetStartDelay</code>); <code>Listener</code> (<code>Basis</code>); <code>AudioScene</code> (<code>Add</code>/<code>Remove</code>/<code>Count</code>/<code>Update</code>/<code>Mix</code>/<code>InitDevice</code>/<code>ShutdownDevice</code>, master).</td></tr>
+  </table>
+  <p>Внутренние методы микшера (<code>RenderVoice</code>/<code>RenderClip</code>/
+  <code>RenderSequential</code>/<code>EnsureSource</code>) и сущностей
+  (<code>PullThunk</code>/<code>StartVoice</code>) — реализация, покрытая
+  через публичный <code>Mix</code>/<code>Update</code>.</p>
+
   <h2>Зависимости (Arch)</h2>
   <table class="params">
     <tr><th>Пакет</th><th>Для чего</th></tr>
@@ -76,7 +98,7 @@ shot-&gt;Play();
 tests/modules-wip/Sound/run_tests.sh
 tests/modules-wip/Sound/mingw_check.sh
 tests/modules-wip/Sound/android_check.sh<span class="click-tooltip">Нажмите для копирования</span></code>
-  <p>83 кейса в 9 сюитах: DSP/микшер/форматы/эффекты/сущности —
+  <p>91 кейс: DSP/микшер/форматы/эффекты/сущности —
   детерминированный offline-рендер; ALSA-интеграция — через
   <code>null</code>-устройство (дисплей и звуковая карта не нужны).
   MP3/FLAC-тесты синтезируют ассеты в коде (без энкодеров).

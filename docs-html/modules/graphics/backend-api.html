@@ -31,6 +31,8 @@ Backend::Present();<span class="click-tooltip">Нажмите для копир�
     <tr><td><code>Mesh</code></td><td><code>Array&lt;Vertex&gt;</code> + <code>Array&lt;uint32_t&gt;</code> индексы (пусто = draw arrays).</td></tr>
     <tr><td><code>TextureDesc</code></td><td>width/height, format (R8/RGB8/RGBA8), pixels, linear_filter, repeat.</td></tr>
     <tr><td><code>ShaderSource</code></td><td>vertex/fragment: GLSL (OpenGL/Vulkan) или HLSL (DirectX).</td></tr>
+    <tr><td><code>BufferTarget</code></td><td>Vertex/Index — назначение буфера (CreateBuffer).</td></tr>
+    <tr><td><code>TextureFormat</code></td><td>R8/RGB8/RGBA8 — формат пикселей текстуры.</td></tr>
     <tr><td><code>DrawMode</code></td><td>Points/Lines/LineStrip/Triangles/TriangleStrip/TriangleFan.</td></tr>
     <tr><td><code>MatrixMode</code></td><td>Model/View/Projection — слоты матриц.</td></tr>
     <tr><td><code>ClearBits</code></td><td>Color=1, Depth=2, Stencil=4 (комбинируются |).</td></tr>

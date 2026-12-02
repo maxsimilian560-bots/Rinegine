@@ -1,0 +1,20 @@
+// Пример DSP/синтеза (examples/dsp_synth.cpp): волны + Biquad/OnePole/
+// DelayLine/SchroederReverb, offline. Сначала:
+//   bash tests/modules-wip/Kernel/build.sh && bash tests/modules-wip/Sound/build.sh
+// затем из корня: echo dsp_synth.rgset | ./bin/rgcmd
+// Запуск: ./dsp_synth [--check]
+set{
+  var{
+    name = dsp_synth,
+    bit = 64,
+    source = "examples/dsp_synth.cpp",
+    include = "-I./ -Ivendor/include",
+    link = "-lrg-wip-sound -lrg-wip-kernel",
+    libs = "-L./ -lasound -lpthread",
+    flags = "-DRG_DEBUG -g -std=c++23",
+  },
+  mode{
+    debug,
+    console
+  }
+}

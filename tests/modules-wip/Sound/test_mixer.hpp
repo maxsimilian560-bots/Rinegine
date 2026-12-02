@@ -322,3 +322,111 @@ RST_CASE(mixer, master_gain) {
   m.Mix(out, 256);
   RST_CHECK(Near(out[0], 0.25f, 1e-3f));
 }
+
+RST_CASE(mixer, info_getters) {
+  Mixer m;
+  m.Init(44100, 128);
+  RST_CHECK(m.SampleRate() == 44100);
+  RST_CHECK(m.PeriodFrames() == 128);
+  m.Init(0, 0); // нули → значения по умолчанию
+  RST_CHECK(m.SampleRate() == 48000);
+  RST_CHECK(m.PeriodFrames() == 256);
+}
+
+RST_CASE(mixer, setters_after_play) {
+  Mixer m;
+  m.Init(48000, 256);
+  AudioClip c = Tests::MakeConst(48000, 1000, 2, 0.8f);
+  VoiceDesc d;
+  d.clip = &c;
+  d.loop = true;
+  const int v = m.Play(d);
+  RST_REQUIRE(v >= 0);
+  m.SetGain(v, 0.5f, 0.25f);
+  float out[256 * 2];
+  m.Mix(out, 256);
+  RST_CHECK(Near(out[0], 0.4f, 1e-3f));
+  RST_CHECK(Near(out[1], 0.2f, 1e-3f));
+  m.SetLoop(v, false);
+  m.SetRate(v, 1.0);
+  // не-loop клип конечен: после проигрывания голос деактивируется
+  for (int i = 0; i < 10; ++i) m.Mix(out, 256);
+  RST_CHECK(!m.IsActive(v));
+  // сеттеры с неверным id игнорируются (не падают)
+  m.SetGain(-1, 1, 1);
+  m.SetRate(999, 2.0);
+  m.SetLoop(-5, true);
+  RST_CHECK(m.ActiveCount() == 0);
+}
+
+RST_CASE(mixer, voice_effect_chain) {
+  Mixer m;
+  m.Init(48000, 256);
+  AudioClip c = Tests::MakeConst(48000, 1000, 1, 0.8f);
+  GainEffect g(0.5f);
+  EffectChain chain;
+  chain.Add(&g);
+  VoiceDesc d;
+  d.clip = &c;
+  d.loop = true;
+  const int v = m.Play(d);
+  RST_REQUIRE(v >= 0);
+  m.SetEffects(v, &chain);
+  float out[256 * 2];
+  m.Mix(out, 256);
+  RST_CHECK(Near(out[0], 0.4f, 1e-3f)); // 0.8 * 0.5
+}
+
+RST_CASE(mixer, master_chain) {
+  Mixer m;
+  m.Init(48000, 256);
+  AudioClip c = Tests::MakeConst(48000, 1000, 1, 0.8f);
+  GainEffect g(0.5f);
+  EffectChain master;
+  master.Add(&g);
+  VoiceDesc d;
+  d.clip = &c;
+  d.loop = true;
+  RST_REQUIRE(m.Play(d) >= 0);
+  m.SetMasterChain(&master);
+  float out[256 * 2];
+  m.Mix(out, 256);
+  RST_CHECK(Near(out[0], 0.4f, 1e-3f));
+}
+
+RST_CASE(mixer, detail_cubic) {
+  // Cubic проходит через y1 при frac=0 и через y2 при frac→1
+  RST_CHECK(Near(detail::Cubic(0, 1, 2, 3, 0.0f), 1.0f, 1e-4f));
+  RST_CHECK(Near(detail::Cubic(0, 1, 2, 3, 1.0f), 2.0f, 1e-4f));
+  // линейный сигнал воспроизводится точно
+  RST_CHECK(Near(detail::Cubic(0, 1, 2, 3, 0.5f), 1.5f, 1e-4f));
+}
+
+RST_CASE(mixer, detail_sample_at) {
+  const float buf[6] = { 10, 20, 30, 40, 50, 60 }; // 3 кадра, 2 канала
+  RST_CHECK(Near(detail::SampleAt(buf, 2, 3, 1, 0, false), 30.0f));
+  RST_CHECK(Near(detail::SampleAt(buf, 2, 3, 1, 1, false), 40.0f));
+  // clamp: idx за пределами → крайний
+  RST_CHECK(Near(detail::SampleAt(buf, 2, 3, -5, 0, false), 10.0f));
+  RST_CHECK(Near(detail::SampleAt(buf, 2, 3, 99, 0, false), 50.0f));
+  // loop: заворот по модулю кадров
+  RST_CHECK(Near(detail::SampleAt(buf, 2, 3, 4, 0, true), 30.0f)); // 4%3=1
+  RST_CHECK(Near(detail::SampleAt(buf, 2, 3, -1, 0, true), 50.0f)); // -1→2
+  RST_CHECK(Near(detail::SampleAt(buf, 2, 0, 0, 0, false), 0.0f)); // 0 кадров
+}
+
+RST_CASE(mixer, ring_available_clear) {
+  RingBuffer ring;
+  ring.Init(8);
+  RST_CHECK(ring.Available() == 0);
+  const float src[4] = { 1, 2, 3, 4 };
+  RST_CHECK(ring.Push(src, 4) == 4);
+  RST_CHECK(ring.Available() == 4);
+  float dst[4] = { 0, 0, 0, 0 };
+  RST_CHECK(ring.Pop(dst, 4) == 4);
+  RST_CHECK(Near(dst[0], 1.0f) && Near(dst[3], 4.0f));
+  RST_CHECK(ring.Available() == 0);
+  ring.Push(src, 4);
+  ring.Clear();
+  RST_CHECK(ring.Available() == 0);
+}

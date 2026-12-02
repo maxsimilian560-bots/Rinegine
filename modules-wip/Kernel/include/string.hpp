@@ -30,6 +30,7 @@ namespace Rinegine {
         m_buffer.data()[old_size + len] = 0;
       }
       public:
+      using value_type = type;
 
       Base_String() {};
       Base_String(const type* str) {
@@ -154,6 +155,7 @@ namespace Rinegine {
 
       const type* c_str() const { static const type empty[1] = {0}; return m_buffer.data() ? m_buffer.data() : empty; }
       type* data() { return m_buffer.data(); }
+      const type* data() const { return m_buffer.data(); }
 
       size_t size() const { return m_buffer.size(); }
       size_t length() const noexcept {

@@ -1,0 +1,20 @@
+// Пример многопоточности ядра (examples/threading_demo.cpp): Thread/Mutex/
+// Atomic/SpinLock/Action. Сначала: bash tests/modules-wip/Kernel/build.sh
+// (или echo linux-wkernel.rgset | ./bin/rgcmd), затем из корня:
+//   echo threading_demo.rgset | ./bin/rgcmd
+// Запуск: ./threading_demo
+set{
+  var{
+    name = threading_demo,
+    bit = 64,
+    source = "examples/threading_demo.cpp",
+    include = "-I./",
+    link = "-lrg-wip-kernel",
+    libs = "-L./ -lpthread",
+    flags = "-DRG_DEBUG -g -std=c++23",
+  },
+  mode{
+    debug,
+    console
+  }
+}

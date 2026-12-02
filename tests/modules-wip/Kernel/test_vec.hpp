@@ -142,5 +142,6 @@ RGT_CASE(vec, constexpr_vectors) {
   static_assert(c.x == 7.f && c.y == 8.f);
   constexpr vec4<float> d(vec3<float>(1.f, 2.f, 3.f));
   static_assert(d.z == 3.f && d.w == 0.f);
-  RGT_CHECK(true);
+  RGT_CHECK(b.y == 3.f);
+  RGT_CHECK(d.w == 0.f);
 }

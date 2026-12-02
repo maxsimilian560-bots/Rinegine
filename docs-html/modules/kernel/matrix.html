@@ -31,7 +31,15 @@ T* operator[](size_t row);    // строка целиком
 T& operator()(size_t x, size_t y);
 T& get(vec2&lt;size_t&gt; pos); T& operator()(vec2&lt;size_t&gt; pos);
 T* get_mat();                 // сырой массив
+void fill(T value);                       // заполнить текущие элементы
+void fill(size_t w, size_t h, T value);   // resize + заполнение
+void fill(size_t w, size_t h, T* arr);    // копирование из массива
+void randomFill(double max = 1);          // случайные [0, max]
+void randomBoolFill(double porog, double max = 1);     // 0/1 по порогу
+void randomAddFill(double porog, double max = 1);      // дозаполнение (не трогает 1)
+void randomBoolAddFill(double porog, double max = 1);  // 0/1, не трогает 1
 void scale(size_t factor);    // nearest-neighbor увеличение
+void smoothScale(int factor); // увеличение со сглаживанием соседей
 void place(vec2&lt;int&gt; pos, Matrix&lt;T&gt; sub);  // вставка подматрицы</span>
 
   <h2>Свободные функции</h2>

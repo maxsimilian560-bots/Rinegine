@@ -176,3 +176,32 @@ RGT_CASE(dispatch, benchmark_if_vs_pointers) {
   // оба механизма работают; победитель обосновывается в документации
   RGT_CHECK(best_table < 10000 && best_if < 10000);
 }
+
+RGT_CASE(dispatch, renderer_public_api) {
+  DispatchFixture f;
+  RGT_REQUIRE(f.ok);
+  // Публичный Renderer-интерфейс (med/renderer.hpp) поверх бэкенда.
+  G::Renderer& r = G::GetRenderer();
+  r.SetViewport(0, 0, 64, 64);
+  r.SetMatrixMode(G::MatrixMode::Projection);
+  r.Perspective(60.0f, 1.0f, 0.1f, 100.0f);
+  r.Frustum(-1, 1, -1, 1, 0.1f, 100.0f);
+  r.LoadMatrixf(G::mat4(1.0f));
+  r.SetVSync(false);
+  RGT_CHECK(r.Params().width == 64);
+  RGT_CHECK(r.Params().height == 64);
+  G::ShaderSource src;
+  src.vertex = GL::DefaultShaderSource(330).vertex;
+  src.fragment =
+    "#version 330 core\nuniform vec4 u_color;\nout vec4 Frag;\n"
+    "void main() { Frag = u_color; }\n";
+  const G::ShaderHandle sh = r.CreateShader(src);
+  RGT_REQUIRE(sh != 0);
+  r.UseShader(sh);
+  r.SetUniformFloat(sh, "u_float", 1.0f);
+  r.SetUniformInt(sh, "u_int", 1);
+  r.SetUniformMat4(sh, "u_mat", G::mat4(1.0f));
+  r.SetUniformVec4(sh, "u_color", K::vec4<float>(1, 1, 1, 1));
+  RGT_CHECK(r.Params().width == 64);
+  r.DestroyShader(sh);
+}

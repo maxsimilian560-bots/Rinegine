@@ -47,3 +47,12 @@ RGT_CASE(argreader, value_no_arg) {
   ArgReader r(args);
   RGT_CHECK(r.Value("--target", "fallback") == "fallback");
 }
+
+RGT_CASE(argreader, main_folder) {
+  // InitFolder идемпотентен (вызван EntryPoint при старте): повторный
+  // вызов не меняет Folder; каталог всегда с завершающим разделителем.
+  Main::InitFolder(String("/some/dir/prog"));
+  String f = Main::Folder;
+  RGT_CHECK(!f.empty());
+  RGT_CHECK(f[f.size() - 1] == '/' || f[f.size() - 1] == '\\');
+}

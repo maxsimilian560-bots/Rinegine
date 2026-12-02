@@ -83,5 +83,6 @@ RGT_CASE(math_vec, constexpr_paths) {
   static_assert(G::cross(K::vec3<int>(1, 0, 0), K::vec3<int>(0, 1, 0)).z == 1);
   static_assert(G::length_squared(K::vec3<int>(2, 3, 6)) == 49);
   static_assert(G::mix(K::vec2<int>(0, 0), K::vec2<int>(10, 20), 1).y == 20);
-  RGT_CHECK(true);
+  RGT_CHECK(G::dot(K::vec2<int>(1, 2), K::vec2<int>(3, 4)) == 11);
+  RGT_CHECK(G::length_squared(K::vec3<int>(2, 3, 6)) == 49);
 }

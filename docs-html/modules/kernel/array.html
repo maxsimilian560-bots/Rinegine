@@ -56,6 +56,9 @@ T pop_back();
 void resize(size_t n); void resize(size_t n, const T& value);
 void resize_uninit(size_t n);   // рост без инициализации (вызывающий заполняет)
 void set_size_uninit(size_t n); // только размер; предусловие capacity() >= n
+void fill(T value);             // заполнить все текущие элементы
+void fillfull(size_t n, T value);        // resize до n + заполнение
+void fill(size_t n, const T* arr);       // resize до n + копирование из arr
 void reserve(size_t n); void clear();
 void insert(size_t pos, const T& value);  // pos &gt; size → в конец
 

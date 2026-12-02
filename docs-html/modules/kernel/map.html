@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kernel: Map — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Kernel: Map&lt;K, V&gt;
+  </div><br>
+  <p>Ассоциативный контейнер ключ→значение (хеш-таблица, метод цепочек)
+  на <code>Kernel::Array</code>, без std. Заголовок:
+  <code>include/map.hpp</code>. Хеширование через <code>Util::Hash&lt;K&gt;</code>
+  (FNV-1a для строк); автоматический rehash при load factor &gt; 2.</p>
+
+  <h2>API</h2>
+  <table class="params">
+    <tr><th>Метод</th><th>Назначение</th></tr>
+    <tr><td><code>Map()</code></td><td>8 бакетов.</td></tr>
+    <tr><td><code>Insert(const K&amp;, const V&amp;)</code></td><td>вставить/обновить пару (копируемое значение).</td></tr>
+    <tr><td><code>Insert(const K&amp;, V&amp;&amp;)</code></td><td>вставить/обновить move-only значение (напр. UniquePtr).</td></tr>
+    <tr><td><code>Find(const K&amp;)</code></td><td>указатель на значение или nullptr (const-перегрузка тоже).</td></tr>
+    <tr><td><code>Contains(const K&amp;)</code></td><td>есть ли ключ.</td></tr>
+    <tr><td><code>operator[](const K&amp;)</code></td><td>доступ; вставляет V{} если нет.</td></tr>
+    <tr><td><code>Remove(const K&amp;)</code></td><td>удалить ключ; true если был.</td></tr>
+    <tr><td><code>Size() / Empty()</code></td><td>число элементов / пуста ли.</td></tr>
+    <tr><td><code>Clear()</code></td><td>очистить.</td></tr>
+    <tr><td><code>Rehash(size_t newcap)</code></td><td>перестроить бакеты (элементы сохраняются, move-only перемещаются); доступен явно.</td></tr>
+    <tr><td><code>BucketCount()</code></td><td>число бакетов (ёмкость).</td></tr>
+  </table>
+
+  <h2>Пример</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">namespace K = Rinegine::Kernel;
+K::Map&lt;K::String, int&gt; m;
+m.Insert("alpha", 1);
+m["beta"] = 2;
+if (m.Contains("alpha")) { int v = *m.Find("alpha"); }
+m.Rehash(256);            // явный rehash
+m.Remove("beta");
+
+K::Map&lt;K::String, K::UniquePtr&lt;int&gt;&gt; own;
+own.Insert("x", K::MakeUnique&lt;int&gt;(42));  // move-only V<span class="click-tooltip">Нажмите для копирования</span></code>
+
+  <div class="note">Тесты: <code>test_map.hpp</code> (включая move-only
+  значения и явный Rehash). Пример: <code>examples/containers_demo.cpp</code>.</div>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

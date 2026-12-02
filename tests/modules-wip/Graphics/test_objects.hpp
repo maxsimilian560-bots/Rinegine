@@ -222,3 +222,29 @@ RGT_CASE(objects, scene_remove_clear) {
   scene.Clear();
   RGT_CHECK(scene.Count() == 0);
 }
+
+RGT_CASE(objects, texture_and_backend_hooks) {
+  DispatchFixture f;
+  RGT_REQUIRE(f.ok);
+  BYTE px[4] = { 10, 20, 30, 255 };
+  G::TextureDesc d;
+  d.width = 1; d.height = 1; d.format = G::TextureFormat::RGBA8; d.pixels = px;
+  G::Object3D o3;
+  o3.SetTexture(d);
+  o3.OnBackendChanged();
+  G::Background bg;
+  bg.SetTexture(d);
+  bg.OnBackendChanged();
+  G::Sprite sp;
+  sp.AddFrame(d);
+  BYTE px2[4] = { 40, 50, 60, 255 };
+  sp.UpdateFramePixels(0, px2);
+  sp.OnBackendChanged();
+  G::Camera cam;
+  cam.position = K::vec3<float>(0, 0, 5);
+  cam.Apply();
+  G::Scene scene;
+  scene.Add(new G::Object());
+  scene.OnBackendChanged();
+  RGT_CHECK(scene.Count() == 1);
+}

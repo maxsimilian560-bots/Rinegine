@@ -57,3 +57,34 @@ RGT_CASE(map, clear) {
   RGT_CHECK(m.Size() == 0);
   RGT_CHECK(!m.Contains(1));
 }
+
+RGT_CASE(map, move_only_values) {
+  Map<String, UniquePtr<int>> m;
+  m.Insert("a", MakeUnique<int>(1));
+  m.Insert("b", MakeUnique<int>(2));
+  RGT_CHECK(m.Size() == 2);
+  RGT_CHECK(*m.Find("a")->Get() == 1);
+  m.Insert("a", MakeUnique<int>(9)); // обновление move-only
+  RGT_CHECK(*m.Find("a")->Get() == 9);
+  for (int i = 0; i < 40; ++i) m.Insert(to_string(i), MakeUnique<int>(i)); // rehash
+  RGT_CHECK(*m.Find("b")->Get() == 2);
+  RGT_CHECK(*m.Find("a")->Get() == 9);
+  RGT_CHECK(m.Remove("a"));
+  RGT_CHECK(!m.Contains("a"));
+}
+
+RGT_CASE(map, rehash_direct) {
+  Map<int, int> m;
+  for (int i = 0; i < 20; ++i) m.Insert(i, i * 3);
+  m.Rehash(256); // explicit rehash keeps all elements
+  RGT_CHECK(m.BucketCount() == 256);
+  RGT_CHECK(m.Size() == 20);
+  for (int i = 0; i < 20; ++i) {
+    RGT_REQUIRE(m.Contains(i));
+    RGT_CHECK(*m.Find(i) == i * 3);
+  }
+  m.Insert(100, 300); // still usable after rehash
+  RGT_CHECK(*m.Find(100) == 300);
+  RGT_CHECK(m.Remove(5));
+  RGT_CHECK(!m.Contains(5));
+}

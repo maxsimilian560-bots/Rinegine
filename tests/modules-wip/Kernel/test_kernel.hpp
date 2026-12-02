@@ -147,7 +147,9 @@ RGT_CASE(kernel, error_struct) {
 RGT_CASE(kernel, nop) {
   // nop() vs nop(...) is ambiguous for a zero-argument call on GCC,
   // so exercise the variadic overload only.
+  int x = 5;
   nop(0);
+  nop(x);
   nop(1, 2, 3);
-  RGT_CHECK(true);
+  RGT_CHECK(x == 5); // nop must not modify its arguments
 }

@@ -299,6 +299,26 @@ namespace Rinegine {
       void set_size_uninit(size_t n_elements) {
         RawArray::size = n_elements * sizeof(type);
       }
+      /// Заполнить все текущие элементы значением.
+      void fill(type value) {
+        size_t n = size();
+        for (size_t i = 0; i < n; ++i) data()[i] = value;
+      }
+      /// Изменить размер до n элементов и заполнить значением.
+      void fillfull(size_t n, type value) {
+        resize(n);
+        for (size_t i = 0; i < n; ++i) data()[i] = value;
+      }
+      /// Изменить размер до n элементов и скопировать из arr.
+      void fill(size_t n, const type* arr) {
+        resize(n);
+        if constexpr (Rinegine::Kernel::Util::is_trivial_v<type>) {
+          if (n > 0) __builtin_memcpy(data(), arr, n * sizeof(type));
+        }
+        else {
+          for (size_t i = 0; i < n; ++i) data()[i] = arr[i];
+        }
+      }
       void resize(size_t n_elements, const type& in) {
         size_t prevsize = size();
         size_t nsize = n_elements;

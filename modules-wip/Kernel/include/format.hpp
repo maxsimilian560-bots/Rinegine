@@ -82,13 +82,14 @@ namespace Rinegine::Kernel {
         for (int i = 0; i < n && out < end; ++i) *out++ = tmp[i];
         return out;
       }
-      else if constexpr (__is_pointer(T0)) {
-        return WriteUInt(out, end, reinterpret_cast<uint64_t>(v), 16, true);
-      }
       else if constexpr (__is_same(T0, const char*) || __is_same(T0, char*)) {
+        // строковые указатели — раньше __is_pointer, иначе печатался бы адрес
         const char* s = v ? v : "(null)";
         while (*s && out < end) *out++ = *s++;
         return out;
+      }
+      else if constexpr (__is_pointer(T0)) {
+        return WriteUInt(out, end, reinterpret_cast<uint64_t>(v), 16, true);
       }
       else if constexpr (__is_array(T0)) {
         // строковый литерал const char[N] → распад в указатель

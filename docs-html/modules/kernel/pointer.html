@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kernel: умные указатели — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Kernel: UniquePtr / SharedPtr / Raw_Pointer
+  </div><br>
+  <p>Умные указатели на <code>Kernel::Allocator</code> (RAII, без std).
+  Заголовок: <code>include/pointer.hpp</code>. Память выделяется через
+  Allocator (placement new), освобождение — деструктор + deallocate.</p>
+
+  <h2>UniquePtr&lt;T&gt; — единоличное владение (move-only)</h2>
+  <table class="params">
+    <tr><th>Метод</th><th>Назначение</th></tr>
+    <tr><td><code>UniquePtr()</code> / <code>UniquePtr(T*)</code></td><td>пустой / принять сырой указатель во владение.</td></tr>
+    <tr><td><code>Get()</code></td><td>сырой указатель (без передачи владения).</td></tr>
+    <tr><td><code>Release()</code></td><td>отдать указатель, не удаляя (владение у вызывающего).</td></tr>
+    <tr><td><code>Reset(T* = nullptr)</code></td><td>удалить текущий объект и принять новый.</td></tr>
+    <tr><td><code>operator=(T*)</code></td><td>заменить владение (старый удаляется).</td></tr>
+    <tr><td><code>operator* / operator-&gt;</code></td><td>доступ к объекту.</td></tr>
+    <tr><td><code>operator bool / IsValid()</code></td><td>не пуст ли.</td></tr>
+    <tr><td><code>MakeUnique&lt;T&gt;(args...)</code></td><td>сконструировать T на месте (Allocator).</td></tr>
+  </table>
+  <p>Копирование удалено; перемещение передаёт владение (источник обнуляется).</p>
+
+  <h2>SharedPtr&lt;T&gt; — разделяемое владение</h2>
+  <table class="params">
+    <tr><th>Метод</th><th>Назначение</th></tr>
+    <tr><td><code>SharedPtr()</code> / <code>SharedPtr(T*)</code></td><td>пустой / принять объект (control-блок refs=1).</td></tr>
+    <tr><td><code>Get()</code></td><td>сырой указатель.</td></tr>
+    <tr><td><code>UseCount()</code></td><td>число ссылок (0 если пусто).</td></tr>
+    <tr><td><code>Reset()</code> / <code>Reset(T*)</code></td><td>уменьшить счётчик / принять новый объект.</td></tr>
+    <tr><td><code>operator* / operator-&gt; / bool / IsValid()</code></td><td>доступ и проверка.</td></tr>
+    <tr><td><code>MakeShared&lt;T&gt;(args...)</code></td><td>сконструировать T (объект и control-блок — раздельные аллокации).</td></tr>
+  </table>
+  <p>Копирование увеличивает счётчик; последний владелец уничтожает объект.
+  Потокобезопасность счётчика не гарантируется (минимум синхронизации).</p>
+
+  <h2>Raw_Pointer — нетипизированная обёртка void*</h2>
+  <span class="sig">void* ptr; size_t typesize; size_t arrsize;
+bool is_init() const; void* get() const;
+void init();              // выделить typesize байт
+void init(void* in);      // принять указатель
+void* operator-&gt;();
+void clear();             // освободить память
+operator void*() const;</span>
+
+  <h2>Пример</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">namespace K = Rinegine::Kernel;
+auto u = K::MakeUnique&lt;int&gt;(42);
+int* raw = u.Get();
+auto u2 = K::Util::move(u);   // u пуст, u2 владеет
+
+auto s = K::MakeShared&lt;int&gt;(7);
+{ auto alias = s; /* s.UseCount() == 2 */ }
+// s.UseCount() == 1
+
+K::Map&lt;K::String, K::UniquePtr&lt;int&gt;&gt; m;
+m.Insert("x", K::MakeUnique&lt;int&gt;(1));  // move-only значения<span class="click-tooltip">Нажмите для копирования</span></code>
+
+  <div class="note">Тесты: <code>test_pointer.hpp</code>. Пример:
+  <code>examples/containers_demo.cpp</code>.</div>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

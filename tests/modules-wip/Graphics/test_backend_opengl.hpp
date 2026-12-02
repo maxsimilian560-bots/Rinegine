@@ -284,3 +284,4 @@ RGT_CASE(opengl, legacy_client_arrays_200) {
   GL::DisableClientState(0);
   GL::DisableClientState(1);
 }
+

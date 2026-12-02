@@ -275,3 +275,47 @@ RGT_CASE(array, equality) {
   RGT_CHECK(sa == sb);
   RGT_CHECK(sa != sc);
 }
+
+RGT_CASE(array, fill_value) {
+  Array<int> a{ 1, 2, 3 };
+  a.fill(9);
+  RGT_CHECK(a[0] == 9 && a[1] == 9 && a[2] == 9);
+  RGT_CHECK(a.size() == 3);
+}
+
+RGT_CASE(array, fillfull_resize) {
+  Array<int> a;
+  a.fillfull(5, 4);
+  RGT_CHECK(a.size() == 5);
+  for (size_t i = 0; i < 5; ++i) RGT_CHECK(a[i] == 4);
+  a.fillfull(2, 7); // shrink + refill
+  RGT_CHECK(a.size() == 2);
+  RGT_CHECK(a[0] == 7 && a[1] == 7);
+}
+
+RGT_CASE(array, fill_from_ptr) {
+  const int src[4] = { 10, 20, 30, 40 };
+  Array<int> a;
+  a.fill(4, src);
+  RGT_CHECK(a.size() == 4);
+  RGT_CHECK(a[0] == 10 && a[3] == 40);
+  Array<String> s;
+  const String ss[2] = { String("p"), String("q") };
+  s.fill(2, ss);
+  RGT_CHECK(s[0] == "p" && s[1] == "q");
+}
+
+RGT_CASE(array, resize_uninit_set_size) {
+  Array<int> a;
+  a.reserve(8);
+  a.set_size_uninit(3); // только размер, ёмкость достаточна
+  RGT_CHECK(a.size() == 3);
+  a[0] = 1; a[1] = 2; a[2] = 3;
+  a.resize_uninit(6); // рост без инициализации
+  RGT_CHECK(a.size() == 6);
+  RGT_CHECK(a[0] == 1 && a[2] == 3); // старые данные сохранены
+  a[5] = 6;
+  RGT_CHECK(a[5] == 6);
+  a.resize_uninit(2); // уменьшение делегируется resize
+  RGT_CHECK(a.size() == 2);
+}
