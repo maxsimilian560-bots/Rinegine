@@ -5,6 +5,33 @@
 Ветка `main` и релизные теги не трогаются. Хеши — после чистки истории
 (старые хеши до 2026-11-28 недействительны).
 
+# [0.3.0/std-free] — 2026-12-02 (`23823d04` и далее)
+
+## ADD
+
+> Полное удаление std: собственный initializer_list, тесты/примеры/доки своих версий, оптимизация String/Allocator
+
+- **Собственный `std::initializer_list`**: корневой заголовок `initializer_list` (затеняет системный через `-I./`) — `namespace std`, layout Itanium ABI (`const T*` + `size_t`), приватный ctor `(const T*, size_t)` (вызывает только компилятор для `{a,b,c}`), `size/begin/end` + свободные `begin/end`, алиас `Kernel::initializer_list`. Компилятор использует его для brace-init (probe `-H`: `. ./initializer_list`). `-I./` добавлен во все пути сборки: Kernel `build.sh`/`build_safe.sh`, Sound/Graphics `build.sh` (kernel-lib), `linux-wkernel.rgset` (`include`). **`grep std::` по `modules-wip` пуст.**
+- **`Kernel::RemoveFolder(String/WString)`** — рекурсивное удаление каталога/файла (POSIX opendir/readdir/unlink/rmdir; Win32 FindFirstFile/DeleteFile/RemoveDirectory); отсутствующий путь — успех. Замена `std::filesystem::remove_all` в тестах и примерах.
+- **`Util::is_copy_constructible_v` / `is_copy_assignable_v`** — через requires-выражения (без std-traits, переносимо GCC/MinGW).
+- **Тесты своих версий** (+36 кейсов): `test_console_stream.hpp` (8: OutStream типы/endl/raw/FILE*, InStream токены/WString/пробелы), `test_action.hpp` (8: вызов/захват/move/пустой/проброс исключений/TryCatch/функтор + static_assert некопируемости), `test_wstring.hpp` (10: широкие литералы/append/compare/find/copy/itows/wide-folder/length), `test_initializer_list.hpp` (7: brace-init Array/RawArray/пустой/нетривиальные/range-for/прямой ctor компилятором + static_assert layout/приватности), folder +3 (remove_recursive/remove_missing/remove_file).
+- **Пример `examples/own_tools.cpp`** + `own_tools.rgset`: FormatToN, Buffer, OutStream/InStream, Action/TryCatch, WString, initializer_list, RemoveFolder — без std.
+
+## CHG
+
+- **std убран из tests/ и examples/**: C-функции через `std::` → неквалифицированные (`strcmp/strncmp/memcmp/strlen/fflush/freopen/fprintf`); `std::move`→`Util::move`; `std::stoi`→C `strtol`; `std::numeric_limits`→литералы; `std::string_view` в harness→`String::find`; `catch(std::exception)`→`catch(String/const char*/...)`; `std::filesystem::remove_all`→`RemoveFolder`; `std::endl`→`Kernel::endl`; GCC-шим `compat/gcc.hpp` — собственные специализации вместо `std::is_integral`. Остались только interop-тесты сравнения свой-vs-std (`string.ctor_std_string`, `debug.std_string_overload`). `bench_std.cpp` удалён (бенчмарк-программы — отдельная будущая цель; замеры ad-hoc).
+- **Base_String на CharTraits**: length/copy/assign/compare вместо char-only `strlen/memcpy/memset/strcmp` — `WString` полноценно работает (широкие литералы, append, find, compare); Iterator-ctor расширяет char→wchar_t посимвольно; `length()` для wchar_t = size(); move-конструктор/move-присваивание; NUL-инвариант (ёмкость ≥ size+1, data()[size]==0) поддержан в copy-ctor/reserve/resize/clear/операторах.
+- **Оптимизация String/Allocator** (свои версии быстрее std):
+  - **Выравнивание bump-шага** до `alignof(max_align_t)`: произвольные размеры (логи/Console) больше не сдвигают пул — исправлен баг невыровненных wchar-буферов (`wcslen`/SSE читали мусор, копия WString теряла символ).
+  - **`Allocator::try_extend(ptr, old, new)`**: последний блок пула расширяется на месте (без allocate/copy/deallocate); в safe-режиме перезаписываются head.size и хвостовые канарейки. Используется в `RawArray::reserve`.
+  - **`Array::resize_uninit` / `set_size_uninit`**: рост логического размера без zero-fill; горячий путь `operator+=` — одна проверка ёмкости + копия + NUL (без двойного reserve/resize).
+  - **Ad-hoc замер** (release -O2, временный probe, не бенчмарк-программа): строковый append **5.7×** быстрее `std::string`, посимвольный **1.8×**; содержимое побайтово IDENTICAL.
+- **Документация своих версий**: новые `docs-html/modules/kernel/format.html`, `console_stream.html`, `action.html`, `initializer_list.html` + nav.js; обновлены `string.html` (WString/append/NUL-инвариант), `allocator.html` (выравнивание/try_extend), `files.html` (RemoveFolder, CreateFolder без исключений), `util.html` (новые трейты, Hash<String>), `array.html` (resize_uninit), `index.html`; Kernel README (355 кейсов / 45 сюит, новые сюиты в карте, std-free политика). Doxyfile INPUT += корневой `initializer_list`.
+
+## CHORE
+
+- Проверено прямыми прогонами после чистой пересборки: **Kernel 355/355** (clang), **safe 360/360**, **GCC 355/355**, **Graphics 100/100 ×2 (SSE2+AVX)**, **Sound 83/83**, **Entity 27/27**, **rgctl 73/73** (+ Win32 rgctl.exe); Kernel/Sound/Entity MinGW+NDK rc=0; **все 18 примеров** собираются/работают rc=0 (headless: --frames/--check); doxygen 0 ошибок; docs-html **192 ссылки / 0 битых**. Не тронуты: CHANGELOG.md, main, rg_cout/rg_cin/rg_main, RG_ макросы.
+
 # [0.3.0/allocator-safe-ci] — 2026-12-01 (`801d34c7` и далее)
 
 ## ADD
