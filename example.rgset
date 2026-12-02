@@ -1,17 +1,18 @@
+// Стартовый пример (examples/demo.cpp) на WIP-ядре форка.
+// Сначала собрать библиотеку: ./bin/rgctl -f linux-wkernel.rgset (из корня форка)
+// Затем из корня фреймворка:  ./bin/rgctl -f example.rgset
 set{
   var{
-    name = example, //Имя выходного файла. На windows автоматически добавляется .exe 
+    name = example, //Имя выходного файла. На windows автоматически добавляется .exe
     bit = 64, //Разрядность выходной программы, 32,64,all
     source = "examples/demo.cpp",//Файл с исходным кодом
-    include = "-I/usr/local/Rinegine -I/usr/local/Rinegine/include -I/usr/local/Rinegine/vendor/include -I/usr/local/Rinegine/vendor/include/freetype2 -I/usr/local/Rinegine/vendor/include/glad/4_6/",//Путь до заголовков
-    link = "-lrg-kernel", //Аргументы линковки
-    libs = "-L/usr/local/Rinegine -L/usr/local/Rinegine/vendor/x86_64/linux/lib/glad4_6 ",//Путь до библиотек
+    include = "-I./",//Путь до заголовков (корень форка)
+    link = "-lrg-wip-kernel", //Аргументы линковки
+    libs = "-Ltests/modules-wip/Kernel/build -Ltests/modules-wip/Graphics/build -Ltests/modules-wip/Sound/build -Ltests/modules-wip/Entity/build -L./",//Путь до библиотек (корень форка)
     flags = "-g -std=c++23", //Дополнительные флаги
-    //Больше переменных в подсказках из расширения RG_Extens
   },
   mode{
     debug, //Режим отладки, добавляет -DRG_DEBUG
     console //Консольный режим, только для Windows
-    //Больше режимов в подсказках из расширения RG_Extens
   }
 }

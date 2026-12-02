@@ -10,7 +10,7 @@ set{
     source = "examples/config_demo.cpp",
     include = "-I./",
     link = "-lrg-wip-kernel",
-    libs = "-L./",
+    libs = "-Ltests/modules-wip/Kernel/build -Ltests/modules-wip/Graphics/build -Ltests/modules-wip/Sound/build -Ltests/modules-wip/Entity/build -L./",
     flags = "-DRG_DEBUG -g -std=c++23",
   },
   mode{

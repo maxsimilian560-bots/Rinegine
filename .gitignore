@@ -65,4 +65,9 @@ docs/
 /spatial_audio
 /pro_sound
 /entity_world
+/own_tools
+/containers_demo
+/threading_demo
+/dsp_synth
+/fullstack_demo
 /examples/mods/libhello_mod.so

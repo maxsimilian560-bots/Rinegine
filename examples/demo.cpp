@@ -1,4 +1,5 @@
 #define RG_DEBUG
+#define RG_WIP
 #include <Rinegine/Kernel>                
 // #include <Rinegine/Tokenize>                
 // #include <Rinegine/Graphics>

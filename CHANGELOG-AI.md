@@ -5,6 +5,23 @@
 Ветка `main` и релизные теги не трогаются. Хеши — после чистки истории
 (старые хеши до 2026-11-28 недействительны).
 
+# [0.3.0/rgctl-build-all] — 2026-12-02
+
+## FIX
+
+> Пользователь: «не смог собрать с помощью rgctl какой-то пример с гуи… попробуй всё собрать через rgctl… жёсткую проверку на папку Rinegine убери»
+
+- **rgctl: провал сборки возвращал 0** — `RG_CMD` возвращает сырой `system()`-статус (код<<8), `exit(256)` усекался шеллом до 0; ошибки компиляции/линковки выглядели успехом. В rgctl добавлено декодирование wait-status (`cmd_status`, WEXITSTATUS-эквивалент) для компиляции и запуска; проверено fail-probe (несуществующий source → rc=1).
+- **rgctl build.sh: убрана жёсткая проверка папки Rinegine** (обязательный `../../Rinegine` + exit 2) — гибкое определение форка: `RG_FORK` либо кандидаты (../../Rinegine, ../Rinegine, ./Rinegine, ../../../Rinegine, ~/workspace/Rinegine); MinGW-шаг более не валит сборку при отсутствии кросс-компилятора (мягкий SKIP). Проверено сборкой из копии каталога без ../../Rinegine (RG_FORK задан) — rc=0.
+- **example.rgset** ссылался на `/usr/local/Rinegine` и старую `-lrg-kernel` — переведён на WIP-ядро форка (`-I./ -L./ -lrg-wip-kernel`).
+- **21 примеров-rgset**: libs теперь приоритетно ищут библиотеки в `tests/modules-wip/*/build` (локальные сборки без `-march=native` мейнтейнера), fallback `-L./` сохранён. Причина: корневая `librg-wip-kernel.a` — сборка мейнтейнера с BMI2 (`mulx`, 41 инструкция), на CPU без BMI2 — SIGILL (rc=132); плюс устаревшие символы (undefined `RemoveFolder`). Корневые библиотеки НЕ перезаписывались.
+- **Единый путь компиляции clang**: `tests/modules-wip/Kernel/build.sh` и `build_safe.sh` переведены с `-S → assemble` на прямой `-c` (как Graphics/Sound/Entity и rgctl). Причина: asm-метки LinkTest (interPoint.hpp, декоративные ANSI-имена) различаются между `-S` и `-c` путями clang — пример, собранный rgctl (прямой `-c`), не линковался с `-S`-библиотекой ядра (undefined LinkChecker). GCC-путь (`-S` + sanitize_asm.py) сохранён. Проверено: Kernel 380/380, safe 385/385 на прямом пути.
+- **examples/demo.cpp** подключал стабильное ядро без `RG_WIP` (`Kernel::endl` отсутствовал) — добавлен `#define RG_WIP`; example.rgset собирает его на WIP-ядре.
+
+## CHORE
+
+- Обновлён бинарь `bin/rgctl` (исходники rgctl живут в Rinemest/rgctl и не коммитятся). Все 4 WIP-библиотеки (linux-wkernel/wgraphics/wsound/wentity) собраны через rgctl rc=0 (в temp-каталог, корневые .a не перезаписаны). **Все 21 пример собран через `bin/rgctl` и запущен headless rc=0** (GUI под Xvfb, Sound --check): examples via rgctl ALL-PASS. Тесты rgctl **73/73**. Батарея после унификации пути компиляции: **Kernel 380/380 clang + 380/380 GCC**, **safe 385/385**, **Graphics 103/103 ×2**, **Sound 91/91**, **Entity 31/31**, Kernel/Graphics/Sound/Entity MinGW+NDK rc=0, 22 примера (ручная сборка) ALL-PASS, doxygen 0 ошибок, linkcheck 198/0, матрица покрытия 0 пробелов — BATTERY ALL-PASS. .gitignore дополнен новыми example-бинарями. Не тронуты: CHANGELOG.md, main, корневые библиотеки, modules-wip.
+
 # [0.3.0/allocator-page-fix] — 2026-12-02
 
 ## FIX

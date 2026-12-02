@@ -10,7 +10,7 @@ set{
     source = "examples/fullstack_demo.cpp",
     include = "-I./ -Ivendor/include -I/usr/include/freetype2",
     link = "-lrg-wip-entity -lrg-wip-graphics -lrg-wip-sound -lrg-wip-kernel",
-    libs = "-L./ -lfreetype -lGL -lX11 -lvulkan -lshaderc_shared -lwayland-client -lxkbcommon -lasound -lpthread",
+    libs = "-Ltests/modules-wip/Kernel/build -Ltests/modules-wip/Graphics/build -Ltests/modules-wip/Sound/build -Ltests/modules-wip/Entity/build -L./ -lfreetype -lGL -lX11 -lvulkan -lshaderc_shared -lwayland-client -lxkbcommon -lasound -lpthread",
     flags = "-DRG_DEBUG -g -std=c++23",
   },
   mode{

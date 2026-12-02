@@ -11,7 +11,7 @@ set{
     source = "examples/cursor_position.cpp",
     include = "-I./ -Ivendor/include -I/usr/include/freetype2",
     link = "-lrg-wip-graphics -lrg-wip-kernel",
-    libs = "-L./ -lfreetype -lGL -lX11 -lvulkan -lshaderc_shared -lwayland-client -lxkbcommon",
+    libs = "-Ltests/modules-wip/Kernel/build -Ltests/modules-wip/Graphics/build -Ltests/modules-wip/Sound/build -Ltests/modules-wip/Entity/build -L./ -lfreetype -lGL -lX11 -lvulkan -lshaderc_shared -lwayland-client -lxkbcommon",
     flags = "-DRG_DEBUG -g -std=c++23",
   },
   mode{

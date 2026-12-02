@@ -36,17 +36,28 @@ sanitize() {
 }
 
 echo "[1/3] kernel library (SAFE) with $CXX"
-$CXX $STD $FLAGS $EXTRA -I./ -S modules-wip/Kernel/Kernel.cpp -o "$OUT/kernel.s"
-sanitize "$OUT/kernel.s"
-$CXX -c "$OUT/kernel.s" -o "$OUT/kernel.o"
+if [ "$COMPAT" = 1 ]; then
+  # GCC: -S + sanitize (GNU as не принимает ANSI-escape в asm-метках LinkTest)
+  $CXX $STD $FLAGS $EXTRA -I./ -S modules-wip/Kernel/Kernel.cpp -o "$OUT/kernel.s"
+  sanitize "$OUT/kernel.s"
+  $CXX -c "$OUT/kernel.s" -o "$OUT/kernel.o"
+else
+  # clang: прямой -c — единый путь с Graphics/Sound/Entity и rgctl
+  $CXX $STD $FLAGS $EXTRA -I./ -c modules-wip/Kernel/Kernel.cpp -o "$OUT/kernel.o"
+fi
 ar rcs "$OUT/librg-wip-kernel.a" "$OUT/kernel.o"
 
 echo "[2/3] test driver (SAFE)"
-$CXX $STD $FLAGS -DRG_WIP $EXTRA -I./ -S tests/modules-wip/Kernel/main.cpp -o "$OUT/kernel_tests.s"
-sanitize "$OUT/kernel_tests.s"
-
-echo "[3/3] link"
-$CXX "$OUT/kernel_tests.s" -L"$OUT" -lrg-wip-kernel -ldl -o "$OUT/kernel_tests_safe"
+if [ "$COMPAT" = 1 ]; then
+  $CXX $STD $FLAGS -DRG_WIP $EXTRA -I./ -S tests/modules-wip/Kernel/main.cpp -o "$OUT/kernel_tests.s"
+  sanitize "$OUT/kernel_tests.s"
+  echo "[3/3] link"
+  $CXX "$OUT/kernel_tests.s" -L"$OUT" -lrg-wip-kernel -ldl -o "$OUT/kernel_tests_safe"
+else
+  $CXX $STD $FLAGS -DRG_WIP $EXTRA -I./ -c tests/modules-wip/Kernel/main.cpp -o "$OUT/kernel_tests.o"
+  echo "[3/3] link"
+  $CXX "$OUT/kernel_tests.o" -L"$OUT" -lrg-wip-kernel -ldl -o "$OUT/kernel_tests_safe"
+fi
 
 echo "done: $OUT/kernel_tests_safe"
 echo "Run: $OUT/kernel_tests_safe"

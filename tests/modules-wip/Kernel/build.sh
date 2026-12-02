@@ -42,17 +42,30 @@ sanitize() {
 }
 
 echo "[1/5] kernel library (modules-wip/Kernel/Kernel.cpp) with $CXX"
-$CXX $STD $FLAGS $EXTRA -I./ -S modules-wip/Kernel/Kernel.cpp -o "$OUT/kernel.s"
-sanitize "$OUT/kernel.s"
-$CXX -c "$OUT/kernel.s" -o "$OUT/kernel.o"
+if [ "$COMPAT" = 1 ]; then
+  # GCC: -S + sanitize (GNU as не принимает ANSI-escape в asm-метках LinkTest)
+  $CXX $STD $FLAGS $EXTRA -I./ -S modules-wip/Kernel/Kernel.cpp -o "$OUT/kernel.s"
+  sanitize "$OUT/kernel.s"
+  $CXX -c "$OUT/kernel.s" -o "$OUT/kernel.o"
+else
+  # clang: прямой -c (интегрированный ассемблер принимает декоративные
+  # asm-метки). Единый путь с Graphics/Sound/Entity и rgctl — иначе
+  # LinkTest-символы -S и -c различаются и линковка примеров падает.
+  $CXX $STD $FLAGS $EXTRA -I./ -c modules-wip/Kernel/Kernel.cpp -o "$OUT/kernel.o"
+fi
 ar rcs "$OUT/librg-wip-kernel.a" "$OUT/kernel.o"
 
 echo "[2/5] test driver (tests/modules-wip/Kernel/main.cpp)"
-$CXX $STD $FLAGS -DRG_WIP $EXTRA -I./ -S tests/modules-wip/Kernel/main.cpp -o "$OUT/kernel_tests.s"
-sanitize "$OUT/kernel_tests.s"
-
-echo "[3/5] link"
-$CXX "$OUT/kernel_tests.s" -L"$OUT" -lrg-wip-kernel -ldl -o "$OUT/kernel_tests"
+if [ "$COMPAT" = 1 ]; then
+  $CXX $STD $FLAGS -DRG_WIP $EXTRA -I./ -S tests/modules-wip/Kernel/main.cpp -o "$OUT/kernel_tests.s"
+  sanitize "$OUT/kernel_tests.s"
+  echo "[3/5] link"
+  $CXX "$OUT/kernel_tests.s" -L"$OUT" -lrg-wip-kernel -ldl -o "$OUT/kernel_tests"
+else
+  $CXX $STD $FLAGS -DRG_WIP $EXTRA -I./ -c tests/modules-wip/Kernel/main.cpp -o "$OUT/kernel_tests.o"
+  echo "[3/5] link"
+  $CXX "$OUT/kernel_tests.o" -L"$OUT" -lrg-wip-kernel -ldl -o "$OUT/kernel_tests"
+fi
 
 echo "[4/5] example mod shared library (examples/mods/hello_mod.cpp)"
 $CXX $STD -O2 -I./ -shared -fPIC examples/mods/hello_mod.cpp -o "$OUT/libhello_mod.so"

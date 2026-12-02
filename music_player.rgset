@@ -12,7 +12,7 @@ set{
     source = "examples/music_player.cpp",
     include = "-I./ -Ivendor/include",
     link = "-lrg-wip-sound -lrg-wip-kernel",
-    libs = "-L./ -lasound -lpthread",
+    libs = "-Ltests/modules-wip/Kernel/build -Ltests/modules-wip/Graphics/build -Ltests/modules-wip/Sound/build -Ltests/modules-wip/Entity/build -L./ -lasound -lpthread",
     flags = "-DRG_DEBUG -g -std=c++23",
   },
   mode{
