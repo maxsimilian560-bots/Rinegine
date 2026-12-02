@@ -1,10 +1,10 @@
 #pragma once
 /**
  * @file
- * @brief Tests for the OWN std::initializer_list replacement (root header
+ * @brief Tests for the OWN initializer_list replacement (root header
  * <initializer_list>, shadows the system one via -I./): brace-init feeds
  * Array/RawArray, layout, private ctor, range-for. Referenced through the
- * Kernel::initializer_list alias (no std:: spelling in test code).
+ * Kernel::initializer_list alias (no std-spelling in test code).
  */
 
 // Layout: Itanium ABI — const T* + size_t.
@@ -67,7 +67,7 @@ RGT_CASE(initializer_list, range_for_and_free_begin_end) {
 }
 
 RGT_CASE(initializer_list, compiler_brace_init_direct) {
-  // The compiler itself constructs std::initializer_list for {a,b,c}
+  // The compiler itself constructs the initializer_list for {a,b,c}
   // and our header is the one in use (Kernel alias exists only there).
   struct Sink {
     size_t n;

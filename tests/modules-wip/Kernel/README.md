@@ -8,7 +8,7 @@
 Тестовый код использует инструменты самого фреймворка (`String`, `Array`,
 `Debug`, `Console`, `File`, `FileLoad`, `CreateFolder`, `RemoveFolder`,
 `to_string`, …) и не использует `std`. Исключение — interop-тесты,
-намеренно сравнивающие свои версии со стандартными (`std::string` →
+намеренно сравнивающие свои версии со стандартными (std-string →
 `String` в `string.ctor_std_string` и `debug.std_string_overload`).
 Захват stdout опирается на C/POSIX-слой (`dup`/`freopen`), очистка
 временных файлов — на `Kernel::RemoveFolder`, разбор чисел — на C `strtol`.
