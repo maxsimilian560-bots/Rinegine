@@ -5,6 +5,29 @@
 Ветка `main` и релизные теги не трогаются. Хеши — после чистки истории
 (старые хеши до 2026-11-28 недействительны).
 
+# [0.3.0/interface-coverage] — 2026-12-02 (`b1122ee2` и далее)
+
+## ADD
+
+> Аудит и полное покрытие публичного интерфейса (заголовки modules-wip) тестами, примерами и документацией
+
+- **Тесты публичного API** (+37 кейсов): Kernel **379** — Allocator::try_extend (2), Matrix fill/randomFill/randomBoolFill/randomAddFill/randomBoolAddFill/smoothScale/matrix3d reInit (9), Map move-only значения + явный Rehash/BucketCount (2), Array fill/fillfull/fill_ptr/resize_uninit/set_size_uninit (4), Fmt-внутренности WriteUInt/WriteInt/ParseSpec/Arg/Emit (5), концепты и трейт-структуры (test_concepts.hpp, 2 + static_assert), InitFolder; Graphics **103** — Renderer public API (Perspective/Frustum/SetViewport/SetVSync/SetUniformFloat/Int/Mat4/Params), Object3D/Background SetTexture, Sprite UpdateFramePixels, Camera Apply, Scene/Object OnBackendChanged, X11 show/hide; Sound **91** — mixer пост-сеттеры/геттеры/цепочки, detail::Cubic/SampleAt, RingBuffer Available/Clear, public_api типы (SoundEntity/Listener/GameSound/Music/CombFilter/AllPassFilter/DeviceInfo/BackendApi/Voice/Effect); Entity **31** — Component base-полиморфизм, Attach, GetAabb, GetComponent.
+- **4 новых идеологически разных примера** (все 22 примера собираются/работают rc=0): `threading_demo` (Thread/Mutex/LockGuard/SpinLock/SpinGuard/Atomic FetchAdd/CAS/Action в потоке), `containers_demo` (Map<String,UniquePtr>/SharedPtr UseCount/UniquePtr move/List/Array+Algo sort/find/fnv1a), `dsp_synth` (генерация sine/square/saw + Biquad LowPass/HighPass/OnePole/DelayLine/SchroederReverb, --check), `fullstack_demo` (Entity World::Draw + Graphics-рендер + Sound под Xvfb, --frames). + rgset-конфиги.
+- **Документация публичного интерфейса**: новые `pointer.html` (UniquePtr/SharedPtr/Raw_Pointer) и `map.html`; справочники методов Entity (все классы), Sound (Mixer/RingBuffer/DSP/декодеры/сущности), Graphics Renderer; Kernel matrix random*/fill, Array fill/fillfull, Util трейты-структуры/концепты (con_string/con_wstring/Convertible/Base_String_Compare_*), Main/ArgReader, нереализованные объявления kernel.hpp; examples.html (+6 примеров); счётчики тестов обновлены во всех доках.
+- **scripts/coverage_matrix.py**: матрица покрытия публичного интерфейса тестами/доками с обоснованными исключениями (compiler-builtins/intrinsics, платформенные API Win32/POSIX/Android/X11, макросы, параметры шаблонов, приватные внутренности, vendored dr_libs/stb, нереализованные объявления, Windows-only обёртки). **0 необоснованных пробелов** по всем 4 модулям.
+
+## FIX
+
+- **Matrix::fill(scalar)** звал несуществующие `Array::fill`/`fillfull` (ошибка компиляции при инстанцировании) — добавлены `Array::fill(value)`/`fillfull(n,value)`/`fill(n,arr)`; `Matrix::fill(x,y,scalar)` теперь resize+fill.
+- **Fmt::Arg** печатал адрес вместо строки для `const char*`/`char*` (`__is_pointer` перехватывал раньше строковой ветки) — порядок веток исправлен, nullptr → "(null)".
+- **Map<K,V>** не поддерживал move-only V (UniquePtr) — добавлен `Insert(const K&, V&&)`, Rehash перемещает элементы; `BucketCount()`.
+- **Base_String**: добавлены `value_type` и const `data()` (удовлетворяет con_string/con_wstring).
+- **CHECK(true)-заглушки** (10 шт. в Kernel/Graphics/Entity) заменены осмысленными проверками.
+
+## CHORE
+
+- Проверено прямыми прогонами после чистой пересборки: **Kernel 379/379** (clang), **safe 384/384**, **GCC 379/379**, **Graphics 103/103 ×2 (SSE2+AVX)**, **Sound 91/91**, **Entity 31/31**, **rgctl 73/73** (+Win32); Kernel/Sound/Entity MinGW+NDK rc=0; **22 примера ALL-PASS rc=0**; doxygen 0 ошибок; docs-html **198 ссылок / 0 битых**; матрица покрытия 0 необоснованных пробелов. Не тронуты: CHANGELOG.md, main, rg_cout/rg_cin/rg_main, RG_ макросы.
+
 # [0.3.0/std-free] — 2026-12-02 (`23823d04` и далее)
 
 ## ADD
