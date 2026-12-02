@@ -18,5 +18,9 @@ namespace Rinegine {
     bool isDirectory(WString path);
     bool CreateFolder(Rinegine::Kernel::String path);
     bool CreateFolder(WString path);
+    /// Рекурсивно удаляет каталог (или файл) по пути. Возвращает true,
+    /// если после вызова пути не существует (отсутствующий путь — успех).
+    bool RemoveFolder(Rinegine::Kernel::String path);
+    bool RemoveFolder(WString path);
   }
 }

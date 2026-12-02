@@ -3,7 +3,7 @@
  * @file
  * @brief Поток без std: pthread (Linux/Android) / CreateThread (Windows).
  * Принимает callable (лямбда/функтор/указатель на функцию) через
- * type-erasure на Allocator (без std::function). Владение callable
+ * type-erasure на Allocator (без std-function). Владение callable
  * передаётся потоку: трассампинг освобождает его после Invoke — Join и
  * Detach безопасны без гонок. Некопируемый, move-only.
  *

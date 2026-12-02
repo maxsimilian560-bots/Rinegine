@@ -22,7 +22,7 @@ struct VKFixture {
       d = XOpenDisplay(nullptr);
       if (!d) usleep(100000);
     }
-    if (!d) { std::fprintf(stderr, "VKFixture: XOpenDisplay failed\n"); return; }
+    if (!d) { fprintf(stderr, "VKFixture: XOpenDisplay failed\n"); return; }
     const int screen = DefaultScreen(d);
     w = XCreateSimpleWindow(d, RootWindow(d, screen), 0, 0, 64, 64, 0, 0, 0);
     XMapWindow(d, w);

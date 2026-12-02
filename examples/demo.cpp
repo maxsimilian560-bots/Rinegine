@@ -15,7 +15,7 @@ namespace Rinegine::Kernel {
   }
 }
 int Rinegine::Kernel::rg_main() {
-  rg_cout << "Hello, World!" << std::endl;
+  rg_cout << "Hello, World!" << Rinegine::Kernel::endl;
   RG_LOG_DEBUG("Debug");
   RG_LOG_DEBUG("Debug2");
   RG_LOG_INFO("Info");

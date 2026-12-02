@@ -20,12 +20,12 @@ RGT_CASE(iostream, stderr_write) {
   // redirect stderr (fd 2) the same way the harness captures stdout
   CreateFolder(String(".rgk_tmp"));
   rg_cout.flush();
-  std::fflush(stderr);
+  fflush(stderr);
   int saved = dup(2);
-  std::freopen(".rgk_tmp/iostream_err.txt", "w", stderr);
+  freopen(".rgk_tmp/iostream_err.txt", "w", stderr);
   Stream s = IOstream::stderr_stream();
   StreamResult r = s.write("stderr-marker\n", 14);
-  std::fflush(stderr);
+  fflush(stderr);
   dup2(saved, 2);
   close(saved);
   RGT_CHECK(r.ok());

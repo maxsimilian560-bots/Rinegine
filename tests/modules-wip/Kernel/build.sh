@@ -42,7 +42,7 @@ sanitize() {
 }
 
 echo "[1/5] kernel library (modules-wip/Kernel/Kernel.cpp) with $CXX"
-$CXX $STD $FLAGS $EXTRA -S modules-wip/Kernel/Kernel.cpp -o "$OUT/kernel.s"
+$CXX $STD $FLAGS $EXTRA -I./ -S modules-wip/Kernel/Kernel.cpp -o "$OUT/kernel.s"
 sanitize "$OUT/kernel.s"
 $CXX -c "$OUT/kernel.s" -o "$OUT/kernel.o"
 ar rcs "$OUT/librg-wip-kernel.a" "$OUT/kernel.o"
@@ -55,7 +55,7 @@ echo "[3/5] link"
 $CXX "$OUT/kernel_tests.s" -L"$OUT" -lrg-wip-kernel -ldl -o "$OUT/kernel_tests"
 
 echo "[4/5] example mod shared library (examples/mods/hello_mod.cpp)"
-$CXX $STD -O2 -shared -fPIC examples/mods/hello_mod.cpp -o "$OUT/libhello_mod.so"
+$CXX $STD -O2 -I./ -shared -fPIC examples/mods/hello_mod.cpp -o "$OUT/libhello_mod.so"
 
 echo "[5/5] done: $OUT/kernel_tests"
 echo "Run: $OUT/kernel_tests            (all tests)"

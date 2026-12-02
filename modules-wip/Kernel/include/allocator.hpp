@@ -128,6 +128,11 @@ namespace Rinegine {
       Allocator(const Allocator& in);
       bool init();
       BYTE* allocate(size_t in);
+      /// Расширить последний блок пула на месте (без копии): успех, если
+      /// ptr — последнее выделение и в пуле есть место. old_bytes — текущий
+      /// размер блока (в safe-режиме берётся из head). false → обычный
+      /// allocate+copy+deallocate.
+      bool try_extend(void* ptr, size_t old_bytes, size_t new_bytes);
       void deallocate(void* ptr, size_t n = 0);
       /// Целостность блока. В safe-режиме (RG_ALLOCATOR_SAFE) сверяет
       /// head+tail канарейки; в быстром режиме всегда true (канареек нет).

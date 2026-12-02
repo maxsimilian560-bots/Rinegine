@@ -77,7 +77,7 @@ RGT_CASE(char_traits, char_ops) {
 
   char dst[8] = {};
   CharTraits<char>::copy(dst, "abcd", 5);
-  RGT_CHECK(std::strcmp(dst, "abcd") == 0);
+  RGT_CHECK(strcmp(dst, "abcd") == 0);
   CharTraits<char>::move(dst + 1, dst, 3);
   RGT_CHECK(dst[1] == 'a' && dst[2] == 'b' && dst[3] == 'c');
 
@@ -157,8 +157,8 @@ RGT_CASE(char_traits, source_location) {
   RGT_CHECK(CharTraits<char>::length(loc.function) > 0);
 
   SourceLocation manual = SourceLocation::current("f.cpp", "fn", 42, 7);
-  RGT_CHECK(std::strcmp(manual.file, "f.cpp") == 0);
-  RGT_CHECK(std::strcmp(manual.function, "fn") == 0);
+  RGT_CHECK(strcmp(manual.file, "f.cpp") == 0);
+  RGT_CHECK(strcmp(manual.function, "fn") == 0);
   RGT_CHECK(manual.line == 42);
   RGT_CHECK(manual.column == 7);
 }

@@ -44,7 +44,7 @@ RGT_CASE(util, addressof_forward) {
   int y = 1;
   int& lr = Util::forward<int&>(y);
   RGT_CHECK(&lr == &y);
-  int&& rr = Util::forward<int>(std::move(y));
+  int&& rr = Util::forward<int>(Util::move(y));
   RGT_CHECK(&rr == &y);
 }
 
@@ -68,7 +68,7 @@ RGT_CASE(util, hash_string_view) {
 }
 
 RGT_CASE(util, hash_u32_fnv1a) {
-  // FNV-1a по char32_t без std::u32string_view (спец. Hash удалена из ядра).
+  // FNV-1a по char32_t без std-u32string_view (спец. Hash удалена из ядра).
   constexpr size_t basis = 14695981039346656037ULL;
   constexpr size_t prime = 1099511628211ULL;
   const char32_t a[] = U"a";

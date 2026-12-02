@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kernel: FormatToN — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Kernel: собственный формат-движок (FormatToN)
+  </div><br>
+  <p>Замена <code>std::format</code>/<code>std::format_to_n</code> без
+  std-библиотеки. Заголовок: <code>include/format.hpp</code>.
+  Используется в <code>Buffer&lt;N&gt;</code>, <code>OutStream</code>,
+  логах (<code>Debug</code>/<code>LogPost</code>) и <code>to_string</code>
+  дробных. Без locale, без потокобезопасности — на целых/строках быстрее
+  std-аналога (ad-hoc замер: ~3–5× на строковом append-сценарии).</p>
+
+  <h2>API</h2>
+  <table class="params">
+    <tr><th>Символ</th><th>Назначение</th></tr>
+    <tr><td><code>FormatToN(out, cap, fmt, args...)</code></td><td>пишет форматированную строку в буфер <code>out</code> ёмкостью <code>cap</code> (без NUL), возвращает число записанных символов; усечение безопасно.</td></tr>
+    <tr><td><code>Fmt</code></td><td>внутренний движок: <code>WriteUInt/WriteInt/Spec/ParseSpec/Arg/Emit</code>.</td></tr>
+    <tr><td><code>Buffer&lt;N&gt;(fmt, args...)</code></td><td>стековый буфер с формат-конструктором поверх FormatToN.</td></tr>
+  </table>
+
+  <h2>Спецификации</h2>
+  <ul>
+    <li><code>{}</code> — авто-формат аргумента;</li>
+    <li><code>{:d}</code> — десятичное целое;</li>
+    <li><code>{:#x}</code> — hex с префиксом <code>0x</code>;</li>
+    <li><code>{{</code> / <code>}}</code> — escape фигурных скобок.</li>
+  </ul>
+  <p>Аргументы: <code>bool</code> (true/false), <code>char</code>, целые
+  (знаковые/беззнаковые, через портативные <code>Util::is_signed_v</code>),
+  дробные (<code>%g</code> через C <code>::snprintf</code> — компактно и
+  точно), указатели, <code>const char*</code>/char-массивы,
+  <code>Base_String</code>.</p>
+
+  <h2>Пример</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">namespace K = Rinegine::Kernel;
+char buf[64];
+size_t n = K::FormatToN(buf, sizeof(buf), "x={:d} hex={:#x} s={}", 42, 255, "ok");
+buf[n] = 0;  // FormatToN пишет без NUL — терминируйте сами
+// buf: "x=42 hex=0xff s=ok", n == 18
+
+K::Buffer&lt;64&gt; b("value={}", 2.5);
+// b.c_str(): "value=2.5"<span class="click-tooltip">Нажмите для копирования</span></code>
+
+  <div class="note">Тесты: <code>test_format.hpp</code> (10 кейсов:
+  смешанные аргументы, escape, bool/char, дробные, большие uint,
+  усечение, прямой FormatToN) и <code>test_buffer.hpp</code>.
+  Пример: <code>examples/own_tools.cpp</code>.</div>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

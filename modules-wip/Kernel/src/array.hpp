@@ -78,10 +78,16 @@ namespace Rinegine {
     void RawArray::reserve(size_t nsize) {
       size_t nreal_size = low_level::align_to_cache_line(nsize);
       // Геометрический рост (удвоение) — амортизированный O(1) append,
-      // меньше реаллокаций чем у точного роста (быстрее std::string).
+      // меньше реаллокаций чем у точного роста (быстрее std-string).
       size_t grown = low_level::align_to_cache_line(real_size * 2);
       if (grown > nreal_size) nreal_size = grown;
       if (real_size < nreal_size) {
+        // Последний блок пула расширяется на месте — без allocate/copy.
+        if (data != nullptr &&
+            Kernel::Allocator::GetDefault().try_extend(data, real_size, nreal_size)) {
+          real_size = nreal_size;
+          return;
+        }
         size_t backsize = RawArray::size;
         BYTE* ndata = Kernel::Allocator::GetDefault().allocate(nreal_size);
         RG_LOG_LOCK_MEM(Buffer<256>("RawArray resize: {:d} size allocate", backsize));

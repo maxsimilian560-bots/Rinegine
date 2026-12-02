@@ -47,7 +47,7 @@ namespace Graphics = Rinegine::Graphics;
 namespace {
   struct QuietAllocatorBoot {
     QuietAllocatorBoot() {
-      std::fflush(stdout);
+      fflush(stdout);
       int saved = dup(1);
       int nullfd = open("/dev/null", O_WRONLY);
       if (nullfd >= 0) {
@@ -55,7 +55,7 @@ namespace {
         close(nullfd);
       }
       Allocator::GetDefault().init();
-      std::fflush(stdout);
+      fflush(stdout);
       if (saved >= 0) {
         dup2(saved, 1);
         close(saved);
@@ -150,9 +150,13 @@ int Rinegine::Kernel::rg_main() {
     catch (Abort&) {
       // failure already recorded by RGT_REQUIRE
     }
-    catch (std::exception& ex) {
+    catch (const String& s) {
       ++CurrentFailures();
-      CurrentFailLog() += String("    unexpected std::exception: ") + ex.what() + "\n";
+      CurrentFailLog() += String("    unexpected String exception: ") + s + "\n";
+    }
+    catch (const char* s) {
+      ++CurrentFailures();
+      CurrentFailLog() += String("    unexpected exception: ") + s + "\n";
     }
     catch (...) {
       ++CurrentFailures();

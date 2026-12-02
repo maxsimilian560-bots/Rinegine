@@ -1,9 +1,9 @@
 #pragma once
 /**
  * @file
- * @brief Собственные потоки консоли (замена std::cout/std::cin/Rinegine::Kernel::endl).
+ * @brief Собственные потоки консоли (замена std-cout/std-cin/Rinegine::Kernel::endl).
  * OutStream/InStream поверх C stdio (::fwrite/::fread), без std, без locale
- * и без потокобезопасности — быстрее std::iostream. rg_cout/rg_cin указывают
+ * и без потокобезопасности — быстрее std-iostream. rg_cout/rg_cin указывают
  * на эти экземпляры. operator<< для целых/float/строк/указателей/bool/char
  * и манипулятор endl. Подключается рано (после format.hpp), чтобы rg_cout
  * был доступен во всех заголовках ядра.

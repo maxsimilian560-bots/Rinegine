@@ -2,7 +2,7 @@
 /**
  * @file
  * @brief Тесты собственного формат-движка Kernel::FormatToN/Buffer
- * (замена std::format): {} / {:d} / {:#x}, escape, truncation.
+ * (замена std-format): {} / {:d} / {:#x}, escape, truncation.
  */
 
 RGT_CASE(format, decimal) {

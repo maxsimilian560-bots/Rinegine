@@ -4,7 +4,7 @@
  * @brief Атомарные операции и спинлок без std: обёртки над compiler-atomics
  * (__atomic builtins). Lock-free для типов размером 1/2/4/8 байт —
  * realtime-совместимо (микшер/ринг-буферы Sound). Публичный API — типы
- * ядра, без std::atomic.
+ * ядра, без std-atomic.
  *
  * @author qwen4-max
  * @copyright Managed under the Rinemest License (see LICENSE file).

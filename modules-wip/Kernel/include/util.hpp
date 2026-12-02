@@ -95,6 +95,14 @@ namespace Rinegine::Kernel::Util {
   inline constexpr bool has_trivial_destructor_v =
     has_trivial_destructor<T>::value;
 
+  /// Копируемость без std-traits: проверка well-formedness копирования.
+  template <typename T>
+  inline constexpr bool is_copy_constructible_v =
+    requires(const T& t) { T(t); };
+  template <typename T>
+  inline constexpr bool is_copy_assignable_v =
+    requires(T& a, const T& b) { a = b; };
+
   template <typename T>
   __attribute__((__always_inline__)) inline _GLIBCXX_CONSTEXPR T*
     __addressof(T& __r) _GLIBCXX_NOEXCEPT {

@@ -81,7 +81,10 @@ namespace Rinegine::Kernel {
     const size_t data_cap = low_level::align_to_cache_line(in);
     const size_t total = sizeof(MEM_HEAD) + data_cap + SAFE_TAIL_REGION;
 #else
-    const size_t total = in;
+    // Шаг bump-а кратен выравниванию max_align_t: иначе произвольные
+    // размеры (логи, Console) сдвигают пул и следующие массивы/wchar-буферы
+    // оказываются невыровненными (wcslen/SSE читают мусор).
+    const size_t total = low_level::align_to(in, alignof(max_align_t));
 #endif
     if (heap.next + total >= heap.end) [[unlikely]] {
       size_of_allocate = Max(Min(Allocator::max_alloc_page_size, Allocator::page_size() * Allocator::base_alloc_page_count * ((size_of_allocate / 2) + 1)), total + low_level::CACHE_LINE_SIZE);
@@ -110,6 +113,35 @@ namespace Rinegine::Kernel {
     return out + sizeof(MEM_HEAD);
 #else
     return out;
+#endif
+  }
+
+  bool Allocator::try_extend(void* ptr, size_t old_bytes, size_t new_bytes) {
+    if (ptr == nullptr || heap.ptr == nullptr || new_bytes <= old_bytes) return false;
+#ifdef RG_ALLOCATOR_SAFE
+    BYTE* block = reinterpret_cast<BYTE*>(ptr) - sizeof(MEM_HEAD);
+    MEM_HEAD* head = reinterpret_cast<MEM_HEAD*>(block);
+    if (head->magic != RG_MAG_NUM) return false;
+    const size_t old_total = head->size;
+    const size_t new_total = sizeof(MEM_HEAD) +
+      low_level::align_to_cache_line(new_bytes) + SAFE_TAIL_REGION;
+    if (block + old_total != heap.next) return false;
+    const size_t delta = new_total - old_total;
+    if (heap.next + delta >= heap.end) return false;
+    heap.next += delta;
+    head->size = new_total;
+    SafeMemTail* tail = reinterpret_cast<SafeMemTail*>(block + new_total - sizeof(SafeMemTail));
+    tail->magic1 = RG_MAG_NUM;
+    tail->magic2 = RG_MAG_NUM;
+    return true;
+#else
+    BYTE* p = reinterpret_cast<BYTE*>(ptr);
+    if (p + old_bytes != heap.next) return false;
+    const size_t delta = low_level::align_to(new_bytes, alignof(max_align_t)) -
+      low_level::align_to(old_bytes, alignof(max_align_t));
+    if (heap.next + delta >= heap.end) return false;
+    heap.next += delta;
+    return true;
 #endif
   }
 

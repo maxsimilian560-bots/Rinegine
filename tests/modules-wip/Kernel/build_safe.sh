@@ -36,7 +36,7 @@ sanitize() {
 }
 
 echo "[1/3] kernel library (SAFE) with $CXX"
-$CXX $STD $FLAGS $EXTRA -S modules-wip/Kernel/Kernel.cpp -o "$OUT/kernel.s"
+$CXX $STD $FLAGS $EXTRA -I./ -S modules-wip/Kernel/Kernel.cpp -o "$OUT/kernel.s"
 sanitize "$OUT/kernel.s"
 $CXX -c "$OUT/kernel.s" -o "$OUT/kernel.o"
 ar rcs "$OUT/librg-wip-kernel.a" "$OUT/kernel.o"

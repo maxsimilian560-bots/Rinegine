@@ -26,7 +26,7 @@ RGT_CASE(fstream, create_write_read) {
   StreamResult rd = r.read(out, 5);
   RGT_CHECK(rd.ok());
   RGT_CHECK(rd.bytes == 5);
-  RGT_CHECK(std::strncmp(out, "hello", 5) == 0);
+  RGT_CHECK(strncmp(out, "hello", 5) == 0);
   RGT_CHECK(r.close_stream().ok());
 }
 

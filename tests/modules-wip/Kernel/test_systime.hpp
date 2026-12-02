@@ -11,7 +11,7 @@ namespace RGT_SysTime {
       if (s[i] < '0' || s[i] > '9') return false;
     return true;
   }
-  inline int Num(const String& s) { return std::stoi(s.c_str()); }
+  inline int Num(const String& s) { return static_cast<int>(strtol(s.c_str(), nullptr, 10)); }
 }
 
 RGT_CASE(systime, year) {

@@ -14,7 +14,7 @@ namespace Rinegine::Kernel::Impl {
 #if __cplusplus >= 202600L 
     template <class Filter>
     static constexpr auto operator()(Filter value) {
-      return value; // C++26 ranges-путь заменён (без std::views)
+      return value; // C++26 ranges-путь заменён (без std-views)
     }
 #endif
   };

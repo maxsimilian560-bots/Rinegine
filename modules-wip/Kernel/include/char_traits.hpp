@@ -4,7 +4,7 @@
  * @brief std-free character traits and source location for the kernel.
  *
  * Adapted from the maintainer's LogPost reference: fundamental type
- * aliases, MbState, CharTraits<CharT> (analog of std::char_traits without
+ * aliases, MbState, CharTraits<CharT> (analog of std-char_traits without
  * a std dependency) with specializations for char/wchar_t/char16_t/char32_t,
  * and SourceLocation built on compiler builtins.
  * @ingroup Kernel
@@ -31,7 +31,7 @@ namespace Rinegine {
     using mbstate = MbState;
 
     // =========================================================================
-    // CharTraits - аналог std::char_traits без зависимости от std
+    // CharTraits - аналог std-char_traits без зависимости от std
     // =========================================================================
 
     template<typename CharT>

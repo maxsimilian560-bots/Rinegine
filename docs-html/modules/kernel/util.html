@@ -22,17 +22,24 @@
 Util::has_trivial_destructor_v&lt;T&gt;  Util::is_trivially_copyable_v&lt;T&gt;
 Util::is_trivially_constructible_v&lt;T, Args...&gt;
 Util::is_enum_v&lt;T&gt;               Util::is_integral_v&lt;T&gt;
+Util::is_signed_v&lt;T&gt;             Util::is_floating_point_v&lt;T&gt;
+Util::is_copy_constructible_v&lt;T&gt; Util::is_copy_assignable_v&lt;T&gt;
 Util::is_convertible_v&lt;From, To&gt; Util::is_lvalue_reference_v&lt;T&gt;
 Util::conditional_t&lt;B, A, C&gt;     Util::enable_if_t&lt;B, T&gt;
 Util::remove_reference_t&lt;T&gt;
 T* Util::addressof(T& obj);        // обходит operator&
-T&& Util::forward&lt;T&gt;(arg);</span>
+T&& Util::move(T& arg); T&& Util::forward&lt;T&gt;(arg);
+void Util::swap(T& a, T& b);</span>
+  <div class="note">Портативность: <code>is_signed_v</code> /
+  <code>is_floating_point_v</code> реализованы без clang-only builtins
+  (GCC/MinGW их не имеет); <code>is_copy_*_v</code> — через
+  requires-выражения (well-formedness копирования), без std-traits.</div>
 
   <h2>Util::Hash</h2>
-  <span class="sig">Util::Hash&lt;T&gt;{}(value);   // целые/указатели → тождество
-Util::Hash&lt;std::string_view&gt;{}(sv);    // FNV-1a 64
-Util::Hash&lt;std::u32string_view&gt;{}(sv); // FNV-1a по код-поинтам
-// типы с методом size_t hash() const → вызывают его</span>
+  <span class="sig">Util::Hash&lt;T&gt;{}(value);        // целые/указатели → тождество
+Util::Hash&lt;String&gt;{}(str);     // FNV-1a 64 по байтам строки
+// типы с методом size_t hash() const → вызывают его
+// char32-последовательности: Algo::fnv1a_range(first, last)</span>
 
   <h2>Flags</h2>
   <span class="sig">Flags::set(T& value, FlagT flag);
@@ -51,7 +58,7 @@ RG_ERROR_LOG                // });</span>
 
   <h2>Пример</h2>
   <code class="clickable-code" onclick="copyClickableText(this)">static_assert(Util::is_integral_v&lt;int&gt;);
-size_t h = Util::Hash&lt;std::string_view&gt;{}("foobar"); // FNV-1a
+size_t h = Util::Hash&lt;String&gt;{}(String("foobar")); // FNV-1a
 uint32_t f = 0;
 Flags::set(f, STREAM_READABLE);
 if (Flags::has(f, STREAM_READABLE)) { /* ... */ }

@@ -15,7 +15,6 @@
 #define RG_DEBUG
 #include <Rinegine/Kernel>
 #include <Rinegine/Shorts>
-#include <filesystem>  // test cleanup (тестам std допустим)
 
 #include "harness.hpp"
 
@@ -78,6 +77,10 @@ namespace Rinegine::Kernel::Tests {
 #include "test_mutex.hpp"
 #include "test_thread.hpp"
 #include "test_format.hpp"
+#include "test_console_stream.hpp"
+#include "test_action.hpp"
+#include "test_wstring.hpp"
+#include "test_initializer_list.hpp"
 
 // Strong override of the weak EarlyInit() from src/earlyinit.hpp; the
 // library's constructor(101) must call it before main() starts.
@@ -91,7 +94,7 @@ namespace Rinegine::Kernel {
 namespace {
   struct QuietAllocatorBoot {
     QuietAllocatorBoot() {
-      std::fflush(stdout);
+      fflush(stdout);
       int saved = dup(1);
       int nullfd = open("/dev/null", O_WRONLY);
       if (nullfd >= 0) {
@@ -99,7 +102,7 @@ namespace {
         close(nullfd);
       }
       Allocator::GetDefault().init();
-      std::fflush(stdout);
+      fflush(stdout);
       if (saved >= 0) {
         dup2(saved, 1);
         close(saved);
@@ -194,9 +197,13 @@ int Rinegine::Kernel::rg_main() {
     catch (Abort&) {
       // failure already recorded by RGT_REQUIRE
     }
-    catch (std::exception& ex) {
+    catch (const String& s) {
       ++CurrentFailures();
-      CurrentFailLog() += String("    unexpected std::exception: ") + ex.what() + "\n";
+      CurrentFailLog() += String("    unexpected String exception: ") + s + "\n";
+    }
+    catch (const char* s) {
+      ++CurrentFailures();
+      CurrentFailLog() += String("    unexpected exception: ") + s + "\n";
     }
     catch (...) {
       ++CurrentFailures();
@@ -224,7 +231,7 @@ int Rinegine::Kernel::rg_main() {
   }
   rg_cout.flush();
 
-  std::filesystem::remove_all(".rgk_tmp");
+  RemoveFolder(String(".rgk_tmp"));
 
   return failed.empty() ? 0 : 1;
 }

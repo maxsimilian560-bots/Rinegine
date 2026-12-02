@@ -24,10 +24,10 @@ struct GLFixture {
       d = XOpenDisplay(nullptr);
       if (!d) usleep(100000);
     }
-    if (!d) { std::fprintf(stderr, "GLFixture: XOpenDisplay failed (DISPLAY=%s)\n", getenv("DISPLAY") ? getenv("DISPLAY") : "(null)"); return; }
+    if (!d) { fprintf(stderr, "GLFixture: XOpenDisplay failed (DISPLAY=%s)\n", getenv("DISPLAY") ? getenv("DISPLAY") : "(null)"); return; }
     const int screen = DefaultScreen(d);
     XVisualInfo* vi = GL::ChooseVisual(d, msaa);
-    if (!vi) { std::fprintf(stderr, "GLFixture: ChooseVisual failed\n"); XCloseDisplay(d); d = nullptr; return; }
+    if (!vi) { fprintf(stderr, "GLFixture: ChooseVisual failed\n"); XCloseDisplay(d); d = nullptr; return; }
     Colormap cmap = XCreateColormap(d, RootWindow(d, screen), vi->visual, AllocNone);
     XSetWindowAttributes attrs;
     attrs.colormap = cmap;

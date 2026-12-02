@@ -89,8 +89,8 @@ RGT_CASE(kernel, get_version) {
   RGT_CHECK(n2 == minor);
   RGT_CHECK(p2 == patch);
 
-  RGT_CHECK(std::strcmp(VERSION, "0.3.0") == 0);
-  RGT_CHECK(std::strcmp(EDITION, "Beginning") == 0);
+  RGT_CHECK(strcmp(VERSION, "0.3.0") == 0);
+  RGT_CHECK(strcmp(EDITION, "Beginning") == 0);
 }
 
 RGT_CASE(kernel, key_is_sticky) {
@@ -139,7 +139,7 @@ RGT_CASE(kernel, move_helper) {
 RGT_CASE(kernel, error_struct) {
   Error e(6);
   RGT_CHECK(static_cast<int>(e) == 6);
-  RGT_CHECK(std::strcmp(Error::Code[7], "File not found.") == 0);
+  RGT_CHECK(strcmp(Error::Code[7], "File not found.") == 0);
   Error own(-1);
   RGT_CHECK(static_cast<int>(own) == Error::RG_OWN_ERROR);
 }

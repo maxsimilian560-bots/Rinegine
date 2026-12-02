@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kernel: OutStream / InStream — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Kernel: собственные потоки консоли (OutStream / InStream)
+  </div><br>
+  <p>Замена <code>std::cout</code>/<code>std::cin</code>/<code>std::endl</code>
+  без std-библиотеки. Заголовок: <code>include/console_stream.hpp</code>.
+  Поверх C stdio (<code>::fwrite</code>/<code>::fgetc</code>), без locale
+  и без потокобезопасности. Макросы <code>rg_cout</code>/<code>rg_cin</code>
+  указывают на эти экземпляры (сохранены для совместимости).</p>
+
+  <h2>API</h2>
+  <table class="params">
+    <tr><th>Символ</th><th>Назначение</th></tr>
+    <tr><td><code>OutStream(void* FILE*)</code></td><td>поток вывода: <code>write(s, n)</code>, <code>flush()</code>, <code>operator&lt;&lt;</code> для целых/дробных/bool/char/строк/указателей/<code>Base_String</code>.</td></tr>
+    <tr><td><code>InStream(void* FILE*)</code></td><td>поток ввода: токенный <code>operator&gt;&gt;</code> (целые через <code>::strtoll</code>, дробные через <code>::strtod</code>, строки посимвольно); пропуск пробелов.</td></tr>
+    <tr><td><code>endl</code></td><td>манипулятор: <code>'\n'</code> + flush.</td></tr>
+    <tr><td><code>g_cout / g_cerr / g_cin</code></td><td>глобальные экземпляры поверх <code>stdout</code>/<code>stderr</code>/<code>stdin</code>.</td></tr>
+  </table>
+
+  <h2>Пример</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">namespace K = Rinegine::Kernel;
+K::g_cout &lt;&lt; "n=" &lt;&lt; 42 &lt;&lt; " ok=" &lt;&lt; true &lt;&lt; K::endl;
+// rg_cout — тот же g_cout:
+rg_cout &lt;&lt; K::String("строка") &lt;&lt; "\n";
+
+::FILE* f = ::tmpfile();
+::fputs("123 4.5 token\n", f);
+::rewind(f);
+K::InStream in(static_cast&lt;void*&gt;(f));
+int iv; double dv; K::String sv;
+in &gt;&gt; iv &gt;&gt; dv &gt;&gt; sv;  // 123, 4.5, "token"
+::fclose(f);<span class="click-tooltip">Нажмите для копирования</span></code>
+
+  <div class="note">Тесты: <code>test_console_stream.hpp</code> (8 кейсов:
+  типы вывода, строки/null, endl, raw write, поток поверх произвольного
+  FILE*, токены ввода, WString-токен, пробелы). Совместимость со старым
+  IOstream-редиректом: <code>test_iostream.hpp</code>.
+  Пример: <code>examples/own_tools.cpp</code>.</div>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

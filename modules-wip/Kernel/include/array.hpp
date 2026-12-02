@@ -11,10 +11,8 @@
 
 namespace Rinegine {
   namespace Kernel {
-    // initializer_list — compiler-intrinsic для brace-init {a,b,c};
-    // не заменим пользовательским кодом без слома list-initialization.
-    // Алиас в Kernel, чтобы код фреймворка не писал std:: напрямую.
-    using std::initializer_list;
+    // initializer_list — собственная реализация (корневой <initializer_list>,
+    // затеняет системный); алиас Kernel::initializer_list объявлен там.
     struct RawArray {
       BYTE* data;
       size_t real_size;
@@ -283,6 +281,23 @@ namespace Rinegine {
 
         }
         RawArray::size = nsize * sizeof(type);
+      }
+      /// Рост без инициализации новых элементов: вызывающий сразу их
+      /// заполняет (быстрый путь append). Уменьшение делегируется resize.
+      void resize_uninit(size_t n_elements) {
+        if (n_elements > size()) {
+          if (n_elements > capacity()) reserve(n_elements);
+          RawArray::size = n_elements * sizeof(type);
+        }
+        else {
+          resize(n_elements);
+        }
+      }
+      /// Установить логический размер без инициализации. Предусловие:
+      /// capacity() >= n_elements; вызывающий сам заполняет элементы
+      /// (горячий путь посимвольного append).
+      void set_size_uninit(size_t n_elements) {
+        RawArray::size = n_elements * sizeof(type);
       }
       void resize(size_t n_elements, const type& in) {
         size_t prevsize = size();

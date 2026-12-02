@@ -4,8 +4,8 @@
  * @brief Minimal test harness for the WIP Kernel tool tests.
  *
  * Built on the framework's own tools (String, Array, to_string, FileLoad,
- * CreateFolder); std is used only for stdout capture (dup/freopen) and
- * temporary-directory cleanup, which the kernel does not provide.
+ * CreateFolder, RemoveFolder); std is not used. Stdout capture relies on
+ * the C/POSIX layer (dup/freopen), cleanup on Kernel::RemoveFolder.
  *
  * Each test case is declared with RGT_CASE(suite, name) { ... } which both
  * defines the case function and registers it in the global registry before
@@ -72,8 +72,7 @@ namespace Rinegine::Kernel::Tests {
    * prefix, which is not enough for asserting on log output).
    */
   inline bool Contains(const String& hay, const String& needle) {
-    return std::string_view(hay.c_str(), hay.size())
-      .find(std::string_view(needle.c_str(), needle.size())) != std::string_view::npos;
+    return hay.find(needle) != String::npos;
   }
 
   /**
@@ -88,14 +87,14 @@ namespace Rinegine::Kernel::Tests {
     explicit StdoutCapture(const String& file_path) : path(file_path) {
       CreateFolder(String(".rgk_tmp"));
       rg_cout.flush();
-      std::fflush(stdout);
+      fflush(stdout);
       saved = dup(1);
-      std::freopen(path.c_str(), "w", stdout);
+      freopen(path.c_str(), "w", stdout);
     }
 
     String finish() {
       rg_cout.flush();
-      std::fflush(stdout);
+      fflush(stdout);
       if (saved >= 0) {
         dup2(saved, 1);
         close(saved);
@@ -107,7 +106,7 @@ namespace Rinegine::Kernel::Tests {
     ~StdoutCapture() {
       if (saved >= 0) {
         rg_cout.flush();
-        std::fflush(stdout);
+        fflush(stdout);
         dup2(saved, 1);
         close(saved);
       }

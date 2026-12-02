@@ -23,12 +23,12 @@ RGT_CASE(decode, itos_invalid_base) {
 
 RGT_CASE(decode, itoa_with_buffer) {
   char buf[64];
-  RGT_CHECK(std::strcmp(itoa(123, 10, buf), "123") == 0);
-  RGT_CHECK(std::strcmp(itoa(-45, 10, buf), "-45") == 0);
-  RGT_CHECK(std::strcmp(itoa(0, 10, buf), "0") == 0);
-  RGT_CHECK(std::strcmp(itoa(255, 16, buf), "ff") == 0);
-  RGT_CHECK(std::strcmp(itoa(-255, 16, buf), "-ff") == 0);
-  RGT_CHECK(std::strcmp(itoa(10, 2, buf), "1010") == 0);
+  RGT_CHECK(strcmp(itoa(123, 10, buf), "123") == 0);
+  RGT_CHECK(strcmp(itoa(-45, 10, buf), "-45") == 0);
+  RGT_CHECK(strcmp(itoa(0, 10, buf), "0") == 0);
+  RGT_CHECK(strcmp(itoa(255, 16, buf), "ff") == 0);
+  RGT_CHECK(strcmp(itoa(-255, 16, buf), "-ff") == 0);
+  RGT_CHECK(strcmp(itoa(10, 2, buf), "1010") == 0);
 }
 
 RGT_CASE(decode, itoa_invalid_base) {

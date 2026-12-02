@@ -31,3 +31,25 @@ RGT_CASE(folder, create_nested_fails) {
   RGT_CHECK(!ok);
   RGT_CHECK(isDirectory(String(".rgk_tmp/missing_parent")) == false);
 }
+
+RGT_CASE(folder, remove_recursive) {
+  CreateFolder(String(".rgk_tmp/rm_tree"));
+  CreateFolder(String(".rgk_tmp/rm_tree/sub"));
+  Write(String(".rgk_tmp/rm_tree/a.txt"), String("a"));
+  Write(String(".rgk_tmp/rm_tree/sub/b.txt"), String("b"));
+  RGT_CHECK(RemoveFolder(String(".rgk_tmp/rm_tree")));
+  RGT_CHECK(!isDirectory(String(".rgk_tmp/rm_tree")));
+  RGT_CHECK(!RG_IsFile(String(".rgk_tmp/rm_tree/sub/b.txt")));
+}
+
+RGT_CASE(folder, remove_missing_ok) {
+  RGT_CHECK(RemoveFolder(String(".rgk_tmp/no_such_path")));
+}
+
+RGT_CASE(folder, remove_single_file) {
+  CreateFolder(String(".rgk_tmp"));
+  Write(String(".rgk_tmp/rm_file.txt"), String("x"));
+  RGT_CHECK(RG_IsFile(String(".rgk_tmp/rm_file.txt")));
+  RGT_CHECK(RemoveFolder(String(".rgk_tmp/rm_file.txt")));
+  RGT_CHECK(!RG_IsFile(String(".rgk_tmp/rm_file.txt")));
+}

@@ -40,7 +40,11 @@
         { title: "Meta / Meta_Parser", href: "modules/kernel/meta.html" },
         { title: "Моды", href: "modules/kernel/mods.html" },
         { title: "Сервисы ядра", href: "modules/kernel/services.html" },
-        { title: "Потоки", href: "modules/kernel/threading.html" }
+        { title: "Потоки", href: "modules/kernel/threading.html" },
+        { title: "FormatToN (формат)", href: "modules/kernel/format.html" },
+        { title: "OutStream / InStream", href: "modules/kernel/console_stream.html" },
+        { title: "Action (callable)", href: "modules/kernel/action.html" },
+        { title: "initializer_list", href: "modules/kernel/initializer_list.html" }
       ]},
       { title: "Graphics", href: "modules/graphics/index.html", children: [
         { title: "Математика (mat4)", href: "modules/graphics/math.html" },

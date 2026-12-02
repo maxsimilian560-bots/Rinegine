@@ -61,7 +61,7 @@ RGT_CASE(array, raw_array_copy_move) {
   copy[0] = 99;
   RGT_CHECK(a[0] == 10); // deep copy
 
-  RawArray moved(std::move(copy));
+  RawArray moved(Util::move(copy));
   RGT_CHECK(moved.size == 4);
   RGT_CHECK(moved[0] == 99);
   RGT_CHECK(copy.data == nullptr);
@@ -157,7 +157,7 @@ RGT_CASE(array, array_copy_move_assign) {
   copy[0] = 9;
   RGT_CHECK(a[0] == 1);
 
-  Array<int> moved(std::move(copy));
+  Array<int> moved(Util::move(copy));
   RGT_CHECK(moved.size() == 3);
   RGT_CHECK(moved[0] == 9);
 
@@ -171,7 +171,7 @@ RGT_CASE(array, array_copy_move_assign) {
   RGT_CHECK(assigned[0] == 7);
 
   Array<int> move_assigned;
-  move_assigned = std::move(assigned);
+  move_assigned = Util::move(assigned);
   RGT_CHECK(move_assigned.size() == 2);
   RGT_CHECK(move_assigned[1] == 8);
 }

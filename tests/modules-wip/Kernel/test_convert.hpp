@@ -20,7 +20,7 @@ RGT_CASE(convert, ascii) {
   char back[8] = {};
   int m = Converter::wide_char_to_multi_byte(CP_UTF8, 0, wide, 2, back, 8, nullptr, nullptr);
   RGT_CHECK(m == 2);
-  RGT_CHECK(std::strncmp(back, "Hi", 2) == 0);
+  RGT_CHECK(strncmp(back, "Hi", 2) == 0);
 }
 
 RGT_CASE(convert, cyrillic_2byte) {
@@ -39,7 +39,7 @@ RGT_CASE(convert, cyrillic_2byte) {
   char back[16] = {};
   int m = Converter::wide_char_to_multi_byte(CP_UTF8, 0, wide, 6, back, 16, nullptr, nullptr);
   RGT_CHECK(m == 12);
-  RGT_CHECK(std::memcmp(back, src, 12) == 0);
+  RGT_CHECK(memcmp(back, src, 12) == 0);
 }
 
 RGT_CASE(convert, cjk_3byte) {
@@ -52,7 +52,7 @@ RGT_CASE(convert, cjk_3byte) {
   char back[8] = {};
   int m = Converter::wide_char_to_multi_byte(CP_UTF8, 0, wide, 1, back, 8, nullptr, nullptr);
   RGT_CHECK(m == 3);
-  RGT_CHECK(std::memcmp(back, src, 3) == 0);
+  RGT_CHECK(memcmp(back, src, 3) == 0);
 }
 
 RGT_CASE(convert, emoji_surrogates) {
@@ -66,7 +66,7 @@ RGT_CASE(convert, emoji_surrogates) {
   char back[8] = {};
   int m = Converter::wide_char_to_multi_byte(CP_UTF8, 0, wide, 2, back, 8, nullptr, nullptr);
   RGT_CHECK(m == 4);
-  RGT_CHECK(std::memcmp(back, src, 4) == 0);
+  RGT_CHECK(memcmp(back, src, 4) == 0);
 }
 
 RGT_CASE(convert, count_only_mode) {

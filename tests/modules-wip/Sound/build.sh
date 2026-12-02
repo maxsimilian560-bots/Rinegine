@@ -43,7 +43,7 @@ else
 fi
 
 echo "[1/4] kernel library (modules-wip/Kernel/Kernel.cpp) with $CXX"
-$CXX $STD $FLAGS $EXTRA -c modules-wip/Kernel/Kernel.cpp -o "$OUT/kernel.o"
+$CXX $STD $FLAGS $EXTRA -I./ -c modules-wip/Kernel/Kernel.cpp -o "$OUT/kernel.o"
 ar rcs "$OUT/librg-wip-kernel.a" "$OUT/kernel.o"
 
 echo "[2/4] sound library (modules-wip/Sound/Sound.cpp)"

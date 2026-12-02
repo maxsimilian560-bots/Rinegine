@@ -34,7 +34,7 @@ if [ "$COMPAT" = 1 ]; then
 fi
 
 echo "[1/5] kernel library (modules-wip/Kernel/Kernel.cpp) with $CXX"
-$CXX $STD $FLAGS $EXTRA -c modules-wip/Kernel/Kernel.cpp -o "$OUT/kernel.o"
+$CXX $STD $FLAGS $EXTRA -I./ -c modules-wip/Kernel/Kernel.cpp -o "$OUT/kernel.o"
 ar rcs "$OUT/librg-wip-kernel.a" "$OUT/kernel.o"
 
 echo "[2/5] graphics library (modules-wip/Graphics/Graphics.cpp)"

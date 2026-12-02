@@ -31,12 +31,12 @@ using namespace Rinegine::Entity::Tests;
 namespace {
   struct QuietAllocatorBoot {
     QuietAllocatorBoot() {
-      std::fflush(stdout);
+      fflush(stdout);
       int saved = dup(1);
       int nullfd = open("/dev/null", O_WRONLY);
       if (nullfd >= 0) { dup2(nullfd, 1); close(nullfd); }
       K::Allocator::GetDefault().init();
-      std::fflush(stdout);
+      fflush(stdout);
       if (saved >= 0) { dup2(saved, 1); close(saved); }
     }
   };

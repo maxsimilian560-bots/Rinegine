@@ -18,32 +18,46 @@ namespace Rinegine {
     class Base_String {
       private:
       Rinegine::Kernel::Array<type> m_buffer;
+
+      /// Быстрый путь append: reserve (геометрический рост) + рост
+      /// логического размера без zero-fill + одна копия + NUL.
+      void append_raw(const type* src, size_t len) {
+        size_t old_size = m_buffer.size();
+        if (old_size + len + 1 > m_buffer.capacity()) [[unlikely]]
+          m_buffer.reserve(old_size + len + 1);
+        m_buffer.set_size_uninit(old_size + len);
+        CharTraits<type>::copy(m_buffer.data() + old_size, src, len);
+        m_buffer.data()[old_size + len] = 0;
+      }
       public:
 
       Base_String() {};
       Base_String(const type* str) {
         if (str != nullptr) {
-          m_buffer.reserve(strlen(str) + 1);
-          m_buffer.resize(strlen(str));
-          memcpy(m_buffer.data(), str, m_buffer.size() + 1);
+          size_t len = CharTraits<type>::length(str);
+          m_buffer.reserve(len + 1);
+          m_buffer.resize_uninit(len);
+          CharTraits<type>::copy(m_buffer.data(), str, len + 1);
         }
       }
       Base_String(type* str) {
         if (str != nullptr) {
-          m_buffer.reserve(strlen(str) + 1);
-          m_buffer.resize(strlen(str));
-          memcpy(m_buffer.data(), str, m_buffer.size() + 1);
+          size_t len = CharTraits<type>::length(str);
+          m_buffer.reserve(len + 1);
+          m_buffer.resize_uninit(len);
+          CharTraits<type>::copy(m_buffer.data(), str, len + 1);
         }
       }
       Base_String(size_t count) {
         m_buffer.reserve(count);
+        if (m_buffer.data() != nullptr) m_buffer.data()[0] = 0;
       }
       Base_String(size_t count, type chr) {
         if (count > 0) {
           m_buffer.reserve(count + 1);
-          m_buffer.resize(count);
-          memset(m_buffer.data(), chr, count);
-          m_buffer[m_buffer.size()] = '\0';
+          m_buffer.resize_uninit(count);
+          CharTraits<type>::assign(m_buffer.data(), count, chr);
+          m_buffer[m_buffer.size()] = 0;
         }
       }
       template <typename Iterator>
@@ -52,9 +66,16 @@ namespace Rinegine {
         if (first != last && first < last) {
           size_t count = static_cast<size_t>(last - first);
           m_buffer.reserve(count + 1);
-          m_buffer.resize(count);
-          memcpy(m_buffer.data(), &(*first), count * sizeof(type));
-          m_buffer[m_buffer.size()] = '\0';
+          m_buffer.resize_uninit(count);
+          if constexpr (requires { CharTraits<type>::copy(m_buffer.data(), &(*first), count); }) {
+            CharTraits<type>::copy(m_buffer.data(), &(*first), count);
+          }
+          else {
+            // Иная ширина символа (char -> wchar_t): посимвольное расширение.
+            for (size_t i = 0; i < count; ++i)
+              m_buffer[i] = static_cast<type>(*(first + i));
+          }
+          m_buffer[m_buffer.size()] = 0;
         }
       }
       // requires std_string_exist<S>
@@ -63,9 +84,9 @@ namespace Rinegine {
         if (!in.empty()) {
           size_t count = in.size();
           m_buffer.reserve(count + 1);
-          m_buffer.resize(count);
-          memcpy(m_buffer.data(), &(*in.c_str()), count * sizeof(type));
-          m_buffer[m_buffer.size()] = '\0';
+          m_buffer.resize_uninit(count);
+          CharTraits<type>::copy(m_buffer.data(), &(*in.c_str()), count);
+          m_buffer[m_buffer.size()] = 0;
         }
       }
       Base_String(StdStringViewLike in) {
@@ -75,9 +96,8 @@ namespace Rinegine {
           memcpy(m_buffer.data(), in._c_str, in._size);
         }
       }
-      Base_String(const Base_String& in) {
-        m_buffer = in.m_buffer;
-      }
+      Base_String(const Base_String& in) : Base_String(in.c_str()) {}
+      Base_String(Base_String&& in) noexcept : m_buffer(Util::move(in.m_buffer)) {}
 
       type* begin() noexcept { return m_buffer.begin(); }
       const type* begin() const noexcept { return m_buffer.begin(); }
@@ -98,7 +118,7 @@ namespace Rinegine {
         }
         size_t rhs_len = other.size();
         size_t min_len = (lhs_len < rhs_len) ? lhs_len : rhs_len;
-        int result = memcmp(c_str() + pos, other.c_str(), min_len);
+        int result = CharTraits<type>::compare(c_str() + pos, other.c_str(), min_len);
         if (result != 0) {
           return result;
         }
@@ -137,15 +157,20 @@ namespace Rinegine {
 
       size_t size() const { return m_buffer.size(); }
       size_t length() const noexcept {
-        size_t char_count = 0;
-        unsigned char* mm_buffer = (unsigned char*)m_buffer.data();
-        for (size_t i = 0; i < m_buffer.size() * sizeof(type) && mm_buffer[i] != '\0'; ++i) {
-          if ((static_cast<unsigned char>(mm_buffer[i]) & 0xC0) != 0x80) {
-            char_count++;
+        if constexpr (__is_same(type, char)) {
+          // UTF-8: считаем символы, пропуская continuation-байты.
+          size_t char_count = 0;
+          unsigned char* mm_buffer = (unsigned char*)m_buffer.data();
+          for (size_t i = 0; i < m_buffer.size() && mm_buffer[i] != '\0'; ++i) {
+            if ((static_cast<unsigned char>(mm_buffer[i]) & 0xC0) != 0x80) {
+              char_count++;
+            }
           }
+          return char_count;
         }
-
-        return char_count;
+        else {
+          return m_buffer.size();
+        }
       }
       Base_String& operator+=(const type* str) {
         if (str != nullptr) {
@@ -156,21 +181,19 @@ namespace Rinegine {
           // m_buffer.reserve(len + 1);
           // memcpy(m_buffer.data(), str, len + 1);
           // m_buffer[m_buffer.size()] = '\0';
-          size_t len = strlen(str);
-          if (len > 0) {
-            size_t old_size = m_buffer.size();
-            m_buffer.reserve(old_size + len + 1);
-            m_buffer.resize(old_size + len);
-            memcpy(m_buffer.data() + old_size, str, len);
-            m_buffer[m_buffer.size()] = '\0';
-          }
+          size_t len = CharTraits<type>::length(str);
+          if (len > 0) append_raw(str, len);
         }
         return *this;
       }
       Base_String& operator+=(type ch) {
-        m_buffer.reserve(m_buffer.size() + 2);
-        m_buffer.push_back(ch);
-        m_buffer[m_buffer.size()] = '\0';
+        size_t old_size = m_buffer.size();
+        if (old_size + 2 > m_buffer.capacity()) [[unlikely]]
+          m_buffer.reserve(old_size + 2);
+        m_buffer.set_size_uninit(old_size + 1);
+        type* d = m_buffer.data();
+        d[old_size] = ch;
+        d[old_size + 1] = 0;
         return *this;
       }
 
@@ -181,13 +204,7 @@ namespace Rinegine {
         // memcpy(e, other.c_str(), other.size() + 1);
         // return *this;
         size_t other_size = other.size();
-        if (other_size > 0) {
-          size_t old_size = m_buffer.size();
-          m_buffer.reserve(old_size + other_size + 1);
-          m_buffer.resize(old_size + other_size);
-          memcpy(m_buffer.data() + old_size, other.c_str(), other_size);
-          m_buffer[m_buffer.size()] = '\0';
-        }
+        if (other_size > 0) append_raw(other.c_str(), other_size);
         return *this;
       }
 
@@ -210,7 +227,10 @@ namespace Rinegine {
       }
 
       bool operator<(const Base_String& other) const {
-        return __builtin_strcmp(c_str(), other.c_str()) < 0;
+        size_t n = size() < other.size() ? size() : other.size();
+        int c = CharTraits<type>::compare(c_str(), other.c_str(), n);
+        if (c != 0) return c < 0;
+        return size() < other.size();
       }
       bool operator!=(const Base_String& other) const { return !(*this == other); }
       bool operator!=(const type* str) const { return !(*this == str); }
@@ -222,7 +242,7 @@ namespace Rinegine {
       }
       size_t find(const type* needle, size_t pos = 0) const {
         if (needle == nullptr) return npos;
-        size_t nlen = __builtin_strlen(needle);
+        size_t nlen = CharTraits<type>::length(needle);
         if (nlen == 0) return pos <= size() ? pos : npos;
         if (pos + nlen > size()) return npos;
         const type* hit = Algo::search(c_str() + pos, c_str() + size(),
@@ -246,7 +266,7 @@ namespace Rinegine {
       }
       bool starts_with(const type* prefix) const {
         if (prefix == nullptr) return false;
-        size_t nlen = __builtin_strlen(prefix);
+        size_t nlen = CharTraits<type>::length(prefix);
         return nlen <= size() &&
           __builtin_memcmp(c_str(), prefix, nlen * sizeof(type)) == 0;
       }
@@ -363,13 +383,16 @@ namespace Rinegine {
         return result;
       }
 
-      Base_String& operator=(Base_String in) {
-        m_buffer.reserve(in.size() + 1);
-        m_buffer.resize(in.size());
-        if (!in.empty()) {
-          __builtin_memcpy(m_buffer.data(), in.data(), in.size());
-        }
-        m_buffer[m_buffer.size()] = '\0';
+      Base_String& operator=(const Base_String& in) {
+        if (this == &in) [[unlikely]] return *this;
+        m_buffer.clear();
+        if (!in.empty()) append_raw(in.c_str(), in.size());
+        else if (m_buffer.data() != nullptr) m_buffer.data()[0] = 0;
+        return *this;
+      }
+      Base_String& operator=(Base_String&& in) noexcept {
+        if (this == &in) [[unlikely]] return *this;
+        m_buffer = Util::move(in.m_buffer);
         return *this;
       }
       operator Base_String() const {
@@ -381,15 +404,18 @@ namespace Rinegine {
           return;
         }
         m_buffer.reserve(new_capacity + 1);
-        if (m_buffer.size() > 0) {
-          m_buffer[m_buffer.size()] = '\0';
+        if (m_buffer.data() != nullptr) {
+          m_buffer.data()[m_buffer.size()] = 0;
         }
       }
-      void resize(size_t new_capacity) {
-        m_buffer.resize(new_capacity);
+      void resize(size_t new_size) {
+        m_buffer.reserve(new_size + 1);
+        m_buffer.resize(new_size);
+        m_buffer.data()[new_size] = 0;
       }
       void clear() {
         m_buffer.clear();
+        if (m_buffer.data() != nullptr) m_buffer.data()[0] = 0;
       }
     };
 

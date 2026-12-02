@@ -9,7 +9,7 @@ RGT_CASE(string, ctor_cstr) {
   String s("Hello");
   RGT_CHECK(s.size() == 5);
   RGT_CHECK(s == "Hello");
-  RGT_CHECK(std::strcmp(s.c_str(), "Hello") == 0);
+  RGT_CHECK(strcmp(s.c_str(), "Hello") == 0);
 
   String empty;
   RGT_CHECK(empty.empty());
@@ -167,11 +167,11 @@ RGT_CASE(string, to_string_int) {
 }
 
 RGT_CASE(string, to_string_extremes) {
-  RGT_CHECK(to_string(std::numeric_limits<int>::max()) == "2147483647");
-  RGT_CHECK(to_string(std::numeric_limits<int>::min()) == "-2147483648");
-  RGT_CHECK(to_string(std::numeric_limits<long long>::min()) == "-9223372036854775808");
-  RGT_CHECK(to_string(std::numeric_limits<long long>::max()) == "9223372036854775807");
-  RGT_CHECK(to_string(std::numeric_limits<unsigned long long>::max()) == "18446744073709551615");
+  RGT_CHECK(to_string(2147483647) == "2147483647");
+  RGT_CHECK(to_string(-2147483647 - 1) == "-2147483648");
+  RGT_CHECK(to_string(-9223372036854775807LL - 1) == "-9223372036854775808");
+  RGT_CHECK(to_string(9223372036854775807LL) == "9223372036854775807");
+  RGT_CHECK(to_string(18446744073709551615ULL) == "18446744073709551615");
 }
 
 RGT_CASE(string, empty_const) {

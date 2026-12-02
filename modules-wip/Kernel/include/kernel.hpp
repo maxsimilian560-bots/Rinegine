@@ -79,6 +79,8 @@ namespace Rinegine {
     //*folder
     bool isDirectory(Rinegine::Kernel::String);        // [done]
     bool CreateFolder(Rinegine::Kernel::String);  // [done]
+    bool RemoveFolder(Rinegine::Kernel::String);  // [done]
+    bool RemoveFolder(WString);                   // [done]
 
     //*debug
     Rinegine::Kernel::String GetLastErrorString(DWORD); // [done]

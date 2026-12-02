@@ -1008,6 +1008,7 @@ WARN_LOGFILE           =
 INPUT                  = groups.dox \
                          modules-wip \
                          Rinegine \
+                         initializer_list \
                          README.md \
                          CHANGELOG-AI.md
 

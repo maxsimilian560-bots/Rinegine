@@ -84,7 +84,7 @@ RGT_CASE(stream, buffer_write_read) {
 
   char out[8] = {};
   RGT_CHECK(sb.read(out, 3) == 3);
-  RGT_CHECK(std::strncmp(out, "abc", 3) == 0);
+  RGT_CHECK(strncmp(out, "abc", 3) == 0);
   RGT_CHECK(sb.available() == 1);
 
   sb.reset_read();
@@ -102,7 +102,7 @@ RGT_CASE(stream, buffer_overflow_clamp) {
   RGT_CHECK(sb.write("x", 1) == 0);
   char out[8] = {};
   RGT_CHECK(sb.read(out, 8) == 4); // clamped to available
-  RGT_CHECK(std::strncmp(out, "abcd", 4) == 0);
+  RGT_CHECK(strncmp(out, "abcd", 4) == 0);
   RGT_CHECK(sb.empty());
 }
 
@@ -132,7 +132,7 @@ RGT_CASE(stream, unbuffered_write_read) {
   StreamResult r = s.read(out, 5);
   RGT_CHECK(r.ok());
   RGT_CHECK(r.bytes == 5);
-  RGT_CHECK(std::strncmp(out, "hello", 5) == 0);
+  RGT_CHECK(strncmp(out, "hello", 5) == 0);
 
   // reading past the end sets EOF
   StreamResult eof = s.read(out, 1);
@@ -176,7 +176,7 @@ RGT_CASE(stream, buffered_read) {
   StreamResult r = s.read(out, 10);
   RGT_CHECK(r.ok());
   RGT_CHECK(r.bytes == 10);
-  RGT_CHECK(std::strncmp(out, "0123456789", 10) == 0);
+  RGT_CHECK(strncmp(out, "0123456789", 10) == 0);
 
   StreamResult eof = s.read(out, 1);
   RGT_CHECK(eof.bytes == 0);

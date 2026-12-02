@@ -39,10 +39,18 @@ bool eof() const; void close();
 String FileFindType::get_name();</span>
 
   <h2>Папки</h2>
-  <span class="sig">bool isDirectory(String path);
-bool CreateFolder(String path);   // один уровень; существующая → true</span>
-  <div class="warn"><code>CreateFolder</code> с отсутствующим родителем бросает
-  <code>std::filesystem::filesystem_error</code> (обёртка над <code>create_directory</code>).</div>
+  <span class="sig">bool isDirectory(String path);  bool isDirectory(WString path);
+bool CreateFolder(String path);   // один уровень; существующая → true
+bool CreateFolder(WString path);
+bool RemoveFolder(String path);   // рекурсивно; файл тоже удаляет
+bool RemoveFolder(WString path);</span>
+  <div class="note"><code>CreateFolder</code> — POSIX <code>mkdir</code> /
+  Win32 <code>_mkdir</code>: при отсутствующем родителе возвращает
+  <code>false</code> (без исключений, без std).
+  <code>RemoveFolder</code> — рекурсивное удаление (opendir/readdir/
+  unlink/rmdir на POSIX, FindFirstFile/DeleteFile/RemoveDirectory на
+  Windows); отсутствующий путь считается успехом. Замена
+  <code>std::filesystem::remove_all</code> в тестах и примерах.</div>
 
   <h2>Пример</h2>
   <code class="clickable-code" onclick="copyClickableText(this)">CreateFolder(String("assets"));

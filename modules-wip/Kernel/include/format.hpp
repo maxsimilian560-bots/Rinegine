@@ -1,9 +1,9 @@
 #pragma once
 /**
  * @file
- * @brief Собственный формат-движок ядра (замена std::format). Поддерживает
- * поля {} / {:d} / {:#x} и escape {{ }}. Без locale, без аллокаций, без
- * потокобезопасности — быстрее std::format на целых/строках. Аргументы:
+ * @brief Собственный формат-движок ядра (замена std-format). Поддерживает
+ * поля `{}` / `{:d}` / `{:#x}` и escape `{{` `}}`. Без locale, без аллокаций,
+ * без потокобезопасности — быстрее std-format на целых/строках. Аргументы:
  * целые (знаковые/беззнаковые), bool, char, указатели, C-строки,
  * Base_String, float/double.
  *
@@ -76,7 +76,7 @@ namespace Rinegine::Kernel {
           return WriteUInt(out, end, static_cast<uint64_t>(v), sp.base, sp.prefix);
       }
       else if constexpr (Util::is_floating_point_v<T0>) {
-        // C-библиотека (не std::): %g компактно и точно.
+        // C-библиотека (не std): %g компактно и точно.
         char tmp[64];
         const int n = ::snprintf(tmp, sizeof(tmp), "%g", static_cast<double>(v));
         for (int i = 0; i < n && out < end; ++i) *out++ = tmp[i];
@@ -147,7 +147,7 @@ namespace Rinegine::Kernel {
   } // namespace Fmt
 
   /// Форматировать в буфер [out, out+cap); вернуть число записанных байт
-  /// (без NUL). Аналог std::format_to_n, но без std.
+  /// (без NUL). Аналог std-format_to_n, но без std.
   template<class... Args>
   inline size_t FormatToN(char* out, size_t cap, const char* fmt,
                           const Args&... args) {

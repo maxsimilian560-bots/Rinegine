@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kernel: initializer_list — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Kernel: собственный initializer_list
+  </div><br>
+  <p>Компилятор жёстко привязывает brace-init <code>{a,b,c}</code> к имени
+  <code>std::initializer_list</code> и его layout (Itanium ABI:
+  <code>const T*</code> + <code>size_t</code>, приватный конструктор
+  <code>(const T*, size_t)</code>, который вызывает только сам компилятор).
+  Саму реализацию можно написать свою: корневой заголовок
+  <code>&lt;initializer_list&gt;</code> фреймворка затеняет системный
+  (приоритет <code>-I./</code> над системным путём) и определяет
+  <code>namespace std { class initializer_list }</code> с тем же layout.
+  Не владеет данными — доступ к временному массиву компилятора.</p>
+
+  <h2>Устройство</h2>
+  <ul>
+    <li>Поля: <code>const T* _begin; size_t _size;</code></li>
+    <li>Приватный <code>constexpr initializer_list(const T*, size_t)</code> — только для компилятора.</li>
+    <li>Публичные: <code>size()/begin()/end()</code>, typedef'ы
+    <code>value_type/iterator/...</code>, свободные <code>begin/end</code>.</li>
+    <li>Алиас <code>Rinegine::Kernel::initializer_list</code> — код фреймворка пишет его без <code>std::</code>.</li>
+  </ul>
+  <p>Все пути сборки передают <code>-I./</code> (build.sh/build_safe.sh
+  модулей, кросс-чеки, rgset-поле <code>include</code>), поэтому системный
+  заголовок не используется.</p>
+
+  <h2>Пример</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">namespace K = Rinegine::Kernel;
+K::Array&lt;int&gt; a{ 1, 2, 3 };   // brace-init через собственный заголовок
+a = { 4, 5 };
+K::RawArray r; r = { 10, 20, 30 };
+
+K::initializer_list&lt;int&gt; il = { 7, 8, 9 };
+int sum = 0;
+for (int v : il) sum += v;  // 24<span class="click-tooltip">Нажмите для копирования</span></code>
+
+  <div class="note">Тесты: <code>test_initializer_list.hpp</code> (7 кейсов:
+  brace-init/assign Array и RawArray, пустой список, нетривиальные
+  элементы, range-for + свободные begin/end, прямой вызов компилятором;
+  static_assert layout и приватности ctor).
+  Пример: <code>examples/own_tools.cpp</code>.</div>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

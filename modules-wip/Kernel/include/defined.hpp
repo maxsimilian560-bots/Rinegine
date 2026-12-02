@@ -10,7 +10,7 @@
 
 
 namespace Rinegine {
-  /// Собственный type-erased callable void() (замена std::function<void()>),
+  /// Собственный type-erased callable void() (замена std-function<void()>),
   /// на Allocator, move-only, без std и без потокобезопасности.
   class Action {
     struct Base { virtual void call() = 0; virtual void destroy() = 0; virtual ~Base() = default; };

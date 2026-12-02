@@ -1,0 +1,19 @@
+// Собственные версии стандартных инструментов (examples/own_tools.cpp).
+// Сначала собрать библиотеку: bash tests/modules-wip/Kernel/build.sh
+// (или echo linux-wkernel.rgset | ./bin/rgcmd), затем из корня:
+//   echo own_tools.rgset | ./bin/rgcmd
+set{
+  var{
+    name = own_tools,
+    bit = 64,
+    source = "examples/own_tools.cpp",
+    include = "-I./",
+    link = "-lrg-wip-kernel",
+    libs = "-L./",
+    flags = "-DRG_DEBUG -g -std=c++23",
+  },
+  mode{
+    debug,
+    console
+  }
+}

@@ -21,14 +21,14 @@ namespace {
         probe = XOpenDisplay(nullptr);
         if (!probe) usleep(100000);
       }
-      if (!probe) { std::fprintf(stderr, "DispatchFixture: XOpenDisplay failed\n"); return; }
+      if (!probe) { fprintf(stderr, "DispatchFixture: XOpenDisplay failed\n"); return; }
       XVisualInfo* vi = GL::ChooseVisual(probe, 0);
       XCloseDisplay(probe);
-      if (!vi) { std::fprintf(stderr, "DispatchFixture: ChooseVisual failed\n"); return; }
+      if (!vi) { fprintf(stderr, "DispatchFixture: ChooseVisual failed\n"); return; }
       G::WindowSettings ws;
       ws.resolution = K::vec2<uint32_t>(64, 64);
       ws.name = "dispatch-test";
-      if (!win.init(ws, vi)) { XFree(vi); std::fprintf(stderr, "DispatchFixture: win.init failed\n"); return; }
+      if (!win.init(ws, vi)) { XFree(vi); fprintf(stderr, "DispatchFixture: win.init failed\n"); return; }
       XFree(vi);
       G::BackendInitParams p;
       p.native_display = win.native_display();
@@ -37,7 +37,7 @@ namespace {
       p.height = 64;
       p.vsync = false;
       ok = G::GetRenderer().Init(G::Api::OpenGL, p);
-      if (!ok) std::fprintf(stderr, "DispatchFixture: Renderer Init failed\n");
+      if (!ok) fprintf(stderr, "DispatchFixture: Renderer Init failed\n");
     }
     ~DispatchFixture() {
       G::GetRenderer().Shutdown();

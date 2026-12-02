@@ -1,15 +1,18 @@
 # Тесты инструментов ядра (modules-wip/Kernel)
 
-Набор из **267 тест-кейсов в 33 сюитах**, покрывающий все реализованные
+Набор из **355 тест-кейсов в 45 сюитах**, покрывающий все реализованные
 инструменты WIP-ядра. Один драйвер `main.cpp` подключает тесты из
 `test_*.hpp` в этой же папке; без аргументов выполняются все тесты,
 с аргументами — только выбранные.
 
 Тестовый код использует инструменты самого фреймворка (`String`, `Array`,
-`Debug`, `Console`, `File`, `FileLoad`, `CreateFolder`, `to_string`, …).
-`std` применяется только там, где у ядра нет аналога: захват stdout
-(`dup`/`freopen`), очистка временных файлов (`std::filesystem::remove_all`),
-`std::stoi`/`std::string_view` в проверках. Внешние библиотеки не используются.
+`Debug`, `Console`, `File`, `FileLoad`, `CreateFolder`, `RemoveFolder`,
+`to_string`, …) и не использует `std`. Исключение — interop-тесты,
+намеренно сравнивающие свои версии со стандартными (`std::string` →
+`String` в `string.ctor_std_string` и `debug.std_string_overload`).
+Захват stdout опирается на C/POSIX-слой (`dup`/`freopen`), очистка
+временных файлов — на `Kernel::RemoveFolder`, разбор чисел — на C `strtol`.
+Внешние библиотеки не используются.
 
 ## Сборка и запуск
 
@@ -17,7 +20,7 @@
 
 ### clang / rgcmd (штатный путь фреймворка — основной)
 
-Проверено на clang 23.1.5 / Linux x86-64: 165/165.
+Проверено на clang 23.1.5 / Linux x86-64: 355/355 (safe-режим: 360/360).
 
 ```bash
 echo linux-wkernel.rgset | ./bin/rgcmd                          # librg-wip-kernel.a
@@ -51,7 +54,7 @@ echo tests/modules-wip/Kernel/kernel_tests.rgset | ./bin/rgcmd  # kernel_tests
 (папка `compat/`):
 
 - `compat/gcc.hpp` — force-includes замена clang-builtin `__is_integral`
-  на `std::is_integral`;
+  собственными специализациями (без std);
 - `compat/sanitize_asm.py` — исторически переписывал ANSI-escape имя
   символа линк-проверки в `.s` (GNU as его не принимает). С тех пор
   `interPoint.hpp` сам выдаёт GCC обычный символ, так что скрипт стал
@@ -72,7 +75,7 @@ echo tests/modules-wip/Kernel/kernel_tests.rgset | ./bin/rgcmd  # kernel_tests
 | `iostream` | `IOstream::stdin/stdout/stderr_stream` | `include/iostream.hpp` |
 | `fstream` | `File::open` + флаги, seek/tell/size, ошибки | `include/fstream.hpp` |
 | `files` | `FileLoad`, `RG_IsFile`, `GetTypePath`, `FileFinder`, `Write` | `include/files.hpp`, `src/files.hpp` |
-| `folder` | `isDirectory`, `CreateFolder` | `include/folder.hpp`, `src/folder.hpp` |
+| `folder` | `isDirectory`, `CreateFolder`, `RemoveFolder` | `include/folder.hpp`, `src/folder.hpp` |
 | `convert` | UTF-8 ↔ UTF-16 примитивы `Converter` (ASCII/кириллица/CJK/эмодзи) | `include/convert.hpp` |
 | `decode` | `itos`, `itoa`, `itows` | `src/decode.hpp` |
 | `debug` | `Debug`: уровни, фильтрация, вывод, `no_close`, `log_path` | `src/debug.hpp` |
@@ -94,6 +97,11 @@ echo tests/modules-wip/Kernel/kernel_tests.rgset | ./bin/rgcmd  # kernel_tests
 | `string_utils` | `from_char/is_space/trim*/split/replace/to_lower/to_upper` + цепочки | `include/string.hpp` |
 | `array_sort` | `Array<T>::sort` (default + компаратор, строки, пустой) | `include/array.hpp`, `include/algo/sort.hpp` |
 | `meta_writer` | `Meta::write_config`: round-trip видов, квотирование ambiguous-строк, файловый round-trip | `include/meta/writer.hpp` |
+| `format` | `FormatToN`/`Fmt` (замена std-format): `{}`/`{:d}`/`{:#x}`, escape, bool/char/дробные, усечение | `include/format.hpp` |
+| `console_stream` | `OutStream`/`InStream`/`g_cout`/`endl` (замена std-iostream): типы вывода, токены ввода, FILE* | `include/console_stream.hpp` |
+| `action` | `Action` (замена std-function): вызов/захват/move/проброс исключений, `TryCatch`-успех | `include/defined.hpp` |
+| `wstring` | `WString` = `Base_String<wchar_t>`: широкие литералы, append/compare/find, `itows`, wide-folder API | `include/string.hpp`, `include/folder.hpp` |
+| `initializer_list` | собственный корневой `<initializer_list>`: brace-init Array/RawArray, layout, приватный ctor, range-for | корневой `initializer_list`, `include/array.hpp` |
 
 Сюит `mods` требует пример мода `build/libhello_mod.so` — его собирает
 `build.sh` (шаг 4) из `examples/mods/hello_mod.cpp`. Запускать тесты из

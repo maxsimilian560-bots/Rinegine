@@ -7,8 +7,8 @@
 
 using Rinegine::Kernel::LogPost;
 
-static_assert(!std::is_copy_constructible_v<LogPost>);
-static_assert(!std::is_copy_assignable_v<LogPost>);
+static_assert(!Util::is_copy_constructible_v<LogPost>);
+static_assert(!Util::is_copy_assignable_v<LogPost>);
 
 RGT_CASE(logpost, default_empty) {
   LogPost lp;
@@ -16,15 +16,15 @@ RGT_CASE(logpost, default_empty) {
   RGT_CHECK(lp.size() == 0);
   RGT_CHECK(lp.capacity() == 0);
   RGT_CHECK(lp.data() == nullptr);
-  RGT_CHECK(std::strcmp(lp.c_str(), "") == 0);
+  RGT_CHECK(strcmp(lp.c_str(), "") == 0);
 }
 
 RGT_CASE(logpost, silent_buffer) {
   LogPost lp;
   lp.log(Rinegine::Log::INFO, "hello-post", false, "lbl");
   RGT_CHECK(!lp.empty());
-  RGT_CHECK(lp.size() == std::strlen(lp.c_str()));
-  RGT_CHECK(std::strncmp(lp.c_str(), "[INFO / lbl] hello-post\n", 24) == 0);
+  RGT_CHECK(lp.size() == strlen(lp.c_str()));
+  RGT_CHECK(strncmp(lp.c_str(), "[INFO / lbl] hello-post\n", 24) == 0);
   RGT_CHECK(lp.c_str()[lp.size()] == '\0');
 }
 
@@ -60,7 +60,7 @@ RGT_CASE(logpost, growth) {
   size_t first_cap = lp.capacity();
   RGT_CHECK(first_cap > 0);
 
-  std::string big(10000, 'x');
+  String big(10000, 'x');
   lp.log(Rinegine::Log::INFO, big.c_str(), false, "l");
   RGT_CHECK(lp.capacity() > first_cap);
   RGT_CHECK(lp.size() > 10000);
@@ -82,7 +82,7 @@ RGT_CASE(logpost, clear_frees) {
   RGT_CHECK(lp.size() == 0);
   RGT_CHECK(lp.capacity() == 0);
   RGT_CHECK(lp.data() == nullptr);
-  RGT_CHECK(std::strcmp(lp.c_str(), "") == 0);
+  RGT_CHECK(strcmp(lp.c_str(), "") == 0);
   lp.log(Rinegine::Log::INFO, "reborn", false, "l"); // usable after clear
   RGT_CHECK(Tests::Contains(String(lp.c_str()), String("reborn")));
 }
@@ -103,17 +103,17 @@ RGT_CASE(logpost, level_tags) {
   uint8_t saved = Debug::Log_Level;
   Debug::Log_Level = 5; // MEM (5) is above the default level (4)
   lp.log(Rinegine::Log::CRITICAL, "m", false, "l");
-  RGT_CHECK(std::strncmp(lp.c_str(), "[FATAL /", 8) == 0);
+  RGT_CHECK(strncmp(lp.c_str(), "[FATAL /", 8) == 0);
   lp.log(Rinegine::Log::ERR, "m", false, "l");
-  RGT_CHECK(std::strncmp(lp.c_str(), "[ERROR /", 8) == 0);
+  RGT_CHECK(strncmp(lp.c_str(), "[ERROR /", 8) == 0);
   lp.log(Rinegine::Log::WARNING, "m", false, "l");
-  RGT_CHECK(std::strncmp(lp.c_str(), "[WARN /", 7) == 0);
+  RGT_CHECK(strncmp(lp.c_str(), "[WARN /", 7) == 0);
   lp.log(Rinegine::Log::INFO, "m", false, "l");
-  RGT_CHECK(std::strncmp(lp.c_str(), "[INFO /", 7) == 0);
+  RGT_CHECK(strncmp(lp.c_str(), "[INFO /", 7) == 0);
   lp.log(Rinegine::Log::DEBUG, "m", false, "l");
-  RGT_CHECK(std::strncmp(lp.c_str(), "[DEBUG /", 8) == 0);
+  RGT_CHECK(strncmp(lp.c_str(), "[DEBUG /", 8) == 0);
   lp.log(Rinegine::Log::MEM, "m", false, "l");
-  RGT_CHECK(std::strncmp(lp.c_str(), "[MEM /", 6) == 0);
+  RGT_CHECK(strncmp(lp.c_str(), "[MEM /", 6) == 0);
   Debug::Log_Level = saved;
 }
 

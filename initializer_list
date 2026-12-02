@@ -1,0 +1,53 @@
+#pragma once
+/**
+ * @file
+ * @brief СОБСТВЕННАЯ реализация std::initializer_list (замена стандартного
+ * заголовка). Компилятор жёстко привязывает brace-init {a,b,c} к имени
+ * std::initializer_list и layout (Itanium ABI: const T* + size_t, приватный
+ * ctor (const T*, size_t)), но саму реализацию можно написать свою и
+ * подложить этот заголовок вместо системного (приоритет -I./ над системным
+ * путём). Не владеет данными — доступ к временному массиву компилятора.
+ * Без std-библиотеки, без потокобезопасности.
+ *
+ * @author qwen4-max
+ * @copyright Managed under the Rinemest License (see LICENSE file).
+ */
+
+#include <cstddef>
+
+namespace std {
+
+  template <class T>
+  class initializer_list {
+    const T* _begin;
+    size_t _size;
+
+    // Приватный ctor: вызывает только сам компилятор для {a,b,c}.
+    constexpr initializer_list(const T* b, size_t s) noexcept
+      : _begin(b), _size(s) {}
+
+  public:
+    using value_type = T;
+    using reference = const T&;
+    using const_reference = const T&;
+    using size_type = size_t;
+    using iterator = const T*;
+    using const_iterator = const T*;
+
+    constexpr initializer_list() noexcept : _begin(nullptr), _size(0) {}
+    constexpr size_type size() const noexcept { return _size; }
+    constexpr const_iterator begin() const noexcept { return _begin; }
+    constexpr const_iterator end() const noexcept { return _begin + _size; }
+  };
+
+  template <class T>
+  constexpr const T* begin(initializer_list<T> il) noexcept { return il.begin(); }
+  template <class T>
+  constexpr const T* end(initializer_list<T> il) noexcept { return il.end(); }
+
+} // namespace std
+
+// Алиас в Kernel, чтобы код фреймворка писал initializer_list без std::.
+namespace Rinegine::Kernel {
+  using std::initializer_list;
+}

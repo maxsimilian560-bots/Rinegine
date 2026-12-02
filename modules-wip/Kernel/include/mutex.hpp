@@ -2,7 +2,7 @@
 /**
  * @file
  * @brief Мьютекс без std: pthread_mutex (Linux/Android) / CRITICAL_SECTION
- * (Windows). RAII LockGuard. Публичный API — типы ядра, без std::mutex.
+ * (Windows). RAII LockGuard. Публичный API — типы ядра, без std-mutex.
  *
  * @author qwen4-max
  * @copyright Managed under the Rinemest License (see LICENSE file).

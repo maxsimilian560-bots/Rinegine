@@ -75,7 +75,7 @@ RG_MAIN() {
   f.write("framework", 9);
   f.close_stream();
   rg_cout << FileLoad(String(".rgk_example/note.txt")) << "\n";
-  std::filesystem::remove_all(".rgk_example");
+  RemoveFolder(String(".rgk_example"));
 
   // LogPost: статический пост класса + локальный пост
   Device::probe();

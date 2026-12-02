@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kernel: Action — Rinegine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<nav id="rg-nav"></nav>
+<main>
+<div id="rg-crumbs"></div>
+<div class="center-content document" style="font-size: 1.2em;">
+  <div style="text-align: center; font-size: 2em; margin-top: 1em;">
+    Kernel: Action — type-erased callable
+  </div><br>
+  <p>Замена <code>std::function&lt;void()&gt;</code> без std-библиотеки.
+  Объявлен в <code>include/defined.hpp</code> (namespace
+  <code>Rinegine</code>). Хранит callable (лямбда/функтор/указатель на
+  функцию) через type-erasure на <code>Kernel::Allocator</code>
+  (виртуальный Base/Impl&lt;F&gt;). Move-only, без потокобезопасности.
+  Используется в <code>TryCatch</code> и <code>EntryPoint</code>.</p>
+
+  <h2>API</h2>
+  <table class="params">
+    <tr><th>Символ</th><th>Назначение</th></tr>
+    <tr><td><code>Action()</code></td><td>пустой (вызов недопустим).</td></tr>
+    <tr><td><code>Action(F fn)</code></td><td>захват callable: allocate(sizeof(Impl&lt;F&gt;)) + placement-new; деструктор вызывает destroy() (освобождение через Allocator).</td></tr>
+    <tr><td><code>operator()</code></td><td>вызов сохранённого callable.</td></tr>
+    <tr><td><code>Action(Action&amp;&amp;)</code> / <code>operator=(Action&amp;&amp;)</code></td><td>перемещение владения; копирование удалено.</td></tr>
+    <tr><td><code>int TryCatch(Action func)</code></td><td>вызов с перехватом Error/String/char*/... — код возврата для EntryPoint.</td></tr>
+  </table>
+
+  <h2>Пример</h2>
+  <code class="clickable-code" onclick="copyClickableText(this)">int sum = 0;
+Rinegine::Action add([&amp;sum] { sum += 10; });
+add();
+Rinegine::Action moved(Rinegine::Kernel::Util::move(add));
+moved();  // sum == 20
+
+int rc = Rinegine::TryCatch(Rinegine::Action([] { /* ... */ }));
+// rc == 0 при успехе<span class="click-tooltip">Нажмите для копирования</span></code>
+
+  <div class="note">Тесты: <code>test_action.hpp</code> (8 кейсов: вызов,
+  захват по значению, move-ctor/move-assign, пустой, проброс исключений,
+  TryCatch-успех, функтор; static_assert некопируемости через
+  <code>Util::is_copy_constructible_v</code>).
+  Пример: <code>examples/own_tools.cpp</code>.</div>
+</div>
+</main>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>
