@@ -56,6 +56,8 @@ namespace Rinegine {
           RG_L ". " + Error::Code[error]);
         RG_LOG_LOCK_INFO(RG_L "Open: " + (Kernel::Debug::log_path()));
         Kernel::Debug::update();
+        if (Kernel::RG_IsFile(Kernel::Debug::log_path()))
+          if (Kernel::RG_IsFile(Kernel::Debug::log_path()))
         Kernel::RG_CMD(Kernel::Debug::log_path().c_str());
       }
       RG_LOG_LOCK_DEBUG("Exit code: " + Kernel::to_string(static_cast<int>(error)));
@@ -66,7 +68,8 @@ namespace Rinegine {
       RG_LOG_LOCK_CRITICAL("String error: " + error);
       RG_LOG_LOCK_INFO(RG_L "Open: " + (Kernel::Debug::log_path()));
       Kernel::Debug::update();
-      Kernel::RG_CMD(Kernel::Debug::log_path().c_str());
+      if (Kernel::RG_IsFile(Kernel::Debug::log_path()))
+        Kernel::RG_CMD(Kernel::Debug::log_path().c_str());
       return 1;
     }
     
@@ -80,7 +83,8 @@ namespace Rinegine {
       RG_LOG_LOCK_CRITICAL("char error: " + Rinegine::Kernel::String(error));
       RG_LOG_LOCK_INFO(RG_L "Open: " + (Kernel::Debug::log_path()));
       Kernel::Debug::update();
-      Kernel::RG_CMD(Kernel::Debug::log_path().c_str());
+      if (Kernel::RG_IsFile(Kernel::Debug::log_path()))
+        Kernel::RG_CMD(Kernel::Debug::log_path().c_str());
       return 1;
     }
     
