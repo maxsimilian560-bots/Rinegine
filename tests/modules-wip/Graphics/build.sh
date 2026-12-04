@@ -14,6 +14,13 @@
 set -euo pipefail
 cd "$(dirname "$0")/../../.." # framework root
 
+# stb — git-сабмодуль: в свежем клоне пуст, пока не инициализирован.
+if [ ! -f vendor/include/stb/stb_image.h ]; then
+  echo "build.sh: сабмодуль stb не инициализирован — выполните:" >&2
+  echo "  git submodule update --init vendor/include/stb" >&2
+  exit 2
+fi
+
 if [ -z "${CXX:-}" ]; then
   if command -v clang++ >/dev/null 2>&1; then CXX=clang++; else CXX=g++; fi
 fi

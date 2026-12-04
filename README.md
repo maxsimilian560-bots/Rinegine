@@ -77,6 +77,9 @@ GCC поддерживается как fallback. Сборщик — **rgctl** (
 синтаксис `.rgset` сохранён).
 
 ```bash
+# 0. Вендорные сабмодули (stb нужен Graphics/Sound/Entity; в свежем клоне пуст)
+git submodule update --init vendor/include/stb
+
 # 1. WIP-ядро + тесты (библиотека собирается в tests/modules-wip/Kernel/build)
 bash tests/modules-wip/Kernel/build.sh
 ./tests/modules-wip/Kernel/build/kernel_tests            # все 380 кейсов
@@ -93,6 +96,10 @@ bash tests/modules-wip/Kernel/build.sh
 `.../Entity/build.sh`); GUI-примеры запускаются под Xvfb
 (`xvfb-run -a ./gui_demo --frames=3`). Подробности — в
 [tests/modules-wip/Kernel/README.md](tests/modules-wip/Kernel/README.md).
+
+> 💡 Клонируете с нуля? `git clone --recursive …` или после обычного клона
+> `git submodule update --init --recursive`. Без сабмодуля stb сборка
+> Graphics/Sound/Entity остановится с понятной подсказкой.
 
 ## 🎯 Примеры (21)
 
