@@ -57,8 +57,7 @@ namespace Rinegine {
         RG_LOG_LOCK_INFO(RG_L "Open: " + (Kernel::Debug::log_path()));
         Kernel::Debug::update();
         if (Kernel::RG_IsFile(Kernel::Debug::log_path()))
-          if (Kernel::RG_IsFile(Kernel::Debug::log_path()))
-        Kernel::RG_CMD(Kernel::Debug::log_path().c_str());
+          Kernel::RG_CMD(Kernel::Debug::log_path().c_str());
       }
       RG_LOG_LOCK_DEBUG("Exit code: " + Kernel::to_string(static_cast<int>(error)));
       return error;

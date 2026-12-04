@@ -28,6 +28,56 @@ namespace Rinegine::Kernel {
     NODE<T>* _end = nullptr;
     size_t count = 0;
 
+  private:
+    /// Пул узлов: чанки по ChunkNodes узлов одним вызовом аллокатора,
+    /// bump-курсор внутри чанка + freelist освобождённых узлов.
+    /// Убирает per-node allocate/deallocate из горячего пути push/erase.
+    struct Chunk { Chunk* next; };
+    static constexpr size_t ChunkNodes = 64;
+    static constexpr size_t NodeOffset =
+      (sizeof(Chunk) + alignof(NODE<T>) - 1) & ~(alignof(NODE<T>) - 1);
+    Chunk* chunks_ = nullptr;
+    NODE<T>* free_ = nullptr;
+    NODE<T>* bump_ = nullptr;
+    NODE<T>* bump_end_ = nullptr;
+
+    RG_FORCEINLINE NODE<T>* alloc_node() {
+      if (free_ != nullptr) {
+        NODE<T>* n = free_;
+        free_ = reinterpret_cast<NODE<T>*>(n->next);
+        return n;
+      }
+      if (bump_ == bump_end_) {
+        BYTE* raw = Rinegine::Kernel::Allocator::GetDefault().allocate(
+          NodeOffset + ChunkNodes * sizeof(NODE<T>));
+        Chunk* c = reinterpret_cast<Chunk*>(raw);
+        c->next = chunks_;
+        chunks_ = c;
+        bump_ = reinterpret_cast<NODE<T>*>(raw + NodeOffset);
+        bump_end_ = bump_ + ChunkNodes;
+      }
+      return bump_++;
+    }
+
+    RG_FORCEINLINE void release_node(NODE<T>* n) {
+      n->next = free_;
+      free_ = n;
+    }
+
+    void free_pool() {
+      Chunk* c = chunks_;
+      while (c != nullptr) {
+        Chunk* nx = c->next;
+        Rinegine::Kernel::Allocator::GetDefault().deallocate(reinterpret_cast<BYTE*>(c));
+        c = nx;
+      }
+      chunks_ = nullptr;
+      free_ = nullptr;
+      bump_ = nullptr;
+      bump_end_ = nullptr;
+    }
+
+  public:
     class Iterator {
       NODE<T>* current;
     public:
@@ -59,9 +109,7 @@ namespace Rinegine::Kernel {
       init();
     }
     int init() {
-      head = nullptr;
-      _end = nullptr;
-      count = 0;
+      clear();
       return 0;
     }
     //[DESTROY]
@@ -70,12 +118,7 @@ namespace Rinegine::Kernel {
     }
     template <typename U = T>
     int clear() requires Util::has_trivial_destructor_v<U> {
-      NODE<T>* tmp = head; 
-      while (tmp != nullptr) {
-        NODE<T>* next = tmp->next;
-        Rinegine::Kernel::Allocator::GetDefault().deallocate(tmp);
-        tmp = next;
-      }
+      free_pool();
       head = nullptr;
       _end = nullptr;
       count = 0;
@@ -87,9 +130,9 @@ namespace Rinegine::Kernel {
       while (tmp != nullptr) {
         NODE<T>* next = tmp->next;
         tmp->data.~T();
-        Rinegine::Kernel::Allocator::GetDefault().deallocate(tmp);
         tmp = next;
       }
+      free_pool();
       head = nullptr;
       _end = nullptr;
       count = 0;
@@ -97,7 +140,7 @@ namespace Rinegine::Kernel {
     }
     //[PUSH]
     RG_FORCEINLINE NODE<T>* push() {
-      NODE<T>* node = reinterpret_cast<NODE<T>*>(Rinegine::Kernel::Allocator::GetDefault().allocate(sizeof(NODE<T>)));
+      NODE<T>* node = alloc_node();
 
       node->next = nullptr;
       node->prev = _end;
@@ -129,7 +172,7 @@ namespace Rinegine::Kernel {
     }
 
     RG_FORCEINLINE NODE<T>* push_front() {
-      NODE<T>* node = reinterpret_cast<NODE<T>*>(Rinegine::Kernel::Allocator::GetDefault().allocate(sizeof(NODE<T>)));
+      NODE<T>* node = alloc_node();
 
       node->next = head;
       node->prev = nullptr;
@@ -158,8 +201,8 @@ namespace Rinegine::Kernel {
     
 
     RG_FORCEINLINE NODE<T>* insert_before(NODE<T>* pos, const T& in) {
-      if (!pos) return push(in);  
-      NODE<T>* node = static_cast<NODE<T>*>(Rinegine::Kernel::Allocator::GetDefault().allocate(sizeof(NODE<T>)));
+      if (!pos) return push(in);
+      NODE<T>* node = alloc_node();
       ::new (static_cast<void*>(Rinegine::Kernel::Util::addressof(node->data))) T(in);
 
       node->prev = pos->prev;
@@ -173,7 +216,7 @@ namespace Rinegine::Kernel {
 
     RG_FORCEINLINE NODE<T>* insert_before(NODE<T>* pos, T&& in) {
       if (!pos) return push(Util::move(in));
-      NODE<T>* node = reinterpret_cast<NODE<T>*>(Rinegine::Kernel::Allocator::GetDefault().allocate(sizeof(NODE<T>)));
+      NODE<T>* node = alloc_node();
       ::new (static_cast<void*>(Rinegine::Kernel::Util::addressof(node->data))) T(Util::move(in));
 
       node->prev = pos->prev;
@@ -194,7 +237,7 @@ namespace Rinegine::Kernel {
       if constexpr (!Util::has_trivial_destructor_v<T>) {
         pos->data.~T();
       }
-      Rinegine::Kernel::Allocator::GetDefault().deallocate(pos);
+      release_node(pos);
 
       if (prev) prev->next = next;
       else head = next;
@@ -244,13 +287,13 @@ namespace Rinegine::Kernel {
     
     template<typename... Args>
     RG_FORCEINLINE  int emplace(Args&&... args) requires Util::is_trivially_constructible_v<T, Args...> {
-      NODE<T>* new_node = reinterpret_cast<NODE<T>*>(Rinegine::Kernel::Allocator::GetDefault().allocate(sizeof(NODE<T>)));
+      NODE<T>* new_node = alloc_node();
 
-      
+
       new_node->next = nullptr;
-      new_node->prev = nullptr;
+      new_node->prev = _end;
 
-      
+
       new_node->data = T(static_cast<Args&&>(args)...);
 
       if (_end) _end->next = new_node;
@@ -263,13 +306,13 @@ namespace Rinegine::Kernel {
     
     template<typename... Args>
     RG_FORCEINLINE  int emplace(Args&&... args) requires (!Util::is_trivially_constructible_v<T, Args...>) {
-      NODE<T>* new_node = reinterpret_cast<NODE<T>*>(Rinegine::Kernel::Allocator::GetDefault().allocate(sizeof(NODE<T>)));
+      NODE<T>* new_node = alloc_node();
 
-      
+
       new_node->next = nullptr;
-      new_node->prev = nullptr;
+      new_node->prev = _end;
 
-      
+
       T* data_ptr = &new_node->data;
       new (data_ptr) T(static_cast<Args&&>(args)...);
 

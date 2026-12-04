@@ -36,9 +36,19 @@ namespace Rinegine {
       Array<Array<Entry>> buckets_;
       size_t size_ = 0;
       Hash hash_;
+      /// mask_ = cap-1 для капасити-степени двойки (быстрый & вместо %);
+      /// 0 — fallback на % для произвольного Rehash(newcap).
+      size_t mask_ = 7;
+
+      RG_FORCEINLINE size_t bucket_idx(size_t h) const {
+        return mask_ != 0 ? (h & mask_) : (h % buckets_.size());
+      }
+      static RG_FORCEINLINE size_t mask_for(size_t cap) {
+        return (cap != 0 && (cap & (cap - 1)) == 0) ? cap - 1 : 0;
+      }
 
     public:
-      Map() { buckets_.resize(8); }
+      Map() { buckets_.resize(8); mask_ = 7; }
 
       /// Перестроить бакеты под новую ёмкость (все элементы сохраняются).
       /// Вызывается автоматически при load factor > 2; доступен и явно.
@@ -46,12 +56,15 @@ namespace Rinegine {
         if (newcap == 0) return;
         Array<Array<Entry>> newb;
         newb.resize(newcap);
+        const size_t nmask = mask_for(newcap);
         for (size_t i = 0; i < buckets_.size(); ++i)
           for (size_t j = 0; j < buckets_[i].size(); ++j) {
             Entry& e = buckets_[i][j];
-            newb[hash_(e.key) % newcap].push_back(Util::move(e));
+            const size_t h = hash_(e.key);
+            newb[nmask != 0 ? (h & nmask) : (h % newcap)].push_back(Util::move(e));
           }
         buckets_ = static_cast<Array<Array<Entry>>&&>(newb);
+        mask_ = nmask;
       }
 
       /// Число бакетов (ёмкость хеш-таблицы).
@@ -65,7 +78,7 @@ namespace Rinegine {
       /// Найти значение по ключу; nullptr если нет.
       V* Find(const K& key) {
         if (buckets_.empty()) return nullptr;
-        Array<Entry>& b = buckets_[hash_(key) % buckets_.size()];
+        Array<Entry>& b = buckets_[bucket_idx(hash_(key))];
         for (size_t i = 0; i < b.size(); ++i)
           if (b[i].key == key) return &b[i].value;
         return nullptr;
@@ -73,7 +86,7 @@ namespace Rinegine {
       /// Найти (const).
       const V* Find(const K& key) const {
         if (buckets_.empty()) return nullptr;
-        const Array<Entry>& b = buckets_[hash_(key) % buckets_.size()];
+        const Array<Entry>& b = buckets_[bucket_idx(hash_(key))];
         for (size_t i = 0; i < b.size(); ++i)
           if (b[i].key == key) return &b[i].value;
         return nullptr;
@@ -85,7 +98,7 @@ namespace Rinegine {
       void Insert(const K& key, const V& value) {
         if (V* p = Find(key)) { *p = value; return; }
         if (size_ >= buckets_.size() * 2) Rehash(buckets_.size() * 2);
-        buckets_[hash_(key) % buckets_.size()].push_back(Entry{ key, value });
+        buckets_[bucket_idx(hash_(key))].push_back(Entry{ key, value });
         ++size_;
       }
 
@@ -93,7 +106,7 @@ namespace Rinegine {
       void Insert(const K& key, V&& value) {
         if (V* p = Find(key)) { *p = Util::move(value); return; }
         if (size_ >= buckets_.size() * 2) Rehash(buckets_.size() * 2);
-        buckets_[hash_(key) % buckets_.size()].push_back(Entry{ key, Util::move(value) });
+        buckets_[bucket_idx(hash_(key))].push_back(Entry{ key, Util::move(value) });
         ++size_;
       }
 
@@ -107,7 +120,7 @@ namespace Rinegine {
       /// Удалить ключ; true если был.
       bool Remove(const K& key) {
         if (buckets_.empty()) return false;
-        Array<Entry>& b = buckets_[hash_(key) % buckets_.size()];
+        Array<Entry>& b = buckets_[bucket_idx(hash_(key))];
         for (size_t i = 0; i < b.size(); ++i)
           if (b[i].key == key) { b.erase(i); --size_; return true; }
         return false;

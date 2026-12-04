@@ -243,3 +243,41 @@ RGT_CASE(string, to_string_float) {
   RGT_CHECK(to_string(2.5f) == "2.5");
   RGT_CHECK(to_string(100.0) == "100");
 }
+
+RGT_CASE(string, find_fast_path) {
+  // Оптимизированный find (memchr-скачок): граничные случаи.
+  String s("aaaaaaaaab");
+  RGT_CHECK(s.find("aaaaab") == 4);          // много ложных стартов
+  RGT_CHECK(s.find("b") == 9);               // в конце
+  RGT_CHECK(s.find("aa") == 0);              // в начале
+  RGT_CHECK(s.find("c") == String::npos);    // отсутствует
+  RGT_CHECK(s.find("") == 0);                // пустая иголка
+  RGT_CHECK(s.find("b", 10) == String::npos); // pos за концом
+  RGT_CHECK(s.find("aaaaaaaaab") == 0);      // равна строке
+  RGT_CHECK(s.find("aaaaaaaaaab") == String::npos); // длиннее строки
+  RGT_CHECK(s.find("ab", 5) == 8);           // pos внутри
+  String needle("ab");
+  RGT_CHECK(s.find(needle) == 8);            // Base_String-иголка
+  String empty;
+  RGT_CHECK(empty.find("x") == String::npos);
+  RGT_CHECK(empty.find("") == 0);
+}
+
+RGT_CASE(string, copy_direct) {
+  // Копия напрямую из буфера (без strlen): содержимое, NUL, независимость.
+  String src("hello world");
+  String copy(src);
+  RGT_REQUIRE(copy.size() == 11);
+  RGT_CHECK(copy == "hello world");
+  RGT_CHECK(strcmp(copy.c_str(), src.c_str()) == 0);
+  copy += '!';
+  RGT_CHECK(src == "hello world"); // источник не изменился
+  RGT_CHECK(copy == "hello world!");
+  String empty;
+  String ecopy(empty);
+  RGT_CHECK(ecopy.empty());
+  String big(2000, 'z');
+  String bcopy(big);
+  RGT_CHECK(bcopy.size() == 2000);
+  RGT_CHECK(bcopy[1999] == 'z');
+}

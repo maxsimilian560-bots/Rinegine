@@ -319,3 +319,61 @@ RGT_CASE(array, resize_uninit_set_size) {
   a.resize_uninit(2); // уменьшение делегируется resize
   RGT_CHECK(a.size() == 2);
 }
+
+RGT_CASE(array, push_back_fast_path) {
+  // Байтовый fast-path push_back: с резервом и с геометрическим ростом.
+  Array<int> a;
+  a.reserve(1000);
+  for (int i = 0; i < 1000; ++i) a.push_back(i * 2);
+  RGT_REQUIRE(a.size() == 1000);
+  RGT_CHECK(a[0] == 0 && a[999] == 1998);
+  long long sum = 0;
+  for (int v : a) sum += v;
+  RGT_CHECK(sum == 1000LL * 999);
+
+  Array<int> g; // без резерва: рост через удвоение
+  for (int i = 0; i < 5000; ++i) g.push_back(i);
+  RGT_REQUIRE(g.size() == 5000);
+  RGT_CHECK(g[4999] == 4999);
+
+  Array<double> d; // нетривиальный размер элемента (8 байт)
+  d.reserve(4);
+  d.push_back(1.5);
+  d.push_back(2.5);
+  RGT_CHECK(d.size() == 2 && d[1] == 2.5);
+}
+
+RGT_CASE(array, push_back_odd_sizeof) {
+  // Регрессия: sizeof=12 не делит выровненную ёмкость 64 — рост должен
+  // срабатывать до записи за границу блока (байтовое условие роста).
+  struct Tri { float a, b, c; };
+  Array<Tri> a;
+  for (int i = 0; i < 200; ++i) {
+    Tri t{ float(i), float(i + 1), float(i + 2) };
+    a.push_back(t);
+  }
+  RGT_REQUIRE(a.size() == 200);
+  RGT_CHECK(a[5].a == 5 && a[5].c == 7);   // элемент на смещении 60
+  RGT_CHECK(a[6].b == 7);                  // первый за границей 64
+  RGT_CHECK(a[199].c == 201);
+}
+
+RGT_CASE(array, copy_no_zero_fill) {
+  // Копия без предварительного zero-fill: данные и независимость.
+  Array<int> src;
+  for (int i = 0; i < 300; ++i) src.push_back(i + 1);
+  Array<int> copy(src);
+  RGT_REQUIRE(copy.size() == 300);
+  RGT_CHECK(copy[0] == 1 && copy[299] == 300);
+  copy[0] = 99;
+  RGT_CHECK(src[0] == 1);
+  Array<int> empty_src;
+  Array<int> empty_copy(empty_src);
+  RGT_CHECK(empty_copy.empty());
+  Array<String> ss;
+  ss.push_back(String("x"));
+  ss.push_back(String("yy"));
+  Array<String> sc(ss); // нетривиальный тип: copy-конструкторы элементов
+  RGT_REQUIRE(sc.size() == 2);
+  RGT_CHECK(sc[1] == "yy");
+}

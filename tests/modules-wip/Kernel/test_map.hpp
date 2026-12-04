@@ -88,3 +88,31 @@ RGT_CASE(map, rehash_direct) {
   RGT_CHECK(m.Remove(5));
   RGT_CHECK(!m.Contains(5));
 }
+
+RGT_CASE(map, rehash_non_pow2) {
+  // Rehash с капасити не-степенью двойки: fallback на % сохраняет корректность.
+  Map<int, int> m;
+  for (int i = 0; i < 50; ++i) m.Insert(i, i * 7);
+  m.Rehash(12);
+  RGT_CHECK(m.BucketCount() == 12);
+  RGT_CHECK(m.Size() == 50);
+  for (int i = 0; i < 50; ++i) {
+    RGT_REQUIRE(m.Contains(i));
+    RGT_CHECK(*m.Find(i) == i * 7);
+  }
+  m.Insert(60, 420);
+  RGT_CHECK(*m.Find(60) == 420);
+  RGT_CHECK(m.Remove(3));
+  RGT_CHECK(!m.Contains(3));
+  RGT_CHECK(m.Find(1000) == nullptr); // промах после не-pow2 rehash
+}
+
+RGT_CASE(map, find_many) {
+  // Горячий путь Find (маска бакета): попадания и промахи на большой таблице.
+  Map<int, int> m;
+  for (int i = 0; i < 5000; ++i) m.Insert(i, i + 1);
+  long long sum = 0;
+  for (int i = 0; i < 5000; ++i) sum += *m.Find(i);
+  RGT_CHECK(sum == 5000LL * 5001 / 2); // Σ(i+1), i=0..4999 = Σ(1..5000)
+  for (int i = 5000; i < 6000; ++i) RGT_CHECK(m.Find(i) == nullptr);
+}

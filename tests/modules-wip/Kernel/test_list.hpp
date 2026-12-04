@@ -160,3 +160,53 @@ RGT_CASE(list, list_alias) {
   RGT_REQUIRE(list.count == 1);
   RGT_CHECK(*list.front() == 5);
 }
+
+RGT_CASE(list, node_pool) {
+  // Пул узлов: несколько чанков (>64), freelist после erase, clear+refill.
+  LIST<int> list;
+  for (int i = 0; i < 300; ++i) list.push(i);
+  RGT_REQUIRE(list.count == 300);
+  int sum = 0;
+  for (auto it = list.begin(); it != list.end(); ++it) sum += *it;
+  RGT_CHECK(sum == 300 * 299 / 2);
+
+  // erase из середины → узлы в freelist; повторные push переиспользуют их
+  auto* mid = list.head;
+  for (int k = 0; k < 150; ++k) mid = mid->next;
+  for (int k = 0; k < 50; ++k) mid = list.erase(mid);
+  RGT_CHECK(list.count == 250);
+  for (int i = 0; i < 50; ++i) list.push(1000 + i);
+  RGT_CHECK(list.count == 300);
+  RGT_CHECK(*list.back() == 1049);
+
+  list.clear();
+  RGT_CHECK(list.count == 0);
+  RGT_CHECK(list.head == nullptr);
+  for (int i = 0; i < 10; ++i) list.push_front(i);
+  RGT_CHECK(list.count == 10);
+  RGT_CHECK(*list.front() == 9);
+}
+
+RGT_CASE(list, node_pool_nontrivial) {
+  // Нетривиальный T: деструкторы вызываются ровно один раз при clear/erase.
+  static int dtor_count = 0;
+  struct Item {
+    int v;
+    Item(int x) : v(x) {}
+    ~Item() { ++dtor_count; }
+  };
+  dtor_count = 0;
+  {
+    LIST<Item> list;
+    // emplace строит на месте (без временных объектов и их деструкторов)
+    for (int i = 0; i < 100; ++i) list.emplace(i);
+    RGT_CHECK(dtor_count == 0);
+    auto* n = list.head->next;
+    list.erase(n); // один деструктор
+    RGT_CHECK(dtor_count == 1);
+    list.clear(); // остальные 99
+    RGT_CHECK(dtor_count == 100);
+    list.emplace(7);
+  } // деструктор списка: ещё один
+  RGT_CHECK(dtor_count == 101);
+}

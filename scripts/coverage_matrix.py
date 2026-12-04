@@ -91,6 +91,7 @@ type1 exit memcpy memmove array_reserve_t std_string_exist
 FrameUBO PlatformSurfaceExtension ToVkFormat TransitionImage UploadIndices
 DxTextureData OpenGlApi VulkanApi GetBackendApi WindowType
 LoadBinaryFile S24ToFloat S32ToFloat U8ToFloat read_raw
+Chunk alloc_node free_pool release_node bucket_idx mask_for
 """.split())
 # Нереализованные объявления (задокументированы в kernel/index.html + README).
 UNIMPLEMENTED = set("""

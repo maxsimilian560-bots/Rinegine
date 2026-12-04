@@ -93,14 +93,18 @@ namespace Rinegine {
         }
       }
 
+      /// Копия: reserve + размер без zero-fill + одна копия
+      /// (resize value-инициализировал бы элементы впустую перед memcpy).
       Array(const Array& other) {
-        resize(other.size());
-        if (size() > 0) [[likely]] {
+        const size_t n = other.size();
+        if (n > 0) [[likely]] {
+          reserve(n);
+          RawArray::size = other.RawArray::size;
           if constexpr (Rinegine::Kernel::Util::is_trivial_v<type>) {
             __builtin_memcpy(data(), other.data(), RawArray::size);
           }
           else {
-            for (size_t i = 0; i < size(); ++i) {
+            for (size_t i = 0; i < n; ++i) {
               new (Rinegine::Kernel::Util::addressof(data()[i]))
                 type(other.data()[i]);
             }
@@ -347,25 +351,38 @@ namespace Rinegine {
         RawArray::size = nsize * sizeof(type);
       }
       //[som back]
+      /// Горячий путь: адресация в байтах, для тривиальных типов — memcpy
+      /// вместо placement new. Условие роста — «следующий элемент не
+      /// влезает»: real_size выровнен до 64 и может НЕ делиться на
+      /// sizeof(type) (напр. vec3=12), поэтому size>=real_size неверно.
       void push_back() {
-        size_t current_size = size();
-
-        if (current_size >= capacity()) {
-          reserve(current_size == 0 ? 1 : current_size * 2);
+        if (RawArray::size + sizeof(type) > RawArray::real_size) [[unlikely]] {
+          const size_t n = size();
+          reserve(n == 0 ? 1 : n * 2);
         }
-        new (static_cast<void*>(Rinegine::Kernel::Util::addressof(
-          data()[current_size]))) type(Util::move(type()));
+        if constexpr (Rinegine::Kernel::Util::is_trivially_copyable_v<type>) {
+          // Прямое присваивание из регистра: без &tmp и spill на стек.
+          *reinterpret_cast<type*>(RawArray::data + RawArray::size) = type{};
+        }
+        else {
+          new (static_cast<void*>(RawArray::data + RawArray::size))
+            type(Util::move(type()));
+        }
         RawArray::size += sizeof(type);
       }
 
       void push_back(type value) {
-        size_t current_size = size();
-
-        if (current_size >= capacity()) {
-          reserve(current_size == 0 ? 1 : current_size * 2);
+        if (RawArray::size + sizeof(type) > RawArray::real_size) [[unlikely]] {
+          const size_t n = size();
+          reserve(n == 0 ? 1 : n * 2);
         }
-        new (static_cast<void*>(Rinegine::Kernel::Util::addressof(
-          data()[current_size]))) type(Util::move(value));
+        if constexpr (Rinegine::Kernel::Util::is_trivially_copyable_v<type>) {
+          *reinterpret_cast<type*>(RawArray::data + RawArray::size) = value;
+        }
+        else {
+          new (static_cast<void*>(RawArray::data + RawArray::size))
+            type(Util::move(value));
+        }
         RawArray::size += sizeof(type);
       }
 

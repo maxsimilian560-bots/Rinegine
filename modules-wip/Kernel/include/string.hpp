@@ -37,7 +37,7 @@ namespace Rinegine {
         if (str != nullptr) {
           size_t len = CharTraits<type>::length(str);
           m_buffer.reserve(len + 1);
-          m_buffer.resize_uninit(len);
+          m_buffer.set_size_uninit(len);
           CharTraits<type>::copy(m_buffer.data(), str, len + 1);
         }
       }
@@ -45,7 +45,7 @@ namespace Rinegine {
         if (str != nullptr) {
           size_t len = CharTraits<type>::length(str);
           m_buffer.reserve(len + 1);
-          m_buffer.resize_uninit(len);
+          m_buffer.set_size_uninit(len);
           CharTraits<type>::copy(m_buffer.data(), str, len + 1);
         }
       }
@@ -97,7 +97,16 @@ namespace Rinegine {
           memcpy(m_buffer.data(), in._c_str, in._size);
         }
       }
-      Base_String(const Base_String& in) : Base_String(in.c_str()) {}
+      /// Копия напрямую из буфера источника: без повторного strlen
+      /// (горячий путь копирования строк).
+      Base_String(const Base_String& in) {
+        const size_t n = in.size();
+        if (n > 0) {
+          m_buffer.reserve(n + 1);
+          m_buffer.set_size_uninit(n);
+          CharTraits<type>::copy(m_buffer.data(), in.c_str(), n + 1);
+        }
+      }
       Base_String(Base_String&& in) noexcept : m_buffer(Util::move(in.m_buffer)) {}
 
       type* begin() noexcept { return m_buffer.begin(); }
@@ -242,14 +251,27 @@ namespace Rinegine {
       size_t find(const Base_String& needle, size_t pos = 0) const {
         return find(needle.c_str(), pos);
       }
+      /// Поиск подстроки: скачок по первому символу через CharTraits::find
+      /// (memchr для char) + сравнение хвоста — вместо наивного O(n*m).
       size_t find(const type* needle, size_t pos = 0) const {
         if (needle == nullptr) return npos;
-        size_t nlen = CharTraits<type>::length(needle);
-        if (nlen == 0) return pos <= size() ? pos : npos;
-        if (pos + nlen > size()) return npos;
-        const type* hit = Algo::search(c_str() + pos, c_str() + size(),
-                                       needle, needle + nlen);
-        return hit == c_str() + size() ? npos : static_cast<size_t>(hit - c_str());
+        const size_t nlen = CharTraits<type>::length(needle);
+        const size_t sz = size();
+        if (nlen == 0) return pos <= sz ? pos : npos;
+        if (pos + nlen > sz) return npos;
+        const type* base = c_str();
+        const type* p = base + pos;
+        size_t remain = sz - pos;
+        const type first = needle[0];
+        while (remain >= nlen) {
+          const type* hit = CharTraits<type>::find(p, remain - nlen + 1, first);
+          if (hit == nullptr) return npos;
+          if (CharTraits<type>::compare(hit, needle, nlen) == 0)
+            return static_cast<size_t>(hit - base);
+          remain -= static_cast<size_t>(hit - p) + 1;
+          p = hit + 1;
+        }
+        return npos;
       }
       size_t find(type ch, size_t pos = 0) const {
         if (pos >= size()) return npos;
