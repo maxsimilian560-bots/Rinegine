@@ -14,10 +14,131 @@
 namespace Rinegine {
   namespace Kernel {
 
+    /// SSO-буфер строки: короткие строки хранятся inline (без аллокации),
+    /// длинные — в куче. Branchless-представление: единый указатель m_data
+    /// (на m_inline или кучу), m_size/m_cap без ветвлений в горячем пути
+    /// (append/construct/copy), поэтому производительность не хуже Array.
+    /// Интерфейс повторяет используемый String'ом интерфейс Array.
+    /// Inline-бюджет 128 байт.
+    template <class type>
+    class SSO_Buffer {
+      static constexpr size_t InlineN = 128 / sizeof(type);
+      // Горячие поля первыми (одна cache-line, как у Array), inline-буфер следом.
+      type* m_data;
+      size_t m_size;
+      size_t m_cap;
+      type m_inline[InlineN];
+
+      inline bool is_inline() const { return m_data == m_inline; }
+
+      void grow(size_t n) {
+        // Рост как у Array::reserve: геометрический + cache-line +
+        // try_extend (рост последнего блока аллокатора на месте, без memcpy).
+        size_t need = n * sizeof(type);
+        size_t grown = m_cap * sizeof(type) * 2;
+        size_t newbytes = low_level::align_to_cache_line(need > grown ? need : grown);
+        size_t newcap = newbytes / sizeof(type);
+        if (!is_inline() &&
+            Allocator::GetDefault().try_extend(m_data, m_cap * sizeof(type), newbytes)) {
+          m_cap = newcap;
+          return;
+        }
+        type* nb = reinterpret_cast<type*>(Allocator::GetDefault().allocate(newbytes));
+        if (m_size > 0) CharTraits<type>::copy(nb, m_data, m_size);
+        if (!is_inline()) Allocator::GetDefault().deallocate(m_data);
+        m_data = nb;
+        m_cap = newcap;
+      }
+      void copy_from(const SSO_Buffer& o) {
+        m_size = o.m_size;
+        if (o.is_inline()) {
+          m_data = m_inline;
+          m_cap = InlineN;
+          CharTraits<type>::copy(m_inline, o.m_inline, o.m_size + 1);
+        }
+        else {
+          m_cap = o.m_cap;
+          m_data = reinterpret_cast<type*>(Allocator::GetDefault().allocate(m_cap * sizeof(type)));
+          CharTraits<type>::copy(m_data, o.m_data, o.m_size + 1);
+        }
+      }
+      void move_from(SSO_Buffer&& o) {
+        m_size = o.m_size;
+        if (o.is_inline()) {
+          m_data = m_inline;
+          m_cap = InlineN;
+          CharTraits<type>::copy(m_inline, o.m_inline, o.m_size + 1);
+        }
+        else {
+          m_data = o.m_data;
+          m_cap = o.m_cap;
+        }
+        o.m_data = o.m_inline;
+        o.m_size = 0;
+        o.m_cap = InlineN;
+        o.m_inline[0] = 0;
+      }
+      void release() {
+        if (!is_inline()) Allocator::GetDefault().deallocate(m_data);
+      }
+
+    public:
+      SSO_Buffer() : m_data(m_inline), m_size(0), m_cap(InlineN) { m_inline[0] = 0; }
+      SSO_Buffer(const SSO_Buffer& o) { copy_from(o); }
+      SSO_Buffer(SSO_Buffer&& o) noexcept { move_from(Util::move(o)); }
+      SSO_Buffer& operator=(const SSO_Buffer& o) {
+        if (this != &o) [[likely]] { release(); copy_from(o); }
+        return *this;
+      }
+      SSO_Buffer& operator=(SSO_Buffer&& o) noexcept {
+        if (this != &o) [[likely]] { release(); move_from(Util::move(o)); }
+        return *this;
+      }
+      ~SSO_Buffer() { release(); }
+
+      inline size_t size() const { return m_size; }
+      inline bool empty() const { return m_size == 0; }
+      inline type* data() { return m_data; }
+      inline const type* data() const { return m_data; }
+      inline size_t capacity() const { return m_cap; }
+      inline type& operator[](size_t i) { return m_data[i]; }
+      inline type operator[](size_t i) const { return m_data[i]; }
+      inline type* begin() { return m_data; }
+      inline type* end() { return m_data + m_size; }
+      inline const type* begin() const { return m_data; }
+      inline const type* end() const { return m_data + m_size; }
+
+      inline void reserve(size_t n) {
+        if (n > m_cap) [[unlikely]] grow(n);
+      }
+      inline void set_size_uninit(size_t n) { m_size = n; }
+      void resize_uninit(size_t n) {
+        if (n > m_size) {
+          if (n > m_cap) grow(n);
+          m_size = n;
+        }
+        else {
+          resize(n);
+        }
+      }
+      void resize(size_t n) {
+        if (n > m_cap) grow(n);
+        for (size_t i = m_size; i < n; ++i) m_data[i] = type{};
+        m_size = n;
+      }
+      void clear() {
+        release();
+        m_data = m_inline;
+        m_size = 0;
+        m_cap = InlineN;
+        m_inline[0] = 0;
+      }
+    };
+
     template <class type = char>
     class Base_String {
       private:
-      Rinegine::Kernel::Array<type> m_buffer;
+      Rinegine::Kernel::SSO_Buffer<type> m_buffer;
 
       /// Быстрый путь append: reserve (геометрический рост) + рост
       /// логического размера без zero-fill + одна копия + NUL.

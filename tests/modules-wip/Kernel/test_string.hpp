@@ -263,6 +263,57 @@ RGT_CASE(string, find_fast_path) {
   RGT_CHECK(empty.find("") == 0);
 }
 
+RGT_CASE(string, sso_inline_short) {
+  // Короткие строки хранятся inline (без аллокации); содержимое и NUL.
+  String s("hello");
+  RGT_CHECK(s.size() == 5);
+  RGT_CHECK(s == "hello");
+  RGT_CHECK(s.c_str()[5] == '\0');
+  String empty;
+  RGT_CHECK(empty.c_str()[0] == '\0');
+  String one("x");
+  RGT_CHECK(one == "x");
+  // 127 символов — максимум inline (128 байт бюджет, char).
+  String big(127, 'a');
+  RGT_CHECK(big.size() == 127);
+  RGT_CHECK(big[126] == 'a');
+  RGT_CHECK(big.c_str()[127] == '\0');
+}
+
+RGT_CASE(string, sso_transition) {
+  // Рост inline→heap с сохранением содержимого; append через границу.
+  String s(120, 'b');
+  for (int i = 0; i < 200; ++i) s += 'c';
+  RGT_REQUIRE(s.size() == 320);
+  RGT_CHECK(s[0] == 'b' && s[119] == 'b');
+  RGT_CHECK(s[120] == 'c' && s[319] == 'c');
+  RGT_CHECK(s.c_str()[320] == '\0');
+  // обратный переход через clear
+  s.clear();
+  RGT_CHECK(s.empty());
+  s += "short";
+  RGT_CHECK(s == "short");
+}
+
+RGT_CASE(string, sso_move_copy) {
+  // move/copy inline- и heap-строк.
+  String a("inline_str");
+  String b(a);
+  RGT_CHECK(b == "inline_str" && a == "inline_str");
+  String c(Util::move(a));
+  RGT_CHECK(c == "inline_str");
+  String h(500, 'z');
+  String h2(h);
+  RGT_CHECK(h2.size() == 500 && h2[499] == 'z');
+  String h3(Util::move(h));
+  RGT_CHECK(h3.size() == 500 && h3[0] == 'z');
+  String assigned;
+  assigned = h3;
+  RGT_CHECK(assigned.size() == 500);
+  assigned = String("small");
+  RGT_CHECK(assigned == "small");
+}
+
 RGT_CASE(string, copy_direct) {
   // Копия напрямую из буфера (без strlen): содержимое, NUL, независимость.
   String src("hello world");

@@ -92,6 +92,7 @@ FrameUBO PlatformSurfaceExtension ToVkFormat TransitionImage UploadIndices
 DxTextureData OpenGlApi VulkanApi GetBackendApi WindowType
 LoadBinaryFile S24ToFloat S32ToFloat U8ToFloat read_raw
 Chunk alloc_node free_pool release_node bucket_idx mask_for
+SSO_Buffer copy_from grow is_inline move_from release
 """.split())
 # Нереализованные объявления (задокументированы в kernel/index.html + README).
 UNIMPLEMENTED = set("""
