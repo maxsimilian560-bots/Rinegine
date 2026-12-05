@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<script>(function(){try{var t=localStorage.getItem("rg-theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kernel: FormatToN — Rinegine</title>
 <link rel="stylesheet" href="../../assets/style.css">
@@ -52,7 +53,7 @@ buf[n] = 0;  // FormatToN пишет без NUL — терминируйте с�
 K::Buffer&lt;64&gt; b("value={}", 2.5);
 // b.c_str(): "value=2.5"<span class="click-tooltip">Нажмите для копирования</span></code>
 
-  <div class="note">Тесты: <code>test_format.hpp</code> (10 кейсов:
+  <div class="note">Тесты: <code>test_format.hpp</code> (15 кейсов:
   смешанные аргументы, escape, bool/char, дробные, большие uint,
   усечение, прямой FormatToN) и <code>test_buffer.hpp</code>.
   Пример: <code>examples/own_tools.cpp</code>.</div>

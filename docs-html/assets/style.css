@@ -1,4 +1,6 @@
-/* Rinegine manual docs — простая тема. Навигацию можно заменить своей. */
+/* Rinegine manual docs — светлая/тёмная тема. Все цвета — в палитрах
+   :root (светлая) и :root[data-theme="dark"] ниже; переключатель — в nav.js
+   (localStorage "rg-theme", по умолчанию prefers-color-scheme). */
 :root {
   --bg: #f7f8fa;
   --panel: #ffffff;
@@ -8,6 +10,80 @@
   --code-bg: #10161f;
   --code-ink: #dce6f2;
   --border: #d9dee6;
+  --inline-code-bg: #eef1f5;
+  --sig-bg: #eef4ff;
+  --sig-border: #c6d8f7;
+  --note-bg: #fff7e0;
+  --note-border: #ecd9a0;
+  --warn-bg: #fdecec;
+  --warn-border: #eec2c2;
+  --th-bg: #eef1f5;
+  --card-bg: #fbfcfe;
+  --badge-bg: #e4ecff;
+  --badge-ink: #24457e;
+  --badge-wip-bg: #ffe9d6;
+  --badge-wip-ink: #8a4b12;
+  --badge-stub-bg: #eceff3;
+  --badge-stub-ink: #5b6675;
+  --tooltip-ink: #8fa2b8;
+  --copied-ink: #67d18a;
+}
+:root[data-theme="dark"] {
+  --bg: #0f141b;
+  --panel: #161d27;
+  --ink: #dbe4f0;
+  --muted: #9aa8bc;
+  --accent: #6ea8ff;
+  --code-bg: #0b1017;
+  --code-ink: #dce6f2;
+  --border: #2c3846;
+  --inline-code-bg: #1e2836;
+  --sig-bg: #152238;
+  --sig-border: #2e4a7a;
+  --note-bg: #292310;
+  --note-border: #6b5a24;
+  --warn-bg: #2e1516;
+  --warn-border: #7a3538;
+  --th-bg: #1d2634;
+  --card-bg: #131a24;
+  --badge-bg: #1d2e55;
+  --badge-ink: #a3c4ff;
+  --badge-wip-bg: #3a2a14;
+  --badge-wip-ink: #e3a960;
+  --badge-stub-bg: #242b35;
+  --badge-stub-ink: #9aa8bc;
+  --tooltip-ink: #8fa2b8;
+  --copied-ink: #67d18a;
+}
+/* Без JS (атрибут не выставлен) — уважаем системную тему. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg: #0f141b;
+    --panel: #161d27;
+    --ink: #dbe4f0;
+    --muted: #9aa8bc;
+    --accent: #6ea8ff;
+    --code-bg: #0b1017;
+    --code-ink: #dce6f2;
+    --border: #2c3846;
+    --inline-code-bg: #1e2836;
+    --sig-bg: #152238;
+    --sig-border: #2e4a7a;
+    --note-bg: #292310;
+    --note-border: #6b5a24;
+    --warn-bg: #2e1516;
+    --warn-border: #7a3538;
+    --th-bg: #1d2634;
+    --card-bg: #131a24;
+    --badge-bg: #1d2e55;
+    --badge-ink: #a3c4ff;
+    --badge-wip-bg: #3a2a14;
+    --badge-wip-ink: #e3a960;
+    --badge-stub-bg: #242b35;
+    --badge-stub-ink: #9aa8bc;
+    --tooltip-ink: #8fa2b8;
+    --copied-ink: #67d18a;
+  }
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
@@ -41,6 +117,20 @@ a:hover { text-decoration: underline; }
 #rg-nav li.active > a { font-weight: 700; color: var(--ink); }
 #rg-nav details { margin: 0.2em 0; }
 #rg-nav summary { cursor: pointer; font-weight: 600; }
+#rg-theme-toggle {
+  display: inline-block;
+  margin-left: 0.5em;
+  padding: 0.1em 0.6em;
+  font-size: 0.72em;
+  font-family: inherit;
+  color: var(--muted);
+  background: var(--inline-code-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  vertical-align: middle;
+}
+#rg-theme-toggle:hover { color: var(--ink); border-color: var(--accent); }
 
 main { flex: 1 1 auto; min-width: 0; padding: 0 1.2em 3em; }
 #rg-crumbs { font-size: 0.85em; color: var(--muted); padding: 0.8em 0 0; max-width: 980px; margin: 0 auto; }
@@ -62,7 +152,7 @@ code, .sig {
   font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
 }
 p code, li code, td code {
-  background: #eef1f5;
+  background: var(--inline-code-bg);
   border: 1px solid var(--border);
   border-radius: 4px;
   padding: 0 0.3em;
@@ -88,16 +178,16 @@ p code, li code, td code {
   top: 0.35em;
   right: 0.6em;
   font-size: 0.72em;
-  color: #8fa2b8;
+  color: var(--tooltip-ink);
   font-family: "Segoe UI", system-ui, sans-serif;
   user-select: none;
 }
-.clickable-code.copied .click-tooltip { color: #67d18a; }
+.clickable-code.copied .click-tooltip { color: var(--copied-ink); }
 
 .sig {
   display: block;
-  background: #eef4ff;
-  border: 1px solid #c6d8f7;
+  background: var(--sig-bg);
+  border: 1px solid var(--sig-border);
   border-left: 4px solid var(--accent);
   border-radius: 6px;
   padding: 0.55em 0.9em;
@@ -107,15 +197,15 @@ p code, li code, td code {
 }
 table.params { border-collapse: collapse; width: 100%; margin: 0.6em 0; font-size: 0.95em; }
 table.params th, table.params td { border: 1px solid var(--border); padding: 0.4em 0.6em; text-align: left; vertical-align: top; }
-table.params th { background: #eef1f5; }
-.note { background: #fff7e0; border: 1px solid #ecd9a0; border-radius: 6px; padding: 0.6em 0.9em; margin: 0.8em 0; }
-.warn { background: #fdecec; border: 1px solid #eec2c2; border-radius: 6px; padding: 0.6em 0.9em; margin: 0.8em 0; }
+table.params th { background: var(--th-bg); }
+.note { background: var(--note-bg); border: 1px solid var(--note-border); border-radius: 6px; padding: 0.6em 0.9em; margin: 0.8em 0; }
+.warn { background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 6px; padding: 0.6em 0.9em; margin: 0.8em 0; }
 .tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0.6em; margin: 0.8em 0; }
-.tool-card { border: 1px solid var(--border); border-radius: 8px; padding: 0.6em 0.8em; background: #fbfcfe; }
+.tool-card { border: 1px solid var(--border); border-radius: 8px; padding: 0.6em 0.8em; background: var(--card-bg); }
 .tool-card b { display: block; margin-bottom: 0.2em; }
-.badge { display: inline-block; font-size: 0.72em; border-radius: 10px; padding: 0.1em 0.6em; background: #e4ecff; color: #24457e; vertical-align: middle; }
-.badge.wip { background: #ffe9d6; color: #8a4b12; }
-.badge.stub { background: #eceff3; color: #5b6675; }
+.badge { display: inline-block; font-size: 0.72em; border-radius: 10px; padding: 0.1em 0.6em; background: var(--badge-bg); color: var(--badge-ink); vertical-align: middle; }
+.badge.wip { background: var(--badge-wip-bg); color: var(--badge-wip-ink); }
+.badge.stub { background: var(--badge-stub-bg); color: var(--badge-stub-ink); }
 
 @media (max-width: 860px) {
   body { flex-direction: column; }

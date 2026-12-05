@@ -3,6 +3,39 @@
   var script = document.currentScript;
   var root = script.src.replace(/assets\/nav\.js.*$/, "");
 
+  // --- Тема: светлая/тёмная. Хранение — localStorage "rg-theme";
+  // без сохранённого выбора — системная prefers-color-scheme. Раннее
+  // применение (без мигания) — inline-скрипт в <head> каждой страницы. ---
+  var THEME_KEY = "rg-theme";
+  function systemTheme() {
+    try {
+      return window.matchMedia &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    } catch (e) { return "light"; }
+  }
+  function currentTheme() {
+    var t = null;
+    try { t = window.localStorage.getItem(THEME_KEY); } catch (e) {}
+    return (t === "light" || t === "dark") ? t : systemTheme();
+  }
+  function applyTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+  }
+  var themeBtn = null;
+  function updateThemeButton() {
+    if (themeBtn)
+      themeBtn.textContent = currentTheme() === "dark" ? "☀ светлая" : "🌙 тёмная";
+  }
+  function toggleTheme() {
+    var next = currentTheme() === "dark" ? "light" : "dark";
+    try { window.localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    applyTheme(next);
+    updateThemeButton();
+    return next;
+  }
+  window.RgTheme = { current: currentTheme, toggle: toggleTheme, apply: applyTheme };
+  applyTheme(currentTheme());
+
   var NAV = [
     { title: "Главная", href: "index.html" },
     { section: "Основное", items: [
@@ -60,10 +93,10 @@
       { title: "Sound", href: "modules/sound/index.html", children: [
         { title: "Бэкенды (ALSA/WASAPI/AAudio)", href: "modules/sound/backends.html" },
         { title: "Микшер и устройство", href: "modules/sound/mixer.html" },
-        { title: "DSP (фильтры/реверб/HRTF)", href: "modules/sound/dsp.html" },
+        { title: "DSP (фильтры/эффекты/HRTF)", href: "modules/sound/dsp.html" },
         { title: "Эффекты", href: "modules/sound/effects.html" },
         { title: "Сущности и сцена", href: "modules/sound/entities.html" },
-        { title: "Форматы (WAV/OGG)", href: "modules/sound/formats.html" }
+        { title: "Форматы (WAV/OGG/MP3/FLAC/MIDI/SF2)", href: "modules/sound/formats.html" }
       ]},
       { title: "Entity", href: "modules/entity/index.html" },
       { title: "Audio (старый план)", href: "modules/audio/index.html" },
@@ -114,6 +147,13 @@
     var t = document.createElement("div");
     t.className = "nav-title";
     t.innerHTML = "Rinegine <span class='badge wip'>wip</span>";
+    themeBtn = document.createElement("button");
+    themeBtn.id = "rg-theme-toggle";
+    themeBtn.type = "button";
+    themeBtn.title = "Переключить светлую/тёмную тему";
+    themeBtn.addEventListener("click", toggleTheme);
+    t.appendChild(themeBtn);
+    updateThemeButton();
     nav.appendChild(t);
     NAV.forEach(function (entry) {
       if (entry.section) {

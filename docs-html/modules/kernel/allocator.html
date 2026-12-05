@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<script>(function(){try{var t=localStorage.getItem("rg-theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Allocator — Kernel — Rinegine</title>
 <link rel="stylesheet" href="../../assets/style.css">
@@ -23,8 +24,12 @@ static Allocator& get_default();     // snake_case-алиас
 BYTE* allocate(size_t size);         // никогда не nullptr (кроме OOM системы)
 bool try_extend(void* ptr, size_t old_bytes, size_t new_bytes);
 void deallocate(BYTE* ptr, size_t size = 0);
-void init();                         // идемпотентна; вызывает EntryPoint
+bool init();                         // идемпотентна; вызывает EntryPoint
 static size_t page_size();           // размер страницы ОС</span>
+  <div class="note">Баннер «Allocator is init!» идёт в <b>MEM-канал</b>
+  (<code>RG_LOG_MEM</code>): тихо в релизе и обычном debug
+  (<code>Debug::Log_Level=4</code>), виден только при mem-отладке
+  (<code>Log_Level&gt;=5</code>). Безусловного вывода в stdout нет.</div>
   <div class="note"><b>Выравнивание:</b> шаг bump-а кратен
   <code>alignof(max_align_t)</code> (16 на x86-64) — произвольные размеры
   не сдвигают пул, массивы и wchar-буферы всегда выровнены.
@@ -32,7 +37,8 @@ static size_t page_size();           // размер страницы ОС</span
   место, он расширяется на месте (bump сдвигается, в safe-режиме
   перезаписываются head.size и хвостовые канарейки) — без
   allocate/copy/deallocate. Используется в <code>RawArray::reserve</code>
-  для амортизированно дешёвого роста String/Array.</div>
+  и <code>SSO_Buffer::grow</code> для амортизированно дешёвого роста
+  Array/String.</div>
   <div class="note">Статические объекты, разрушаемые после аллокатора (например,
   LogPost-посты), должны использовать системные страницы напрямую — см. ниже.</div>
 
@@ -78,7 +84,7 @@ BYTE* align_ptr_to_cache_line(BYTE* p);</span>
   в safe-режиме (в быстром всегда true). Та же механика (общий
   <code>SafeMemTail</code>) у изолированного per-page
   <code>SafeAllocator</code>. Safe-сборка тестов:
-  <code>tests/modules-wip/Kernel/build_safe.sh</code> (385 кейсов,
+  <code>tests/modules-wip/Kernel/build_safe.sh</code> (400 кейсов,
   включая обнаружение порчи головы/хвоста).</p>
 
   <h2>Пример</h2>

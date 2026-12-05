@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<script>(function(){try{var t=localStorage.getItem("rg-theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tokenize — Rinegine</title>
 <link rel="stylesheet" href="../../assets/style.css">
@@ -26,7 +27,7 @@
 
   <div class="note">Модуль в активной разработке; сигнатуры уточняйте в
   Doxygen-генерации и исходниках. Сборка:
-  <code>echo "$PWD/linux-tokenize.rgset" | ./bin/rgcmd</code>.</div>
+  <code>./bin/rgctl -f linux-tokenize.rgset</code>.</div>
 </div>
 </main>
 <script src="../../assets/nav.js"></script>

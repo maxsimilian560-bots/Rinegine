@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<script>(function(){try{var t=localStorage.getItem("rg-theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>String — Kernel — Rinegine</title>
 <link rel="stylesheet" href="../../assets/style.css">
@@ -14,12 +15,26 @@
   <div style="text-align: center; font-size: 2em; margin-top: 1em;">
     String (Base_String&lt;char&gt;)
   </div><br>
-  <p>Строка на <code>Array&lt;char&gt;</code> с NUL-терминатором. <code>size()</code> — байты,
-  <code>length()</code> — код-поинты UTF-8. Заголовок: <code>include/string.hpp</code>;
-  алиас <code>String</code> определяется в <code>include/folder.hpp</code>.
+  <p>Строка на <code>SSO_Buffer&lt;type&gt;</code> (small-string optimization)
+  с NUL-терминатором. <code>size()</code> — байты, <code>length()</code> —
+  код-поинты UTF-8. Заголовок: <code>include/string.hpp</code>; алиас
+  <code>String</code> определяется в <code>include/folder.hpp</code>.
   Все операции с символами идут через <code>CharTraits&lt;type&gt;</code>
   (length/copy/assign/compare), поэтому шаблон одинаково работает для
   <code>char</code> и <code>wchar_t</code>.</p>
+
+  <h2>SSO-буфер (SSO_Buffer)</h2>
+  <p>Короткие строки хранятся <b>inline, без аллокации</b>: бюджет 128 байт
+  (<code>char</code> — до 127 символов + NUL, <code>wchar_t</code> — до 31).
+  Длинные — в куче через Allocator. Представление branchless: единый
+  указатель <code>m_data</code> (на inline-буфер или кучу) + прямые
+  <code>m_size</code>/<code>m_cap</code> — без ветвлений в горячем пути.
+  Рост (<code>grow</code>): геометрический с выравниванием
+  <code>align_to_cache_line</code> + <code>Allocator::try_extend</code>
+  (расширение последнего блока пула на месте, без allocate/copy/deallocate).
+  Публичный API String не изменился. Эффект (A/B rinegine-benchmark):
+  construct ~3.6×, find ~26× к до-SSO реализации; append — паритет
+  (try_extend устранил регресс реаллокаций).</p>
 
   <h2>WString (Base_String&lt;wchar_t&gt;)</h2>
   <p>Алиас <code>WString</code> — широкая строка на том же шаблоне:
@@ -28,20 +43,20 @@
   char→wchar_t посимвольно). <code>length()</code> для wchar_t равен
   <code>size()</code>. <code>itows(size_t)</code> возвращает WString;
   wide-перегрузки <code>CreateFolder/isDirectory/RemoveFolder</code>
-  принимают WString. Конструктор копирования гарантирует NUL-терминацию
-  (делегирует конструктору от C-строки); есть move-конструктор и
-  move-присваивание (переносят буфер Array).</p>
+  принимают WString. Конструктор копирования копирует буфер напрямую
+  (без strlen) и гарантирует NUL-терминацию; есть move-конструктор и
+  move-присваивание (heap-буфер переносится, inline — копируется).</p>
 
-  <h2>Производительность append</h2>
-  <p>Горячий путь <code>operator+=</code>: одна проверка ёмкости +
-  <code>Array::set_size_uninit</code> (рост логического размера без
-  zero-fill) + одна копия <code>CharTraits::copy</code> + NUL.
-  Геометрический рост (удвоение) в <code>RawArray::reserve</code>;
-  последний блок пула расширяется на месте через
-  <code>Allocator::try_extend</code> — без allocate/copy/deallocate.
-  Ad-hoc замер (release, -O2): строковый append ~3–5× быстрее
-  std::string, посимвольный ~1.2–1.4×. Инвариант: ёмкость ≥ size+1,
-  data()[size] == 0 (поддерживается в reserve/resize/clear/операторах).</p>
+  <h2>Производительность append и find</h2>
+  <p>Горячий путь <code>operator+=</code>: одна проверка ёмкости + рост
+  логического размера без zero-fill + одна копия
+  <code>CharTraits::copy</code> + NUL. Геометрический рост в
+  <code>SSO_Buffer::grow</code>; последний блок пула расширяется на месте
+  через <code>Allocator::try_extend</code> — без allocate/copy/deallocate.
+  <code>find</code> — скачок по первому символу иголки
+  (<code>CharTraits::find</code>, memchr для char) + сравнение хвоста
+  вместо наивного O(n·m). Инвариант: ёмкость ≥ size+1, data()[size] == 0
+  (поддерживается в reserve/resize/clear/операторах).</p>
 
   <h2>Конструкторы</h2>
   <span class="sig">Base_String();                            // пустая

@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<script>(function(){try{var t=localStorage.getItem("rg-theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sound: DSP — Rinegine</title>
 <link rel="stylesheet" href="../../assets/style.css">
@@ -14,8 +15,10 @@
   <div style="text-align: center; font-size: 2em; margin-top: 1em;">
     Sound: DSP-слой
   </div><br>
-  <p><code>include/dsp/</code> — математика и процессоры звука без std и
-  внешних данных. Конвенции пространства совпадают с Graphics: слушатель
+  <p><code>include/dsp/</code> — математика и процессоры звука без std.
+  Параметрические процессоры не требуют внешних данных; измеренные
+  HRTF-датасеты (RGHR) подключаются отдельно — см. ниже. Конвенции
+  пространства совпадают с Graphics: слушатель
   смотрит вдоль <code>forward</code> (по умолчанию (0,0,-1)),
   <code>up</code> = (0,1,0); азимут 0 = прямо, плюс = справа (радианы).</p>
 

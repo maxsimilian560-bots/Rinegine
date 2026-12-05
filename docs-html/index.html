@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<script>(function(){try{var t=localStorage.getItem("rg-theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rinegine — документация</title>
 <link rel="stylesheet" href="assets/style.css">
@@ -14,7 +15,7 @@
   <div style="text-align: center; font-size: 2em; margin-top: 1em;">
     Rinegine
   </div><br>
-  <p style="text-align:center; color:#5b6675;">
+  <p style="text-align:center; color:var(--muted);">
     Модульный кроссплатформенный движок на C++23. Документация ветки
     <span class="badge wip">wip</span> (v0.3.0, «Beginning»).
   </p>
@@ -28,7 +29,7 @@
     <div class="tool-card"><b><a href="basics/entry.html">Основное → Точка входа</a></b>
       rg_main / RG_MAIN / Run, линк-проверка.</div>
     <div class="tool-card"><b><a href="modules/index.html">Модули</a></b>
-      Kernel, Graphics, Audio, Net, Neural, Tokenize, WebCore.</div>
+      Kernel, Graphics, Sound, Entity, Net, Neural, Tokenize, WebCore.</div>
   </div>
 
   <h2>Быстрый пример</h2>
@@ -43,7 +44,7 @@ RG_MAIN() {
 }<span class="click-tooltip">Нажмите для копирования</span></code>
 
   <p>Сборка из корня фреймворка:</p>
-  <code class="clickable-code" onclick="copyClickableText(this)">echo "$PWD/linux-wkernel.rgset" | ./bin/rgcmd   # librg-wip-kernel.a
+  <code class="clickable-code" onclick="copyClickableText(this)">./bin/rgctl -f linux-wkernel.rgset   # librg-wip-kernel.a
 clang++ -std=c++23 -DRG_DEBUG main.cpp -L./ -lrg-wip-kernel -o app<span class="click-tooltip">Нажмите для копирования</span></code>
 
   <div class="note">

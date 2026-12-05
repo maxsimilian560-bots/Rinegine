@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<script>(function(){try{var t=localStorage.getItem("rg-theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kernel — Rinegine</title>
 <link rel="stylesheet" href="../../assets/style.css">
@@ -82,9 +83,11 @@ Array&lt;String&gt; Positional() const;    // аргументы без '-' (б�
 
   <h2>Покрытие тестами</h2>
   <p>Все реализованные инструменты покрыты: <code>tests/modules-wip/Kernel/</code> —
-  380 кейсов (clang и GCC), включая Fmt-внутренности, концепты, Map move-only,
-  Allocator::try_extend, Matrix random*/smoothScale. Известные проблемы и
-  нереализованные объявления перечислены в README тестов.</p>
+  395 кейсов (clang и GCC), safe-сборка (<code>RG_ALLOCATOR_SAFE</code>) — 400.
+  Покрыты Fmt-внутренности, концепты, Map move-only, Allocator::try_extend,
+  Matrix random*/smoothScale, SSO String, пул узлов List, маска бакетов Map,
+  snake_case-алиасы фронтенда. Известные проблемы и нереализованные
+  объявления перечислены в README тестов.</p>
 </div>
 </main>
 <script src="../../assets/nav.js"></script>

@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<script>(function(){try{var t=localStorage.getItem("rg-theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>List — Kernel — Rinegine</title>
 <link rel="stylesheet" href="../../assets/style.css">
@@ -21,6 +22,15 @@
   <h2>Поля и узел</h2>
   <span class="sig">size_t count; NODE&lt;T&gt;* head; NODE&lt;T&gt;* _end;
 struct NODE&lt;T&gt; { T data; NODE* next; NODE* prev; };</span>
+
+  <h2>Пул узлов</h2>
+  <p>Узлы выделяются <b>чанками по 64</b> одним вызовом Allocator
+  (bump-курсор внутри чанка) + freelist освобождённых узлов:
+  <code>erase</code>/<code>clear</code> возвращают узлы в пул, а не
+  дёргают аллокатор per-node. Эффект (A/B rinegine-benchmark):
+  push_back/push_front ~2×, insert/erase/clear ~2–3× к поузловой
+  аллокации. Деструкторы нетривиальных T вызываются ровно один раз;
+  пул освобождается при уничтожении списка.</p>
 
   <h2>Методы</h2>
   <span class="sig">NODE&lt;T&gt;* push(const T& value);      // в конец, возвращает узел

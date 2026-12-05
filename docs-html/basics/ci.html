@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<script>(function(){try{var t=localStorage.getItem("rg-theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CI — Rinegine</title>
 <link rel="stylesheet" href="../assets/style.css">
@@ -22,11 +23,11 @@
   <p>clang + системные зависимости (alsa-lib, X11/GL, freetype, vulkan,
   shaderc, wayland/xkbcommon, Xvfb, doxygen). Шаги:</p>
   <ul>
-    <li>Kernel: <code>build.sh</code> + <code>kernel_tests</code> (380).</li>
+    <li>Kernel: <code>build.sh</code> + <code>kernel_tests</code> (395).</li>
     <li>Kernel safe-аллокатор: <code>build_safe.sh</code> +
-    <code>kernel_tests_safe</code> (385, <code>-DRG_ALLOCATOR_SAFE</code>).</li>
+    <code>kernel_tests_safe</code> (400, <code>-DRG_ALLOCATOR_SAFE</code>).</li>
     <li>Graphics: <code>run_tests.sh</code> (Xvfb, 103×2 SSE2+AVX).</li>
-    <li>Sound: <code>build.sh</code> + <code>run_tests.sh</code> (91).</li>
+    <li>Sound: <code>build.sh</code> + <code>run_tests.sh</code> (139).</li>
     <li>Entity: <code>build.sh</code> + <code>run_tests.sh</code> (31).</li>
     <li>doxygen <code>Doxyfile</code> — падает при ошибках.</li>
     <li>link-check: <code>python3 scripts/docs_link_check.py</code>.</li>

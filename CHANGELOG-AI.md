@@ -5,6 +5,32 @@
 Ветка `main` и релизные теги не трогаются. Хеши — после чистки истории
 (старые хеши до 2026-11-28 недействительны).
 
+# [0.3.0/docs-dark-theme] — 2026-12-05
+
+## ADD
+
+> Пользователь: «Сделай тёмную тему документации. А так же проверь, чтоб она была актуальной.»
+
+- **Тёмная тема docs-html**: все цвета `assets/style.css` переведены в CSS-переменные; палитры `:root` (светлая) и `:root[data-theme="dark"]` (тёмная, контрастная) + fallback `prefers-color-scheme: dark` без JS. Переключатель «🌙 тёмная / ☀ светлая» в шапке навигации (`assets/nav.js`, `window.RgTheme`): выбор хранится в `localStorage["rg-theme"]`, по умолчанию — системная тема. Раннее применение без мигания — inline-скрипт в `<head>` **всех 61 страниц**. Захардкоженных цветов вне палитр не осталось (включая inline-style главной страницы).
+
+## FIX
+
+> Аудит актуальности: сверка всех страниц docs-html с текущим состоянием wip
+
+- **Счётчики тестов**: kernel/index 380→**395** (+safe 400), allocator safe 385→**400**, sound/index 91→**139**, modules/index Sound 83→**139** / Entity 27→**31** / Kernel «23 инструмента»→**30**, setup 267→**395**, ci.html 380/385/91→395/400/139, crossplatform 380/91→395/139, format.html 10→**15** кейсов.
+- **SSO String** (`string.html`): было «строка на Array<char>» — добавлен раздел SSO_Buffer (inline 128 Б, branchless, grow+try_extend, A/B-эффекты), обновлены append/find (memchr-скачок) и copy/move-семантика.
+- **Пул узлов List** (`list.html`): добавлен раздел (чанки 64, freelist, эффекты A/B). **Маска Map** (`map.html`): note про `h & (cap-1)` и эффекты find/find_miss. **Array** (`array.html`): note про байтовый push_back для тривиально-копируемых и copy без zero-fill; исправлена склейка строк в sig-блоке.
+- **Allocator** (`allocator.html`): баннер init в MEM-канале (RG_LOG_MEM, Log_Level>=5), `bool init()` вместо void, try_extend упоминает SSO_Buffer::grow.
+- **Sound**: index.html — слои/интерфейс дополнены Echo/Chorus/Compressor/HrtfDataset/MidiFile/SoundFont/Synth/MidiSequence, убрано устаревшее «следующие этапы: MIDI/SoundFont, HRTF-датасеты» (реализовано); dsp.html — «без внешних данных» уточнено (датасеты RGHR подключаются).
+- **Graphics platforms.html**: Win32-платформа реализована (было «следующий этап») — добавлен раздел Win32 (Window/WGL/VK_KHR_win32_surface, MinGW compile-тест); Android-интеграция EGL/GLES3 + VK_KHR_android_surface реализована (было «следующий этап»). Wayland EGL/VK и D3D12/текстуры D3D11 — по-прежнему следующие этапы (проверено по исходникам, оставлено).
+- **rgctl вместо rgcmd** в быстрых стартах: index.html, basics/setup.html, basics/examples.html (включая устаревшую заметку про путь `$PWD` для rgcmd 0.2.2), modules/{graphics,sound,tokenize}/index.html — команды `./bin/rgctl -f <file>.rgset`; legacy rgcmd упомянут как запасной.
+- **Навигация** (`nav.js`): заголовки Sound-разделов актуализированы («DSP (фильтры/эффекты/HRTF)», «Форматы (WAV/OGG/MP3/FLAC/MIDI/SF2)»); главная — список модулей Sound/Entity вместо «Audio».
+
+## CHORE
+
+- Проверки темы: `node --check nav.js` rc=0; node-смоук логики темы (системная тёмная по умолчанию, переключение, сохранение/чтение localStorage, явное применение) — OK. linkcheck 201/0, матрица покрытия 0, doxygen 0 ошибок.
+- Батарея: Kernel 395 clang + 395 GCC, safe 400, Graphics 103×2, Sound 139, Entity 31, rgctl 73, 21 пример ALL-PASS, MinGW+NDK rc=0. Все тяжёлые операции — последовательно, nice -n 19.
+
 # [0.3.0/allocator-banner-gate] — 2026-12-05
 
 ## FIX

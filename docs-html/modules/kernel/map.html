@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<script>(function(){try{var t=localStorage.getItem("rg-theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kernel: Map — Rinegine</title>
 <link rel="stylesheet" href="../../assets/style.css">
@@ -18,6 +19,11 @@
   на <code>Kernel::Array</code>, без std. Заголовок:
   <code>include/map.hpp</code>. Хеширование через <code>Util::Hash&lt;K&gt;</code>
   (FNV-1a для строк); автоматический rehash при load factor &gt; 2.</p>
+
+  <div class="note">Индекс бакета — маска <code>h &amp; (cap-1)</code> для
+  степеней двойки вместо деления <code>%</code> (fallback на <code>%</code>
+  сохранён для произвольного <code>Rehash(newcap)</code>). Эффект
+  (A/B rinegine-benchmark): find ~1.6×, find_miss ~1.8×.</div>
 
   <h2>API</h2>
   <table class="params">

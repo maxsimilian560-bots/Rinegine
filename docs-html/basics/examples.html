@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<script>(function(){try{var t=localStorage.getItem("rg-theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Примеры — Rinegine</title>
 <link rel="stylesheet" href="../assets/style.css">
@@ -15,11 +16,12 @@
     Примеры программ
   </div><br>
   <p>Все примеры живут в <code>examples/</code>, каждый собирается своим
-  <code>.rgset</code>-конфигом из корня фреймворка. rgcmd 0.2.2 требует путь
-  с директорией — используйте <code>"$PWD/имя.rgset"</code> (голое имя файла
-  роняет rgcmd). Сначала собираются библиотеки:</p>
-  <code class="clickable-code" onclick="copyClickableText(this)">echo "$PWD/linux-wkernel.rgset" | ./bin/rgcmd      # librg-wip-kernel.a
-echo "$PWD/linux-wgraphics.rgset" | ./bin/rgcmd    # librg-wip-graphics.a (для графики)<span class="click-tooltip">Нажмите для копирования</span></code>
+  <code>.rgset</code>-конфигом из корня фреймворка через
+  <code>bin/rgctl -f имя.rgset</code> (голое имя файла принимается;
+  legacy-сборщик <code>bin/rgcmd</code> требует путь с директорией).
+  Сначала собираются библиотеки:</p>
+  <code class="clickable-code" onclick="copyClickableText(this)">./bin/rgctl -f linux-wkernel.rgset      # librg-wip-kernel.a
+./bin/rgctl -f linux-wgraphics.rgset    # librg-wip-graphics.a (для графики)<span class="click-tooltip">Нажмите для копирования</span></code>
 
   <h2>Базовые</h2>
   <table class="params">

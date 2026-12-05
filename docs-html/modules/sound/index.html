@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<script>(function(){try{var t=localStorage.getItem("rg-theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sound — Rinegine</title>
 <link rel="stylesheet" href="../../assets/style.css">
@@ -18,25 +19,27 @@
   напрямую в <b>ALSA</b> (Linux), <b>WASAPI</b> (Windows), <b>AAudio</b>
   (Android, API 26+); микшер, DSP и 3D-звук — собственные, на WIP-ядре.
   Объёмный звук организован как <b>цепочки эффектов над звуковыми
-  сущностями</b>: панорама, затухание, Доплер, окклюзия, реверб и
-  параметрический HRTF (бинаурал без внешних датасетов). Вход:
+  сущностями</b>: панорама, затухание, Доплер, окклюзия, эхо/хорус/
+  компрессор, реверб и HRTF (параметрическая модель + внешние
+  HRIR-датасеты). Есть <b>MIDI/SoundFont-синтез</b> (Synth/MidiSequence,
+  живая подача через ProSound). Вход:
   <code class="clickable-code" onclick="copyClickableText(this)">#include &lt;Rinegine/WIP/Sound&gt;<span class="click-tooltip">Нажмите для копирования</span></code></p>
 
   <h2>Слои</h2>
   <table class="params">
     <tr><th>Слой</th><th>Каталог</th><th>Содержимое</th></tr>
-    <tr><td><a href="dsp.html">DSP</a></td><td><code>include/dsp/</code></td><td>математика (затухание/панорама/Доплер), биквад/однополюсный фильтры, линия задержки, реверб Шрёдера, параметрический HRTF, база Effect/EffectChain.</td></tr>
-    <tr><td><a href="formats.html">Форматы</a></td><td><code>include/format/</code></td><td>AudioClip/Decoder, конвертеры сэмплов (s16/u8/s24/s32/float, mono/stereo), WAV (свой парсер), OGG/Vorbis (stb_vorbis), MP3/FLAC (dr_libs, без ffmpeg).</td></tr>
+    <tr><td><a href="dsp.html">DSP</a></td><td><code>include/dsp/</code></td><td>математика (затухание/панорама/Доплер), биквад/однополюсный фильтры, линия задержки, Echo/Chorus, Compressor, реверб Шрёдера, параметрический HRTF + внешние HRIR-датасеты (RGHR), база Effect/EffectChain.</td></tr>
+    <tr><td><a href="formats.html">Форматы</a></td><td><code>include/format/</code></td><td>AudioClip/Decoder, конвертеры сэмплов (s16/u8/s24/s32/float, mono/stereo), WAV (свой парсер), OGG/Vorbis (stb_vorbis), MP3/FLAC (dr_libs, без ffmpeg), MIDI (SMF 0/1), SoundFont 2.</td></tr>
     <tr><td><a href="backends.html">Бэкенды</a></td><td><code>include/backend/</code>, <code>src/backend/</code></td><td>универсальный контракт устройств; Alsa / Wasapi / AAudio — одинаковые имена в своих пространствах.</td></tr>
     <tr><td><a href="mixer.html">Микшер</a></td><td><code>include/med/</code></td><td>пул голосов (64), realtime-ресемплинг Catmull-Rom, эффекты на голос и мастер, SoundDevice с runtime-переключением бэкенда.</td></tr>
-    <tr><td><a href="effects.html">Эффекты</a></td><td><code>include/high/effect.hpp</code></td><td>Gain, Panner, LowPass (окклюзия), Reverb, Hrtf — цепочки над сущностями.</td></tr>
-    <tr><td><a href="entities.html">Сущности</a></td><td><code>include/high/</code></td><td>SoundEntity → GameSound / Music / Ambient / ProSound; Listener, AudioScene.</td></tr>
+    <tr><td><a href="effects.html">Эффекты</a></td><td><code>include/high/effect.hpp</code></td><td>Gain, Panner, LowPass (окклюзия), Delay (эхо), Chorus, Compressor, Reverb, Hrtf, HrtfDataset — цепочки над сущностями.</td></tr>
+    <tr><td><a href="entities.html">Сущности</a></td><td><code>include/high/</code></td><td>SoundEntity → GameSound / Music / Ambient / ProSound; Listener, AudioScene; Synth/MidiSequence (MIDI/SF2).</td></tr>
   </table>
 
   <h2>Быстрый старт</h2>
-  <code class="clickable-code" onclick="copyClickableText(this)">echo "$PWD/linux-wkernel.rgset" | ./bin/rgcmd
-echo "$PWD/linux-wsound.rgset" | ./bin/rgcmd
-echo "$PWD/sound_demo.rgset" | ./bin/rgcmd
+  <code class="clickable-code" onclick="copyClickableText(this)">./bin/rgctl -f linux-wkernel.rgset
+./bin/rgctl -f linux-wsound.rgset
+./bin/rgctl -f sound_demo.rgset
 ./sound_demo --device=null --periods=100   # headless
 ./sound_demo --check                       # offline-проверка<span class="click-tooltip">Нажмите для копирования</span></code>
   <p>Пример <code>examples/sound_demo.cpp</code>: орбитальный GameSound
@@ -73,8 +76,14 @@ shot-&gt;Play();
     <tr><td><code>OnePole</code></td><td><code>SetCutoff(rate,cutoff)</code>, <code>Reset()</code>, <code>Process(...)</code>.</td></tr>
     <tr><td><code>DelayLine</code></td><td><code>Init(max_samples)</code>, <code>Reset()</code>, <code>Write(src,n)</code>, <code>Read(delay_samples)</code> (дробное чтение).</td></tr>
     <tr><td><code>SchroederReverb</code></td><td><code>Init(rate,room,damp,wet,dry)</code>, <code>Reset()</code>, <code>Process(...)</code>; <code>CombFilter</code>/<code>AllPassFilter</code> — <code>Init</code>/<code>Reset</code>/<code>ProcessSample</code>.</td></tr>
+    <tr><td><code>Echo</code>/<code>Chorus</code> (dsp)</td><td><code>Init(rate, ms, ...)</code>, <code>Reset()</code>, <code>Process(io,frames,channels)</code>; Echo — feedback/wet/dry, Chorus — base/depth/lfo.</td></tr>
+    <tr><td><code>Compressor</code> (dsp)</td><td><code>Init(rate,threshold_db,ratio,attack_ms,release_ms,makeup)</code>, <code>GainReductionDb()</code>, <code>Reset()</code>, <code>Process(...)</code>.</td></tr>
+    <tr><td><code>HrtfDataset</code>/<code>DatasetHrtf</code></td><td>датасет RGHR: <code>Load/Parse</code>, <code>count/at/sample_rate/hrir_len/Empty</code>; процессор: <code>dataset</code>, <code>Init(rate)</code>, <code>SetDirection</code>, <code>Process</code>, fallback на <code>ParametricHrtf</code>.</td></tr>
+    <tr><td><code>MidiFile</code>/<code>MidiEvent</code> (format)</td><td>SMF: <code>Load/Parse</code>, <code>events</code> (tick/seconds/status/channel/data), <code>TicksToSeconds</code>, <code>duration</code>, format/tracks/division.</td></tr>
+    <tr><td><code>SoundFont</code> (format)</td><td>SF2: <code>Load/Parse</code>, <code>FindPreset(bank,program)</code>, <code>ZonesFor(preset,key,vel,out)</code> → <code>Sf2RenderZone</code>; <code>Sf2Preset/Sf2Instrument/Sf2Zone/Sf2Sample</code>, <code>preset_count/preset/sample_count/pcm_samples</code>.</td></tr>
+    <tr><td><code>Synth</code>/<code>MidiSequence</code> (high)</td><td><code>Init(font,rate)</code>, <code>NoteOn/NoteOff/ProgramChange/ControlChange/PitchBend/AllNotesOff/ActiveVoices/Render</code>; секвенция: <code>Init(font,file,rate)</code>, <code>Render/Done/Position/Restart/synth()</code>.</td></tr>
     <tr><td><code>dsp/math</code></td><td><code>Clamp</code>/<code>Lerp</code>, <code>AttenuationModel</code>, <code>Direction</code>, <code>ListenerBasis</code>, <code>EqualPowerPan</code>, <code>ItdSeconds</code> (HRTF).</td></tr>
-    <tr><td><code>EffectChain</code></td><td><code>Add(Effect*)</code>, <code>Clear()</code>, <code>Process(...)</code>; <code>GainEffect</code>/<code>PannerEffect</code>/<code>LowPassEffect</code>/<code>ReverbEffect</code>/<code>HrtfEffect</code>.</td></tr>
+    <tr><td><code>EffectChain</code></td><td><code>Add(Effect*)</code>, <code>Clear()</code>, <code>Process(...)</code>; <code>GainEffect</code>/<code>PannerEffect</code>/<code>LowPassEffect</code>/<code>DelayEffect</code>/<code>ChorusEffect</code>/<code>CompressorEffect</code>/<code>ReverbEffect</code>/<code>HrtfEffect</code>/<code>HrtfDatasetEffect</code>.</td></tr>
     <tr><td><code>Декодеры</code> (format)</td><td><code>WavDecoder</code>/<code>Mp3Decoder</code>/<code>FlacDecoder</code>/<code>VorbisDecoder</code>: <code>Open</code>/<code>Read</code>/<code>Seek</code>/<code>Close</code>; WAV-парсер <code>WavParseChunks</code>/<code>WavConvert</code>/<code>WavFormat</code>/<code>WavU16</code>/<code>WavU32</code>; <code>LoadWav/LoadMp3/LoadFlac/LoadAudio/OpenDecoder</code>.</td></tr>
     <tr><td><code>Сущности</code> (high)</td><td><code>SoundEntity</code> (position/spatial/chain, <code>SyncSpatial</code>); <code>GameSound</code> (<code>SetClip</code>, <code>StartVoice</code>); <code>Music</code> (<code>SetTrack</code>, <code>track()</code>, <code>SwapPending</code>, <code>Close</code>, fade); <code>Ambient</code>; <code>ProSound</code> (<code>Push</code>, <code>SetStartDelay</code>); <code>Listener</code> (<code>Basis</code>); <code>AudioScene</code> (<code>Add</code>/<code>Remove</code>/<code>Count</code>/<code>Update</code>/<code>Mix</code>/<code>InitDevice</code>/<code>ShutdownDevice</code>, master).</td></tr>
   </table>
@@ -98,17 +107,19 @@ shot-&gt;Play();
 tests/modules-wip/Sound/run_tests.sh
 tests/modules-wip/Sound/mingw_check.sh
 tests/modules-wip/Sound/android_check.sh<span class="click-tooltip">Нажмите для копирования</span></code>
-  <p>91 кейс: DSP/микшер/форматы/эффекты/сущности —
-  детерминированный offline-рендер; ALSA-интеграция — через
-  <code>null</code>-устройство (дисплей и звуковая карта не нужны).
-  MP3/FLAC-тесты синтезируют ассеты в коде (без энкодеров).
-  Подробный справочник сигнатур — в doxygen (<code>doxygen Doxyfile</code>).</p>
+  <p>139 кейсов: DSP (фильтры/задержки/компрессор/реверб/HRTF-модель и
+  датасеты), микшер, форматы (WAV/OGG/MP3/FLAC/MIDI/SF2), эффекты,
+  сущности, MIDI-синтезатор — детерминированный offline-рендер;
+  ALSA-интеграция — через <code>null</code>-устройство (дисплей и
+  звуковая карта не нужны). MP3/FLAC/MIDI/SF2/RGHR-тесты синтезируют
+  ассеты в коде (без энкодеров и внешних файлов). Подробный справочник
+  сигнатур — в doxygen (<code>doxygen Doxyfile</code>).</p>
 
   <div class="note">Логирование — <code>LogPost</code>. MP3/FLAC готовы
-  (dr_libs, без ffmpeg); ffmpeg-бэкенд возможен позже. Следующие этапы:
-  MIDI/SoundFont-синтез, загрузка внешних HRTF-датасетов. Стабильная аудио-подсистема
-  исторически жила в <code>modules/</code> (ветка <code>main</code>);
-  WIP Sound её заменяет.</div>
+  (dr_libs, без ffmpeg); ffmpeg-бэкенд возможен позже. MIDI/SoundFont-синтез
+  (Synth/MidiSequence) и внешние HRTF-датасеты (формат RGHR) реализованы.
+  Стабильная аудио-подсистема исторически жила в <code>modules/</code>
+  (ветка <code>main</code>); WIP Sound её заменяет.</div>
 </div>
 </main>
 <script src="../../assets/nav.js"></script>

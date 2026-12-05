@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<script>(function(){try{var t=localStorage.getItem("rg-theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Graphics · Платформы — Rinegine</title>
 <link rel="stylesheet" href="../../assets/style.css">
@@ -60,13 +61,23 @@ GL::Init(params);<span class="click-tooltip">Нажмите для копиро�
   системы через native_app_glue: <code>init(settings, app-&gt;window)</code>,
   <code>set_input_queue(app-&gt;inputQueue)</code>; события —
   AInputQueue (key/motion), resize при повороте экрана.
-  <code>native_window()</code> = ANativeWindow* для EGL/Vulkan
-  (интеграция — следующий этап). Compile-тест: NDK clang
+  <code>native_window()</code> = ANativeWindow*; интеграция реализована:
+  OpenGL ES 3.0 через EGL и Vulkan через <code>VK_KHR_android_surface</code>.
+  Compile-тест: NDK clang
   <code>--target=aarch64-linux-android21</code>; runtime — устройство/эмулятор.</p>
 
-  <div class="note">Win32-платформа — следующий этап. Тесты платформ:
-  сюиты <code>x11</code> (XSendEvent + интеграция окно→OpenGL) и
-  <code>wayland</code> (headless-weston) в run_tests.sh.</div>
+  <h2>Win32</h2>
+  <p>Только <code>_WIN32</code>: окно на чистом Win32 API (без GLFW) —
+  <code>Win32::Window</code>: события Resize/Close/Key/Mouse (WM_*),
+  fullscreen/borderless через WS_POPUP. Нативные хэндлы:
+  <code>native_display()</code> = HINSTANCE, <code>native_window()</code>
+  = HWND; бэкенды — OpenGL/WGL и Vulkan <code>VK_KHR_win32_surface</code>.
+  Compile-тест: MinGW (<code>mingw_check.sh</code>); runtime требует
+  Windows.</p>
+
+  <div class="note">Тесты платформ: сюиты <code>x11</code> (XSendEvent +
+  интеграция окно→OpenGL) и <code>wayland</code> (headless-weston) в
+  run_tests.sh; Win32/Android — compile-чеки MinGW/NDK.</div>
 </div>
 </main>
 <script src="../../assets/nav.js"></script>
