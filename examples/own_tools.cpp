@@ -65,15 +65,15 @@ RG_MAIN() {
   a = { 4, 5 };
   rg_cout << "initializer_list: size=" << a.size() << " back=" << a.back() << "\n";
 
-  // RemoveFolder: рекурсивное удаление без std-filesystem
-  CreateFolder(String(".rgk_own"));
-  CreateFolder(String(".rgk_own/sub"));
+  // remove_folder: рекурсивное удаление без std-filesystem
+  create_folder(String(".rgk_own"));
+  create_folder(String(".rgk_own/sub"));
   Stream note = File::open(".rgk_own/sub/note.txt",
     File::FLAG::WRITE | File::FLAG::CREATE | File::FLAG::TRUNC);
   note.write("own", 3);
   note.close_stream();
-  rg_cout << "remove: " << RemoveFolder(String(".rgk_own"))
-    << " exists=" << isDirectory(String(".rgk_own")) << "\n";
+  rg_cout << "remove: " << remove_folder(String(".rgk_own"))
+    << " exists=" << is_directory(String(".rgk_own")) << "\n";
 
   return 0;
 }

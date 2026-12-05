@@ -8,13 +8,6 @@
  */
 
 
-#include <functional>
-
-
-
-
-
-
 namespace Rinegine {
 
   int TryCatch(Action func);

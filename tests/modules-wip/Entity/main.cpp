@@ -11,8 +11,13 @@
   #define RG_DEBUG
 #endif
 #include <Rinegine/Kernel>
-#include <Rinegine/Shorts>
 #include <Rinegine/WIP/Entity>
+
+// Shorts подключается ПОСЛЕ модулей: гарды RINEGINE_W* включают алиасы K/E.
+#include <Rinegine/Shorts>
+
+// Алиас E из Shorts указывает именно на Entity (compile-time проверка).
+static_assert(Rinegine::Kernel::Util::is_same_v<rg::E::World, Rinegine::Entity::World>);
 
 #include "harness.hpp"
 

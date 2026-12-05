@@ -317,6 +317,35 @@ namespace Rinegine {
     void RG_GetVersion(int& major, int& minor, int& patch, int& wip);
     void RG_GetVersion(int& major, int& minor, int& patch);
 
+    // Canonical snake_case aliases (legacy spellings stay supported).
+    // Единый стиль фронтенда: типы — PascalCase, функции/методы — snake_case.
+    inline bool is_substring_at(const char& a, const String& b) { return isSubstringAt(a, b); }
+    inline bool is_substring_at(const wchar_t& a, const WString& b) { return isSubstringAt(a, b); }
+    inline bool is_substring_at(const String& a, const String& b) { return isSubstringAt(a, b); }
+    inline bool is_substring_at(const String& a, const WString& b) { return isSubstringAt(a, b); }
+    inline String to_lower_str(String str) { return tolowstr(str); }
+    inline bool is_directory(String path) { return isDirectory(path); }
+    inline bool is_directory(WString path) { return isDirectory(path); }
+    inline bool create_folder(String path) { return CreateFolder(path); }
+    inline bool create_folder(WString path) { return CreateFolder(path); }
+    inline bool remove_folder(String path) { return RemoveFolder(path); }
+    inline bool remove_folder(WString path) { return RemoveFolder(path); }
+    inline String file_load(String path) { return FileLoad(path); }
+    inline bool is_file(String path) { return RG_IsFile(path); }
+    inline String get_type_path(String path) { return GetTypePath(path); }
+    inline String get_last_error_string(DWORD err) { return GetLastErrorString(err); }
+    inline int key_is(int key, bool sticky) { return KeyIs(key, sticky); }
+    inline int key_is_press(int key, bool sticky) { return KeyIsPress(key, sticky); }
+    inline int test_key_is(int key, bool sticky) { return TestKeyIs(key, sticky); }
+    inline void set_color_console(WORD col) { SetColorConsole(col); }
+    /// Оболочка над системным open (xdg-open и т.п.); запускает внешний
+    /// процесс — в тестах проверяется только адрес (см. tests README).
+    inline void open(String path) { Open(path); }
+#ifdef RG_SYS_WINDOWS
+    inline void open(WString path) { Open(path); }
+#endif
+    inline int run_program(ConfigRunProgram conf) { return RunProgram(conf); }
+
 
 
 

@@ -1,6 +1,11 @@
 /**
  * @file
- * @brief WIP-версия коротких алиасов неймспейсов (`RG`/`rg`, `K`, `G`…).
+ * @brief WIP-версия коротких алиасов неймспейсов (`RG`/`rg`, `K`, `G`, `S`, `E`…).
+ *
+ * Подключайте ПОСЛЕ заголовков модулей: алиасы модулей (K/G/S/E/…)
+ * включаются гардами RINEGINE_W<MODULE>, которые определяются входами
+ * <Rinegine/WIP/Kernel|Graphics|Sound|Entity>. Инклюд раньше модуля
+ * даст только RG/rg.
  */
 #pragma once
 #ifdef RINEGINE_SHORT
@@ -17,7 +22,13 @@ namespace Rinegine {
 #ifdef RINEGINE_WGRAPHICS
   namespace G = Graphics;
 #endif
-#ifdef RINEGINE_WNEt
+#ifdef RINEGINE_WSOUND
+  namespace S = Sound;
+#endif
+#ifdef RINEGINE_WENTITY
+  namespace E = Entity;
+#endif
+#ifdef RINEGINE_WNET
   namespace N = Net;
 #endif
 #ifdef RINEGINE_WNEURAL

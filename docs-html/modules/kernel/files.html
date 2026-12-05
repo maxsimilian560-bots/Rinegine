@@ -20,8 +20,11 @@
 
   <h2>Файлы</h2>
   <span class="sig">String FileLoad(String path);      // весь файл; нет файла → "E6filenofound"
+String file_load(String path);     // канонический алиас FileLoad
 bool RG_IsFile(String path);
+bool is_file(String path);         // канонический алиас RG_IsFile
 String GetTypePath(String path);   // расширение после последней '.'
+String get_type_path(String path); // канонический алиас GetTypePath
 void Write(String path, const String& content);  // ofstream, truncate
 template&lt;class Lambda&gt; void Read(String path, Lambda f);  // посимвольно</span>
   <table class="params">
@@ -40,10 +43,13 @@ String FileFindType::get_name();</span>
 
   <h2>Папки</h2>
   <span class="sig">bool isDirectory(String path);  bool isDirectory(WString path);
+bool is_directory(String path);   // канонический алиас (String и WString)
 bool CreateFolder(String path);   // один уровень; существующая → true
 bool CreateFolder(WString path);
+bool create_folder(String path);  // канонический алиас (String и WString)
 bool RemoveFolder(String path);   // рекурсивно; файл тоже удаляет
-bool RemoveFolder(WString path);</span>
+bool RemoveFolder(WString path);
+bool remove_folder(String path);  // канонический алиас (String и WString)</span>
   <div class="note"><code>CreateFolder</code> — POSIX <code>mkdir</code> /
   Win32 <code>_mkdir</code>: при отсутствующем родителе возвращает
   <code>false</code> (без исключений, без std).
@@ -53,10 +59,10 @@ bool RemoveFolder(WString path);</span>
   <code>std::filesystem::remove_all</code> в тестах и примерах.</div>
 
   <h2>Пример</h2>
-  <code class="clickable-code" onclick="copyClickableText(this)">CreateFolder(String("assets"));
-String text = FileLoad(String("assets/note.txt"));
+  <code class="clickable-code" onclick="copyClickableText(this)">create_folder(String("assets"));
+String text = file_load(String("assets/note.txt"));
 if (text == RG_ERROR_STRING) { /* файла нет */ }
-GetTypePath(String("img.png"));   // "png"
+get_type_path(String("img.png"));   // "png"
 
 FileFinder f;
 for (auto* e = f.init(String("assets")); e; e = f.next())

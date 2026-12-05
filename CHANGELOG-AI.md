@@ -5,6 +5,25 @@
 Ветка `main` и релизные теги не трогаются. Хеши — после чистки истории
 (старые хеши до 2026-11-28 недействительны).
 
+# [0.3.0/frontend-ergonomics] — 2026-12-05
+
+## ADD
+
+> Бэклог #5 (выбор пользователя): эргономика фронтенда — аддитивная унификация именования и алиасов, публичный API не ломается
+
+- **Канонические snake_case-алиасы свободных функций Kernel** (`include/kernel.hpp`): `is_substring_at` (все 4 перегрузки), `to_lower_str`, `is_directory`, `create_folder`, `remove_folder` (String+WString), `file_load`, `is_file`, `get_type_path`, `get_last_error_string`, `key_is`, `key_is_press`, `test_key_is`, `set_color_console`, `open`, `run_program`. Legacy-имена (`isSubstringAt`/`tolowstr`/`FileLoad`/`RG_IsFile`/…) продолжают работать — алиасы форвардят в них; rgctl и старый код не затронуты. Единый стиль фронтенда: типы — PascalCase, функции/методы — snake_case (паттерн уже принят в SysTime/Console/Allocator).
+- **Shorts (`Rinegine/WIP/Shorts`)**: алиасы `S = Sound` и `E = Entity` (гарды `RINEGINE_WSOUND`/`RINEGINE_WENTITY`); исправлена опечатка `RINEGINE_WNEt` → `RINEGINE_WNET` (алиас `N` для Net не включался никогда). В доках зафиксировано правило «Shorts подключать ПОСЛЕ заголовков модулей» (гарды определяются входами модулей).
+- **+2 тест-кейса** (Kernel **394**, safe **399**): `frontend.canonical_aliases` (алиас == legacy на строках/папках/файлах, WString-перегрузки — адресом), `frontend.canonical_aliases_system` (клавиши/цвет консоли; `open`/`run_program` — только адрес и сигнатура, без запуска внешних процессов). Compile-time проверки алиасов Shorts в драйверах Graphics/Sound/Entity: `static_assert(Util::is_same_v<rg::G::Scene, Graphics::Scene>)` / `rg::S::AudioScene` / `rg::E::World` (Shorts перенесён после инклюдов модулей). Счётчики кейсов сюит не изменились: Graphics 103, Sound 91, Entity 31.
+
+## FIX
+
+- **`other_define.hpp`: убран лишний `#include <functional>`** — `Action` это собственный type-erased callable (`defined.hpp`), `std::function`/`std::bind`/`std::hash` нигде в modules-wip не используются.
+
+## CHORE
+
+- Примеры `kernel_tools`/`own_tools` переведены на канонические имена (`create_folder`/`file_load`/`remove_folder`/`is_directory`). docs-html: `services.html`/`files.html` — сигнатуры алиасов и примеры на новых именах, `setup.html` — Shorts `S`/`E` и порядок инклюдов. README сюиты Kernel: алиасы `open`/`run_program` покрыты компиляционно (как и сами Open/RunProgram — намеренно без запуска внешних процессов).
+- Батарея: Kernel 394 clang + 394 GCC, safe 399, Graphics 103×2, Sound 91, Entity 31, rgctl 73, 21 пример ALL-PASS, doxygen 0 ошибок, linkcheck 0, матрица покрытия 0 пробелов, MinGW+NDK rc=0. Все тяжёлые операции — последовательно, nice -n 19.
+
 # [0.3.0/bench-optimization] — 2026-12-04
 
 ## FIX

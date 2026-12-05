@@ -68,14 +68,14 @@ RG_MAIN() {
   p[0] = 1;
   Allocator::get_default().deallocate(p, 16);
 
-  // File + FileLoad: запись и чтение файла
-  CreateFolder(String(".rgk_example"));
+  // File + file_load: запись и чтение файла (канонические snake_case-имена)
+  create_folder(String(".rgk_example"));
   Stream f = File::open(".rgk_example/note.txt",
     File::FLAG::WRITE | File::FLAG::CREATE | File::FLAG::TRUNC);
   f.write("framework", 9);
   f.close_stream();
-  rg_cout << FileLoad(String(".rgk_example/note.txt")) << "\n";
-  RemoveFolder(String(".rgk_example"));
+  rg_cout << file_load(String(".rgk_example/note.txt")) << "\n";
+  remove_folder(String(".rgk_example"));
 
   // LogPost: статический пост класса + локальный пост
   Device::probe();

@@ -28,18 +28,33 @@ void EarlyInit();                // слабый символ, вызывает�
   <h2>Исключения и команды</h2>
   <span class="sig">int TryCatch(Lambda f);   // 0 успех; 1 std::exception/String/char*; код Error
 int RG_CMD(String cmd, bool print = true);   // system(); код возврата команды
-void RunProgram(String path);   // fork+execl (Linux) — асинхронно
-void Open(String path);         // xdg-open и т.п.</span>
+int RunProgram(ConfigRunProgram conf);   // fork+execl (Linux)
+int run_program(ConfigRunProgram conf);  // канонический алиас RunProgram
+void Open(String path);         // xdg-open и т.п.
+void open(String path);         // канонический алиас Open</span>
   <div class="warn"><code>TryCatch</code> при ошибке логирует и пробует открыть лог
   через <code>RG_CMD</code>; <code>Error::RG_OWN_ERROR</code> завершает процесс.</div>
 
   <h2>Строки и ключи</h2>
   <span class="sig">String tolowstr(String s);
+String to_lower_str(String s);            // канонический алиас tolowstr
 bool isSubstringAt(String a, String b);   // Linux: префикс-совпадение
 bool isSubstringAt(char c, String b);
+bool is_substring_at(String a, String b); // канонический алиас (все перегрузки)
+bool is_substring_at(char c, String b);
 int KeyIs(int key, bool sticky);          // состояние RG_KEYS[350]
 int KeyIsPress(int key, bool sticky);
-int TestKeyIs(int key, bool sticky);</span>
+int TestKeyIs(int key, bool sticky);
+int key_is(int key, bool sticky);         // канонические алиасы KeyIs/…
+int key_is_press(int key, bool sticky);
+int test_key_is(int key, bool sticky);
+void SetColorConsole(WORD col);
+void set_color_console(WORD col);         // канонический алиас
+String GetLastErrorString(DWORD err);
+String get_last_error_string(DWORD err);  // канонический алиас</span>
+  <div class="note">Единый стиль фронтенда: типы — PascalCase, функции и методы —
+  snake_case. Канонические алиасы (<code>include/kernel.hpp</code>) форвардят в
+  legacy-функции; старые имена продолжают работать без изменений.</div>
 
   <h2>Заполнение и перемещение</h2>
   <span class="sig">template&lt;class T, class G&gt; void s_fill(T* arr, int n, G value);
@@ -58,7 +73,7 @@ void nop(...);</span>
 if (RG_CMD(String("true"), false) == 0) { /* команда успешна */ }
 int major, minor, patch, wip;
 GetVersion(major, minor, patch, wip);   // 0, 3, 0, 1
-rg_cout &lt;&lt; tolowstr(String("HeLLo")).c_str();  // hello<span class="click-tooltip">Нажмите для копирования</span></code>
+rg_cout &lt;&lt; to_lower_str(String("HeLLo")).c_str();  // hello<span class="click-tooltip">Нажмите для копирования</span></code>
 </div>
 </main>
 <script src="../../assets/nav.js"></script>

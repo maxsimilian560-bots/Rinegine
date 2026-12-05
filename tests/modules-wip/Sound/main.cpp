@@ -15,10 +15,15 @@
   #define RG_DEBUG
 #endif
 #include <Rinegine/Kernel>
-#include <Rinegine/Shorts>
 
 // Модуль целиком: DSP + форматы + бэкенды + микшер + сущности.
 #include <Rinegine/WIP/Sound>
+
+// Shorts подключается ПОСЛЕ модулей: гарды RINEGINE_W* включают алиасы K/S.
+#include <Rinegine/Shorts>
+
+// Алиас S из Shorts указывает именно на Sound (compile-time проверка).
+static_assert(Rinegine::Kernel::Util::is_same_v<rg::S::AudioScene, Rinegine::Sound::AudioScene>);
 
 #include "harness.hpp"
 

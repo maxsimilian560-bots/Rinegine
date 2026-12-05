@@ -15,10 +15,15 @@
   #define RG_DEBUG
 #endif
 #include <Rinegine/Kernel>
-#include <Rinegine/Shorts>
 
 // Модуль целиком: math + backend (цепочка перестроена под новую архитектуру).
 #include <Rinegine/WIP/Graphics>
+
+// Shorts подключается ПОСЛЕ модулей: гарды RINEGINE_W* включают алиасы K/G.
+#include <Rinegine/Shorts>
+
+// Алиас G из Shorts указывает именно на Graphics (compile-time проверка).
+static_assert(Rinegine::Kernel::Util::is_same_v<rg::G::Scene, Rinegine::Graphics::Scene>);
 
 #include "harness.hpp"
 
