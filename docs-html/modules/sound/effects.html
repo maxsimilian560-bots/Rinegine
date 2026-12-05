@@ -38,8 +38,12 @@
     <tr><td><code>GainEffect</code></td><td><code>gain</code></td><td>громкость (линейная).</td></tr>
     <tr><td><code>PannerEffect</code></td><td><code>SetAzimuth(az)</code>, <code>scale</code></td><td>equal-power панорама (L²+R²=1).</td></tr>
     <tr><td><code>LowPassEffect</code></td><td><code>cutoff</code>, <code>q</code></td><td>окклюзия/глухость; биквад, ленивая перестройка.</td></tr>
+    <tr><td><code>DelayEffect</code></td><td><code>time_ms</code>, <code>feedback</code>, <code>wet</code>, <code>dry</code></td><td>эхо: задержка с обратной связью (повторы затухают).</td></tr>
+    <tr><td><code>ChorusEffect</code></td><td><code>delay_ms</code>, <code>depth_ms</code>, <code>rate_hz</code>, <code>wet</code>, <code>dry</code></td><td>хорус: модулируемая задержка, LFO со сдвигом фазы справа.</td></tr>
+    <tr><td><code>CompressorEffect</code></td><td><code>threshold_db</code>, <code>ratio</code>, <code>attack_ms</code>, <code>release_ms</code>, <code>makeup_db</code></td><td>компрессор динамики; <code>GainReductionDb()</code> — метр ослабления.</td></tr>
     <tr><td><code>ReverbEffect</code></td><td><code>room_size</code>, <code>damping</code>, <code>wet</code>, <code>dry</code></td><td>реверб Шрёдера; на мастер — посыл, на источник — локальный.</td></tr>
     <tr><td><code>HrtfEffect</code></td><td><code>SetDirection(az, el)</code></td><td>параметрический бинаурал (ITD + head-shadow).</td></tr>
+    <tr><td><code>HrtfDatasetEffect</code></td><td><code>dataset</code>, <code>SetDirection(az, el)</code></td><td>бинаурал на внешнем датасете HRIR (<a href="dsp.html">RGHR</a>); без датасета — параметрическая модель.</td></tr>
   </table>
 
   <h2>Примеры</h2>

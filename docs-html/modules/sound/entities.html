@@ -38,8 +38,29 @@
     <tr><td><code>GameSound</code></td><td>простая игровая сущность (SFX)</td><td>клип в памяти, spatial=true по умолчанию, one-shot fire-and-forget.</td></tr>
     <tr><td><code>Music</code></td><td>фоновая музыка</td><td>стриминговый декодер (OGG/WAV), не-позиционная, луп, fade-in/out и кроссфейд <code>SetTrack(path, sec)</code>.</td></tr>
     <tr><td><code>Ambient</code></td><td>эмбиент-зона</td><td>луп + Linear-зона: <code>inner_radius</code> (полная громкость) → <code>max_distance</code> (ноль); вариация высоты на лупе (<code>pitch_variance</code>, детерминированный LCG).</td></tr>
-    <tr><td><code>ProSound</code></td><td>профессиональная работа со звуком</td><td>ручная подача буферов в SPSC-кольцо (<code>Push</code>), sample-accurate <code>SetStartDelay</code>, счётчик <code>Underruns</code>; почва для MIDI-рендера.</td></tr>
+    <tr><td><code>ProSound</code></td><td>профессиональная работа со звуком</td><td>ручная подача буферов в SPSC-кольцо (<code>Push</code>), sample-accurate <code>SetStartDelay</code>, счётчик <code>Underruns</code>; приёмник MIDI-рендера (Synth/MidiSequence).</td></tr>
   </table>
+
+  <h2>MIDI/SoundFont-синтезатор (high/synth.hpp)</h2>
+  <p><code>Synth</code> — пул из 32 голосов на <code>SoundFont</code>
+  (невладеющий указатель): <code>Init(font, rate)</code>,
+  <code>NoteOn(ch, key, vel)</code> (vel 0 = NoteOff),
+  <code>NoteOff(ch, key)</code>, <code>ProgramChange(ch, program)</code>,
+  <code>ControlChange(ch, cc, val)</code> (0 bank, 7 volume, 64 sustain,
+  120/123 all notes off), <code>PitchBend(ch, lsb, msb)</code> (±2
+  полутона, действует и на звучащие голоса), <code>AllNotesOff()</code>,
+  <code>ActiveVoices()</code>. <code>Render(out, frames, channels)</code>
+  — аддитивный offline-рендер: ADSR-огибающая зоны, лупы (sampleModes
+  1/3), дробный шаг по высоте (key−root+coarse+fine+bend), voice
+  stealing (самый старый голос), sustain-педаль удерживает release.</p>
+  <p><code>MidiSequence</code> — проигрывание <code>MidiFile</code>
+  через Synth: <code>Init(font, file, rate)</code>,
+  <code>Render(out, frames, channels)</code> применяет события по мере
+  рендера, <code>Done()</code> (все события + тишина),
+  <code>Position()</code>, <code>Restart()</code>, доступ
+  <code>synth()</code>. Живая подача в микшер — блоками через
+  <code>ProSound::Push</code> (пример <code>pro_sound</code>: MIDI/SF2
+  генерируются в памяти и рендерятся в кольцо).</p>
 
   <h2>Listener и AudioScene</h2>
   <p><code>Listener</code> — «уши» сцены (аналог Camera): position,

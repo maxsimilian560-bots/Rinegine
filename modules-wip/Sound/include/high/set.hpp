@@ -2,7 +2,8 @@
 /**
  * @file
  * @brief Высокий уровень WIP Sound: эффекты → слушатель → иерархия
- * SoundEntity (GameSound/Music/Ambient/ProSound) → AudioScene.
+ * SoundEntity (GameSound/Music/Ambient/ProSound) → AudioScene →
+ * MIDI/SoundFont-синтезатор.
  * @author qwen4-max
  * @copyright Managed under the Rinemest License (see LICENSE file).
  * @ingroup Sound
@@ -16,3 +17,4 @@
 #include "ambient.hpp"
 #include "pro_sound.hpp"
 #include "scene.hpp"
+#include "synth.hpp"

@@ -49,6 +49,25 @@
   (глухость), <code>wet/dry</code>. Стабилен при room_size &lt; 1; без FFT
   и внешних данных. Обычно вешается на мастер-шину как посыл.</p>
 
+  <h2>Задержки (dsp/delay.hpp)</h2>
+  <ul>
+    <li><code>Echo</code> — линия задержки с обратной связью:
+    <code>Init(rate, delay_ms, feedback, wet, dry)</code>; первое эхо
+    через delay_ms, повторы затухают на feedback (0..0.95).
+    <code>Reset()</code> гасит хвост, <code>Process(io, frames, channels)</code>.</li>
+    <li><code>Chorus</code> — задержка, модулируемая синус-LFO:
+    <code>Init(rate, base_ms, depth_ms, lfo_hz, wet, dry)</code>; правый
+    канал со сдвигом фазы 90° (стерео-ширина). Дробное чтение DelayLine.</li>
+  </ul>
+
+  <h2>Компрессор (dsp/compressor.hpp)</h2>
+  <p><code>Compressor</code> — feed-forward пиковый детектор, связанный
+  стерео (детектор по максимуму каналов, общее усиление — образ не
+  плывёт), жёсткое колено. <code>Init(rate, threshold_db, ratio,
+  attack_ms, release_ms, makeup_db)</code>; огибающая сглаживается
+  attack/release. <code>GainReductionDb()</code> — текущее ослабление
+  (≤0) для метров; <code>Reset()</code>, <code>Process(...)</code>.</p>
+
   <h2>Параметрический HRTF (dsp/hrtf.hpp)</h2>
   <p><code>ParametricHrtf</code> — бинаурал без датасетов: модель жёсткой
   сферы (радиус 0.0875 м). <b>ITD</b> по Woodworth: r/c·(az+sin az),
@@ -56,7 +75,26 @@
   head-shadow (прямо ~6 кГц, сбоку ~800 Гц); лёгкий элевационный наклон.
   Стерео-вход сводится в моно (точечный источник). Ограничения модели:
   front/back-неоднозначность (тыл зеркалится), нет индивидуальных pinna-
-  признаков. Измеренные HRTF-датасеты — следующий этап.</p>
+  признаков. Измеренные датасеты — ниже.</p>
+
+  <h2>Внешние HRTF-датасеты (dsp/hrtf_dataset.hpp)</h2>
+  <p><code>HrtfDataset</code> — загрузчик измеренных HRIR:
+  <code>Load(path)</code> / <code>Parse(data, size)</code>, доступ
+  <code>count()</code>, <code>at(i)</code> (<code>HrtfEntry</code>:
+  azimuth/elevation + hrir L,R), <code>sample_rate()</code>,
+  <code>hrir_len()</code>, <code>Empty()</code>. Формат <b>RGHR v1</b>
+  (little-endian, без внешних зависимостей):</p>
+  <span class="sig">char magic[4] = "RGHR"; uint32 version = 1;
+uint32 sample_rate; uint32 entry_count; uint32 hrir_len;
+записи: float azimuth; float elevation; float hrir[hrir_len*2] (L,R)</span>
+  <p><code>DatasetHrtf</code> — бинауральный процессор на датасете:
+  <code>dataset</code> (невладеющий указатель), <code>Init(rate)</code>
+  ресемплирует HRIR под частоту устройства, <code>SetDirection(az, el)</code>
+  выбирает два ближайших направления (веса обратных расстояний),
+  <code>Process</code> сворачивает моно-вход с интерполированной HRIR.
+  Если датасет не задан/пуст — fallback на <code>ParametricHrtf</code>.
+  Обёртка для цепочек — <code>HrtfDatasetEffect</code>
+  (<a href="effects.html">эффекты</a>).</p>
 
   <h2>База эффектов (dsp/effect.hpp)</h2>
   <p><code>Effect</code> — абстрактный

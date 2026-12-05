@@ -21,7 +21,18 @@ offline-рендером (`Mixer.Mix`), ALSA-интеграция — через
 - `dsp_filter` — биквад LP/HP, однополюсный, линия задержки;
 - `dsp_reverb` — реверб Шрёдера (хвост, стабильность, dry/wet, стерео);
 - `dsp_hrtf` — параметрический HRTF (ITD, head-shadow, симметрия);
+- `dsp_delay` — Echo (тайминг/feedback/wet-dry), Chorus (LFO, стерео-фаза),
+  обёртки DelayEffect/ChorusEffect, цепочка с компрессором;
+- `dsp_compressor` — порог/степень, makeup, attack/release, связанный
+  стерео-детектор, CompressorEffect;
+- `hrtf_dataset` — формат RGHR (parse/load), свёртка, интерполяция
+  направлений, ресемплинг, fallback на модель, HrtfDatasetEffect;
 - `formats` — WAV (8/16/24/32/float/extensible), OGG (stb_vorbis), конвертеры;
+- `midi` — SMF формат 0/1, running status, tempo map, SMPTE, VLQ;
+- `soundfont` — SF2 (минимальный ассет собирается в тесте): пресеты/зоны,
+  генераторы, key/vel-диапазоны, относительные пресетные генераторы, лупы;
+- `synth` — Synth/MidiSequence: тон/высота, ADSR-release, лупы, voice
+  stealing, sustain, pitch bend, program change, подача через ProSound;
 - `mixer` — голоса, ресемплинг, луп, стриминг, raw-кольцо, пул, расписание;
 - `effects` — Gain/Panner/LowPass/Reverb/Hrtf, цепочки;
 - `entities` — GameSound/Music/Ambient/ProSound, сцена, мастер-реверб;

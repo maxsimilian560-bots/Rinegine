@@ -93,7 +93,13 @@ DxTextureData OpenGlApi VulkanApi GetBackendApi WindowType
 LoadBinaryFile S24ToFloat S32ToFloat U8ToFloat read_raw
 Chunk alloc_node free_pool release_node bucket_idx mask_for
 SSO_Buffer copy_from grow is_inline move_from release
+LeU16 LeI16 LeU32 LeF32 BeU16 BeU32 Vlq ParseTrack TempoPoint
+ApplyGens BuildInstruments BuildPresets ForEachChunk MakeRenderZone
+MergeZone Name20 TcToSeconds add_gen AdvanceEnvelope AdvancePosition
+SampleVoice ReleaseVoice insert sort
 """.split())
+# insert/sort выше — артефакты вызовов Kernel::Array::insert/Algo::sort
+# внутри Sound-парсеров (сами методы покрыты тестами/доками Kernel).
 # Нереализованные объявления (задокументированы в kernel/index.html + README).
 UNIMPLEMENTED = set("""
 Rand RandRange RG_Rand RG_CRand RG_ENCODE RG_ENCODE_TYPE RG_ENCODE_VALUE

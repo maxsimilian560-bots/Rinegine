@@ -83,6 +83,49 @@ namespace Rinegine::Sound::Tests {
     return frames ? static_cast<float>(__builtin_sqrt(acc / frames)) : 0.0f;
   }
 
+  /// Запись тестового файла (бинарно); true = записан целиком.
+  inline bool WriteTestFile(const char* path, const Kernel::Array<uint8_t>& bytes) {
+    Kernel::Stream w = Kernel::File::open(path,
+      Kernel::File::FLAG::WRITE | Kernel::File::FLAG::CREATE
+      | Kernel::File::FLAG::TRUNC | Kernel::File::FLAG::BINARY);
+    if (Kernel::Flags::has(w.flags, Kernel::STREAM_ERROR)) return false;
+    Kernel::StreamResult wr = w.write(bytes.data(), bytes.size());
+    w.close_stream();
+    return wr.ok() && wr.bytes == bytes.size();
+  }
+
+  /// Аппендеры байтов для сборки тестовых бинарных ассетов (LE/BE).
+  inline void PutU16(Kernel::Array<uint8_t>& v, uint16_t x) {
+    v.push_back(static_cast<uint8_t>(x & 0xFF));
+    v.push_back(static_cast<uint8_t>(x >> 8));
+  }
+  inline void PutU32(Kernel::Array<uint8_t>& v, uint32_t x) {
+    for (int i = 0; i < 4; ++i) v.push_back(static_cast<uint8_t>((x >> (8 * i)) & 0xFF));
+  }
+  inline void PutBeU16(Kernel::Array<uint8_t>& v, uint16_t x) {
+    v.push_back(static_cast<uint8_t>(x >> 8));
+    v.push_back(static_cast<uint8_t>(x & 0xFF));
+  }
+  inline void PutBeU32(Kernel::Array<uint8_t>& v, uint32_t x) {
+    for (int i = 3; i >= 0; --i) v.push_back(static_cast<uint8_t>((x >> (8 * i)) & 0xFF));
+  }
+  inline void PutF32(Kernel::Array<uint8_t>& v, float f) {
+    uint32_t bits;
+    __builtin_memcpy(&bits, &f, 4);
+    PutU32(v, bits);
+  }
+  inline void PutTag(Kernel::Array<uint8_t>& v, const char* tag) {
+    for (int i = 0; i < 4; ++i) v.push_back(static_cast<uint8_t>(tag[i]));
+  }
+  /// RIFF-чанк: tag + size + body (+выравнивание на нечётной длине).
+  inline void PutChunk(Kernel::Array<uint8_t>& v, const char* tag,
+                       const Kernel::Array<uint8_t>& body) {
+    PutTag(v, tag);
+    PutU32(v, static_cast<uint32_t>(body.size()));
+    for (size_t i = 0; i < body.size(); ++i) v.push_back(body[i]);
+    if (body.size() & 1) v.push_back(0);
+  }
+
   /// Энергия Гёрцеля на частоте freq (Гц) в канале channel.
   inline float Goertzel(const float* buf, uint32_t frames, uint32_t channels,
                         uint32_t channel, float freq, float rate) {

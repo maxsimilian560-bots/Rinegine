@@ -44,7 +44,7 @@ echo "$PWD/linux-wgraphics.rgset" | ./bin/rgcmd    # librg-wip-graphics.a (дл�
   <h2>DSP / синтез</h2>
   <table class="params">
     <tr><th>Пример</th><th>Что показывает</th><th>Запуск</th></tr>
-    <tr><td><code>dsp_synth.rgset</code></td><td>низкоуровневый DSP: генерация волн (sine/square/saw), Biquad LowPass/HighPass, OnePole, DelayLine, SchroederReverb; offline-рендер, <code>--check</code> проверяет срезы фильтров</td><td><code>./dsp_synth [--check]</code></td></tr>
+    <tr><td><code>dsp_synth.rgset</code></td><td>низкоуровневый DSP: генерация волн (sine/square/saw), Biquad LowPass/HighPass, OnePole, DelayLine, SchroederReverb, Echo/Chorus/Compressor; offline-рендер, <code>--check</code> проверяет срезы фильтров и сжатие</td><td><code>./dsp_synth [--check]</code></td></tr>
   </table>
 
   <h2>Графические (X11 + OpenGL, новый API)</h2>
@@ -64,7 +64,7 @@ echo "$PWD/linux-wgraphics.rgset" | ./bin/rgcmd    # librg-wip-graphics.a (дл�
     <tr><td><code>sound_demo.rgset</code></td><td>3D-звук на сущностях: орбитальный <b>GameSound</b> (HRTF-бинаурал), зональный <b>Ambient</b>, стриминговая <b>Music</b> (WAV, fade-in), <b>ProSound</b> (ручная подача синуса) + мастер-реверб; клипы генерируются процедурно</td><td><code>./sound_demo [--periods=N] [--device=NAME] [--check]</code></td></tr>
     <tr><td><code>music_player.rgset</code></td><td>стриминговая <b>Music</b>: порционное декодирование WAV через OpenDecoder, fade-in и <b>кроссфейд</b> между треками (SetTrack); --check проверяет смену трека</td><td><code>./music_player [--periods=N] [--device=NAME] [--check]</code></td></tr>
     <tr><td><code>spatial_audio.rgset</code></td><td>объёмный звук: <b>панорама</b> L/R, <b>затухание</b> по расстоянию, <b>Доплер</b>, <b>окклюзия</b> (low-pass) и <b>HRTF</b>-бинаурал; --check — детерминированные замеры каждого эффекта</td><td><code>./spatial_audio [--periods=N] [--device=NAME] [--check]</code></td></tr>
-    <tr><td><code>pro_sound.rgset</code></td><td><b>ProSound</b>: ручная подача синтезированных буферов в SPSC-кольцо, sample-accurate <b>расписание</b> (SetStartDelay), счётчик <b>underrun</b>, аддитивный синтез тембра</td><td><code>./pro_sound [--periods=N] [--device=NAME] [--check]</code></td></tr>
+    <tr><td><code>pro_sound.rgset</code></td><td><b>ProSound</b>: ручная подача синтезированных буферов в SPSC-кольцо, sample-accurate <b>расписание</b> (SetStartDelay), счётчик <b>underrun</b>, аддитивный синтез тембра, <b>MIDI/SoundFont</b>-рендер (Synth/MidiSequence, ассеты генерируются в памяти)</td><td><code>./pro_sound [--periods=N] [--device=NAME] [--check]</code></td></tr>
   </table>
   <p>Headless без звуковой карты: <code>--device=null</code> (ALSA
   null-плагин) или <code>--check</code> (детерминированный offline-рендер

@@ -5,6 +5,28 @@
 Ветка `main` и релизные теги не трогаются. Хеши — после чистки истории
 (старые хеши до 2026-11-28 недействительны).
 
+# [0.3.0/audio-continuation] — 2026-12-05
+
+## ADD
+
+> Бэклог #6 (выбор пользователя): продолжение аудио — эффекты, внешние HRTF-датасеты, MIDI/SoundFont-синтез. Без std, существующий публичный API не изменён.
+
+- **Эффекты Delay/Chorus/Compressor**: `dsp/delay.hpp` — `Echo` (задержка с обратной связью, wet/dry) и `Chorus` (модулируемая задержка, LFO со сдвигом фазы 90° справа); `dsp/compressor.hpp` — `Compressor` (feed-forward пиковый детектор, связанный стерео, жёсткое колено, attack/release, makeup, `GainReductionDb()`). Обёртки `DelayEffect`/`ChorusEffect`/`CompressorEffect` в `high/effect.hpp` (ленивая перестройка, как у ReverbEffect).
+- **Внешние HRTF-датасеты**: `dsp/hrtf_dataset.hpp` — `HrtfDataset` (загрузчик измеренных HRIR, формат **RGHR v1** — документированный little-endian контейнер без внешних зависимостей: magic/version/rate/count/hrir_len + записи az/el/HRIR L,R), `DatasetHrtf` (свёртка моно-входа с интерполяцией двух ближайших направлений по обратным расстояниям, ресемплинг HRIR под частоту устройства при Init, **fallback на ParametricHrtf** без датасета), обёртка `HrtfDatasetEffect`.
+- **MIDI/SoundFont-синтез**: `format/midi.hpp` — `MidiFile` (SMF формат 0/1/2, big-endian, VLQ, **running status**, tempo map → секунды, SMPTE division, meta tempo/end-of-track, sysex-пропуск; `MidiEvent`, `TicksToSeconds`, `duration`); `format/soundfont.hpp` — `SoundFont` (SF2 RIFF 'sfbk': sdta/smpl, phdr/pbag/pgen/inst/ibag/igen/shdr, глобальные зоны, keyRange/velRange, генераторы offsets/coarse/fine/pan/ADSR/attenuation/sampleModes/rootKey; пресетные генераторы относительные; модуляторы игнорируются — документированный subset; `FindPreset` с fallback на банк 0, `ZonesFor` → `Sf2RenderZone`); `high/synth.hpp` — `Synth` (пул 32 голоса, ADSR, лупы 1/3, дробный шаг высоты, **pitch bend действует на звучащие голоса**, sustain-педаль, CC 0/7/64/120/123, voice stealing, `AllNotesOff`) и `MidiSequence` (проигрывание MidiFile блоками, `Done`/`Position`/`Restart`); живая подача в микшер — через `ProSound::Push`.
+- **+48 тест-кейсов** (Sound **139**): dsp_delay (7), dsp_compressor (6), hrtf_dataset (8), midi (8), soundfont (8), synth (11). MIDI/SF2/RGHR-ассеты **генерируются в самих тестах** (байтовые сборщики в harness), внешние файлы не нужны. Тестовые ассеты-сборщики также в примере pro_sound.
+
+## FIX
+
+- **SMF-парсер: чанки MTrk без RIFF-выравнивания** — первая версия пропускала pad-байт после нечётного трека (в SMF выравнивания нет) и ломала формат 1; исправлено. `duration` учитывает end-of-track (а не только последнее событие).
+- **Pitch bend** теперь пересчитывает шаг звучащих голосов при смене bend (раньше применялся только к новым нотам).
+- Тестовый сборщик SF2: `PutName20` читал за NUL короткого строкового литерала (UB, сегфолт на -O2) — исправлено (чтение только до NUL).
+
+## CHORE
+
+- Примеры расширены (без новых): `dsp_synth` — секция Echo/Chorus/Compressor с проверками в --check; `pro_sound` — секция MIDI/SoundFont (ассеты в памяти, MidiSequence → ProSound, 94 блока ≈ 0.5 с ноты). docs-html: dsp.html (задержки/компрессор/RGHR-датасеты), effects.html (4 новые обёртки), formats.html (MIDI/SF2), entities.html (Synth/MidiSequence), examples.html; README модуля и сюиты обновлены. Матрица покрытия: внутренние хелперы парсеров добавлены в PRIVATE-список (insert/sort — артефакты вызовов Kernel API, покрыты в Kernel).
+- Батарея: Sound 139, Kernel 394 clang + 394 GCC, safe 399, Graphics 103×2, Entity 31, rgctl 73, 21 пример ALL-PASS, doxygen 0 ошибок, linkcheck 201/0, матрица покрытия 0 пробелов, MinGW+NDK rc=0. Все тяжёлые операции — последовательно, nice -n 19.
+
 # [0.3.0/frontend-ergonomics] — 2026-12-05
 
 ## ADD

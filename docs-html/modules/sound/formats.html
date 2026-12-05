@@ -58,6 +58,41 @@
   <code>LoadFlac(path, clip)</code> — целиком; <code>FlacDecoder</code> —
   стриминг с Seek. Lossless; без системного ffmpeg.</p>
 
+  <h2>MIDI (format/midi.hpp)</h2>
+  <p><code>MidiFile</code> — парсер Standard MIDI File:
+  <code>Load(path)</code> / <code>Parse(data, size)</code>. Формат 0/1
+  (многодорожечный 2 — как набор треков), big-endian поля, VLQ
+  delta-time, <b>running status</b>, meta tempo (0x51) и end-of-track
+  (0x2F), sysex пропускается. Division: PPQ и SMPTE (отрицательный).
+  События всех треков сливаются в <code>events</code>
+  (<code>MidiEvent</code>: tick, seconds, status/channel, data1/data2,
+  meta_type/tempo_us), сортируются по (tick, order) и пересчитываются в
+  секунды через карту темпа; <code>TicksToSeconds(tick)</code>,
+  <code>duration</code>. Поддержаны note on/off, CC, program change,
+  pitch bend; velocity 0 у note on = note off (конвенция).</p>
+
+  <h2>SoundFont 2 (format/soundfont.hpp)</h2>
+  <p><code>SoundFont</code> — парсер SF2 (RIFF 'sfbk'):
+  <code>Load(path)</code> / <code>Parse(data, size)</code>.
+  Поддержанный subset: sdta/smpl (16-bit PCM), phdr/pbag/pgen/
+  inst/ibag/igen/shdr, глобальные зоны пресета и инструмента,
+  keyRange/velRange; генераторы offsets (0..3), coarseTune/fineTune
+  (4/5), pan (17), volEnv ADSR (34..38), instrument (41), keyRange/
+  velRange (43/44), initialAttenuation (48), sampleID (53), sampleModes
+  (54), overridingRootKey (58). Пресетные генераторы относительные
+  (offsets/attenuation/pan/coarse/fine складываются, env/root/modes
+  перекрывают); модуляторы (pmod/imod) игнорируются.</p>
+  <table class="params">
+    <tr><th>Тип/метод</th><th>Смысл</th></tr>
+    <tr><td><code>Sf2Sample</code> / <code>Sf2Zone</code> / <code>Sf2Instrument</code> / <code>Sf2Preset</code></td><td>заголовки сэмплов, зоны (Unset = генератор не задан), инструменты, пресеты (bank/program).</td></tr>
+    <tr><td><code>FindPreset(bank, program)</code></td><td>точный банк; fallback — банк 0 с тем же program.</td></tr>
+    <tr><td><code>ZonesFor(preset, key, vel, out)</code></td><td>зоны рендера <code>Sf2RenderZone</code>: пересечение диапазонов, слияние генераторов, пересчёт в секунды огибающей/dB/границы сэмплов; data указывает на внутренний PCM-буфер (живёт, пока жив SoundFont).</td></tr>
+    <tr><td><code>preset_count()</code> / <code>preset(i)</code> / <code>sample_count()</code> / <code>pcm_samples()</code></td><td>доступ к разобранным данным.</td></tr>
+  </table>
+  <p>Синтез на этих данных — <code>Synth</code>/<code>MidiSequence</code>
+  (<a href="entities.html">сущности</a>); тесты собирают минимальные
+  MIDI/SF2-ассеты прямо в коде, без внешних файлов.</p>
+
   <h2>Загрузка и dispatch</h2>
   <code class="clickable-code" onclick="copyClickableText(this)">S::AudioClip clip;
 S::LoadAudio("shot.mp3", clip);   // по расширению: .mp3 → MP3, .flac → FLAC, .ogg/.oga → OGG, иначе WAV

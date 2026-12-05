@@ -2,9 +2,10 @@
  * @file
  * @brief Пример низкоуровневого DSP и синтеза звука (без std): генерация
  * волн (sine/square/saw), биквад-фильтры (LowPass/HighPass), однополюсный
- * фильтр, линия задержки, реверб Шрёдера. Offline-рендер; --check проверяет,
- * что low-pass гасит высокий тон, а high-pass — низкий. Идеологически
- * отдельный пример: синтез + DSP-цепочки (не пространственные эффекты).
+ * фильтр, линия задержки, реверб Шрёдера, эхо (Echo), хорус (Chorus),
+ * компрессор (Compressor). Offline-рендер; --check проверяет, что low-pass
+ * гасит высокий тон, high-pass — низкий, а компрессор снижает уровень.
+ * Идеологически отдельный пример: синтез + DSP-цепочки.
  *
  * Сборка (из корня фреймворка):
  *   bash tests/modules-wip/Kernel/build.sh && bash tests/modules-wip/Sound/build.sh
@@ -93,22 +94,57 @@ int K::rg_main() {
   verb.Process(sq, kFrames, 2);
   const float sq_rms = Rms(sq);
 
+  // Echo / Chorus / Compressor на чистом тоне 440 Гц.
+  static float tone[kFrames * 2];
+  Synth(tone, Wave::Sine, 440.0f, 0.5f);
+  static float echo_out[kFrames * 2];
+  Algo::copy(tone, tone + kFrames * 2, echo_out);
+  S::Echo echo;
+  echo.Init(kRate, 50.0f, 0.4f, 0.5f, 0.5f);
+  echo.Process(echo_out, kFrames, 2);
+  const float echo_rms = Rms(echo_out);
+
+  static float chorus_out[kFrames * 2];
+  Algo::copy(tone, tone + kFrames * 2, chorus_out);
+  S::Chorus chorus;
+  chorus.Init(kRate, 15.0f, 3.0f, 0.8f, 0.5f, 0.5f);
+  chorus.Process(chorus_out, kFrames, 2);
+  const float chorus_rms = Rms(chorus_out);
+
+  static float comp_out[kFrames * 2];
+  Synth(comp_out, Wave::Sine, 440.0f, 0.9f);
+  const float comp_in_rms = Rms(comp_out);
+  S::Compressor comp;
+  comp.Init(kRate, -12.0f, 4.0f, 2.0f, 50.0f, 0.0f);
+  comp.Process(comp_out, kFrames, 2);
+  const float comp_rms = Rms(comp_out);
+
   rg_cout << "synth RMS: hi(8k)=" << hi_rms << " lo(200)=" << lo_rms << "\n";
   rg_cout << "lowpass@1k: hi=" << hi_lp_rms << " lo=" << lo_lp_rms << "\n";
   rg_cout << "highpass@2k: lo=" << lo_hp_rms << "\n";
   rg_cout << "square+damp+reverb RMS: " << sq_rms << "\n";
+  rg_cout << "echo RMS: " << echo_rms << " chorus RMS: " << chorus_rms << "\n";
+  rg_cout << "compressor: in=" << comp_in_rms << " out=" << comp_rms
+          << " reduction=" << comp.GainReductionDb() << " dB\n";
 
   // Проверки: low-pass гасит высокий тон (>10x), пропускает низкий (<1.5x);
-  // high-pass гасит низкий тон (>3x); реверб не убивает сигнал.
+  // high-pass гасит низкий тон (>3x); реверб/эхо/хорус не убивают сигнал;
+  // компрессор снижает уровень громкого тона (порог -12 dB, 4:1).
   const bool lp_ok = hi_lp_rms < hi_rms * 0.1f && lo_lp_rms > lo_rms * 0.6f;
   const bool hp_ok = lo_hp_rms < lo_rms * 0.3f;
   const bool verb_ok = sq_rms > 0.01f;
-  const bool ok = lp_ok && hp_ok && verb_ok;
+  const bool echo_ok = echo_rms > 0.01f;
+  const bool chorus_ok = chorus_rms > 0.01f;
+  const bool comp_ok = comp_rms < comp_in_rms * 0.7f && comp_rms > 0.05f;
+  const bool ok = lp_ok && hp_ok && verb_ok && echo_ok && chorus_ok && comp_ok;
 
   if (check) {
     rg_cout << "check: lowpass=" << (lp_ok ? "OK" : "FAIL")
             << " highpass=" << (hp_ok ? "OK" : "FAIL")
-            << " reverb=" << (verb_ok ? "OK" : "FAIL") << "\n";
+            << " reverb=" << (verb_ok ? "OK" : "FAIL")
+            << " echo=" << (echo_ok ? "OK" : "FAIL")
+            << " chorus=" << (chorus_ok ? "OK" : "FAIL")
+            << " compressor=" << (comp_ok ? "OK" : "FAIL") << "\n";
   }
   rg_cout << (ok ? "dsp_synth: ALL OK\n" : "dsp_synth: FAILURE\n");
   return ok ? 0 : 1;
