@@ -58,8 +58,10 @@ namespace Rinegine::Kernel {
     ((ChainNode*)heap.ptr)->end = heap.ptr + size_of_allocate;
     heap.end = ((ChainNode*)heap.ptr)->end;
     heap.next = Rinegine::Kernel::low_level::align_ptr_to_cache_line(heap.ptr + sizeof(ChainNode));
-    rg_cout<<"Allocator is init!\n";
-    rg_cout.flush();
+    // Баннер инициализации — в MEM-канал отладки (RG_LOG_MEM): тихо в
+    // релизе и при обычном debug (Log_Level=4), виден только при
+    // mem-отладке (Log_Level>=5). Безусловный rg_cout-вывод убран.
+    RG_LOG_MEM("Allocator is init!");
     return 1;
   }
   // bool Allocator::is_init(){

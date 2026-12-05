@@ -5,6 +5,23 @@
 Ветка `main` и релизные теги не трогаются. Хеши — после чистки истории
 (старые хеши до 2026-11-28 недействительны).
 
+# [0.3.0/allocator-banner-gate] — 2026-12-05
+
+## FIX
+
+> Пользователь: «у тебя всегда выводится Allocator is init! … я бы его либо в дебаг, либо в mem бы запихнул отладку»
+
+- **Баннер «Allocator is init!» убран из безусловного вывода** (`Kernel::Allocator::init()`, `src/allocator.hpp`): `rg_cout` заменён на `RG_LOG_MEM` — канал MEM гейтится `RG_DEBUG` и `Debug::Log_Level` (default 4 = DEBUG, MEM = 5 отфильтрован). В релизе и обычном debug — тишина; видно только при mem-отладке (`Log_Level >= 5`), с таймстампом и записью в лог. Проверено на реальном примере (demo, RG_DEBUG-сборка): баннера в выводе нет. Публичный API не изменён.
+
+## ADD
+
+- **+1 тест-кейс** (Kernel **395**, safe **400**): `allocator.init_banner_gated` — свежий `Allocator` при default `Log_Level` не печатает баннер (StdoutCapture), при `Log_Level=5` MEM-строка появляется; уровень восстанавливается.
+
+## CHORE
+
+- Комментарий QuietAllocatorBoot в тестах Kernel обновлён (баннер теперь в MEM-канале; заглушение stdout сохраняет смысл для раннего лога).
+- Батарея: Kernel 395 clang + 395 GCC, safe 400, Graphics 103×2, Sound 139, Entity 31, rgctl 73, 21 пример ALL-PASS, doxygen 0 ошибок, linkcheck 0, матрица покрытия 0 пробелов, MinGW+NDK rc=0. Все тяжёлые операции — последовательно, nice -n 19.
+
 # [0.3.0/audio-continuation] — 2026-12-05
 
 ## ADD

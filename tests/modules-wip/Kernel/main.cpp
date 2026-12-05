@@ -89,9 +89,10 @@ namespace Rinegine::Kernel {
   void EarlyInit() { Tests::EarlyInitCalled() = true; }
 }
 
-// Initialize the kernel Allocator before main() with stdout muted, so the
-// framework's "Allocator is init!" banner does not pollute test output
-// (EntryPoint's later init() call then becomes a no-op).
+// Initialize the kernel Allocator before main() with stdout muted, so early
+// framework log output does not pollute test output (EntryPoint's later
+// init() call then becomes a no-op). The "Allocator is init!" banner itself
+// is gated into the MEM log channel (see allocator.init_banner_gated).
 namespace {
   struct QuietAllocatorBoot {
     QuietAllocatorBoot() {

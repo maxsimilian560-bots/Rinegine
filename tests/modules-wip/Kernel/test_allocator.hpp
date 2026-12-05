@@ -198,3 +198,26 @@ RGT_CASE(allocator, free_empty_old_page) {
   RGT_CHECK(p[0] == 42 && p[63] == 43);
   a.deallocate(p);
 }
+
+RGT_CASE(allocator, init_banner_gated) {
+  // Баннер «Allocator is init!» идёт в MEM-канал (RG_LOG_MEM): при
+  // default Log_Level (4=DEBUG) MEM=5 отфильтрован — тихо; при
+  // Log_Level=5 (mem-отладка) строка видна в консоли (RG_DEBUG).
+  CreateFolder(String(".rgk_tmp"));
+  const uint8_t saved_level = Debug::Log_Level;
+  {
+    Tests::StdoutCapture cap(String(".rgk_tmp/alloc_banner_default.txt"));
+    Allocator a; // ctor → init() → путь баннера
+    String out = cap.finish();
+    RGT_CHECK(out.find("Allocator is init") == String::npos);
+  }
+  {
+    Debug::Log_Level = 5; // MEM
+    Tests::StdoutCapture cap(String(".rgk_tmp/alloc_banner_mem.txt"));
+    Allocator a;
+    Debug::Log_Level = saved_level; // восстановить до проверок
+    String out = cap.finish();
+    RGT_CHECK(out.find("Allocator is init") != String::npos);
+  }
+  RGT_CHECK(Debug::Log_Level == saved_level);
+}
